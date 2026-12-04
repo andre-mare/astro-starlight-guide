@@ -1,0 +1,53 @@
+---
+title: Slowsort
+description: "Built on purpose to be as slow as possible (\"multiply and surrender\")."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Slowsort was designed as a joke, following the principle of “multiply and surrender”: it is deliberately as slow as possible while still being correct.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="Worse than polynomial" variant="danger" /> | Any input: about n^(log₂ n / 2) steps |
+| Average | <Badge text="Worse than polynomial" variant="danger" /> | Random or mixed input |
+| Worst   | <Badge text="Worse than polynomial" variant="danger" /> | Any input: the recursion always runs in full |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(n) for the recursion stack |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="No" variant="caution" /> Moving the maximum to the end can jump over equal elements |
+
+## Algorithm (Pseudo Code)
+
+Slowsort sorts a range from `i` to `j`, both inclusive. A range of one value, or an empty range, is already sorted. Otherwise it finds the middle `m`, and sorts the left half `i..m` and the right half `m+1..j` recursively.
+
+Both halves are now sorted, so the largest value of the left half is at `m` and the largest of the right half is at `j`. The larger of those two is the largest value of the whole range. If the value at `m` is larger, it swaps with the value at `j`. The maximum is now at `j`, in its final place, so Slowsort finishes by sorting `i..j-1`.
+
+```text title="Slowsort (pseudo code)"
+sort(array, i, j):
+    if i >= j: return
+    m = (i + j) / 2
+    sort(array, i, m)          left half
+    sort(array, m + 1, j)      right half
+    if array[j] < array[m]:
+        swap(j, m)
+    sort(array, i, j - 1)      all but the last value
+```
+
+The last call is where the waste comes from. After it moves one value into place, it sorts both halves of the remaining range again, even though they were almost sorted already, and every one of those calls does the same.
+
+:::tip
+Sorting both halves just to find the maximum is the joke. A single scan would find it with _n_ − 1 comparisons, which turns Slowsort into Selection Sort and its running time into O(n²).
+:::

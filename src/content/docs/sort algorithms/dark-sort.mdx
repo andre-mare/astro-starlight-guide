@@ -1,0 +1,57 @@
+---
+title: Dark Sort
+description: "The version in TheAlgorithms/Java is essentially counting sort under another name."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+The Dark Sort in TheAlgorithms/Java is Counting Sort under another name, so it has the same costs, which depend on the range of values, _k_.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n + k)" variant="success" /> | Any input: every value is counted once |
+| Average | <Badge text="O(n + k)" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(n + k)" variant="success" /> | The range _k_ is much larger than _n_ |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(k) for the count array |
+| In place | <Badge text="No" variant="caution" /> |
+| Stable   | <Badge text="No" variant="caution" /> Values are rewritten from counts, not moved |
+
+## Algorithm (Pseudo Code)
+
+Dark Sort starts by finding the largest value and creating a count array with one slot for every value from 0 up to it, all set to 0. Then it walks the input once and adds one to the slot of each value. After that pass, slot `v` says exactly how many times `v` occurs in the input.
+
+To rebuild the array, it walks the slots from 0 upwards and writes each value into the input array as many times as its slot says, starting at index 0. Empty slots are skipped. Because the slots are visited in increasing order, the values are written in increasing order, and the array is sorted.
+
+```text title="Dark Sort (pseudo code)"
+sort(unsorted):
+    if unsorted has fewer than 2 values: return unsorted
+    max = largest value
+    temp = new int[max + 1]                   // one count per value 0 .. max
+    for each value in unsorted:
+        temp[value]++
+    index = 0
+    for i = 0 to max:
+        while temp[i] > 0:
+            unsorted[index++] = i
+            temp[i]--
+    return unsorted
+```
+
+After the counting pass, `temp[v]` holds the number of times `v` occurs, so writing every slot in order rebuilds the values in sorted order.
+
+:::note
+The array ends up sorted, but none of the original objects are moved: every slot writes the value `i` again, as a new `Integer`. For values above 127, those are different objects from the ones that went in, and anything attached to the original objects is lost. That's why this form only works for plain numbers; counting sort with running totals moves the original items instead.
+:::

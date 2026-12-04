@@ -1,0 +1,67 @@
+---
+title: Heap Sort
+description: "An in-place O(n log n) sort that also teaches the heap data structure."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Heap Sort guarantees O(n log n) time with no extra memory, but it jumps around the array, so it is usually slower than QuickSort in practice.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n log n)" variant="success" /> | Even on sorted input, every removal sifts an element down the heap |
+| Average | <Badge text="O(n log n)" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(n log n)" variant="success" /> | Any input: the height of the heap limits every removal |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(1): the heap is built inside the array itself |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="No" variant="caution" /> Sifting moves elements past equal values |
+
+## Algorithm (Pseudo Code)
+
+Heap Sort treats the array as a binary tree: the first value is the root, and the value at position `k` has its children at positions `2k` and `2k + 1`. To turn the array into a max-heap, it visits every parent from the last one back to the root, and sifts each one down: if the parent is smaller than its larger child, the two swap, and the value keeps moving down until it is no smaller than its children. When the root has been sifted down, every parent is at least as large as its children, so the largest value is at the root.
+
+Now the sorting starts. The root holds the largest value, so it is swapped with the last value of the heap, which is exactly where the largest value belongs. The heap shrinks by one, so that the sorted value at the end is left alone, and the new root is sifted down to repair the heap. The next largest value then sits at the root, and the same steps repeat until only one value is left in the heap.
+
+```text title="Heap Sort (pseudo code)"
+sort(array):
+    n = length of array
+    heapify(array, n)
+    while n > 1:
+        swap(array[1], array[n])           // largest value to the end
+        n = n - 1
+        siftDown(array, 1, n)
+    return array
+
+heapify(array, n):
+    for k = n / 2 down to 1:              // every parent, last one first
+        siftDown(array, k, n)
+
+siftDown(array, k, n):                    // positions are 1-based
+    while 2k <= n:                        // k has at least one child
+        j = 2k                            // left child
+        if j < n and array[j] < array[j + 1]:
+            j = j + 1                     // right child is larger
+        if not array[k] < array[j]:
+            break                         // heap property holds
+        swap(array[k], array[j])
+        k = j
+```
+
+After every sift down in the sorting loop, `array[1 .. n]` is a valid **max-heap**, and `array[n + 1 ..]` holds the largest values in **sorted order**.
+
+:::note
+The positions in the pseudo code start at `1`, because that makes the children of `k` simply `2k` and `2k + 1`. The Java code keeps that numbering and subtracts one whenever it reads or swaps an array element, so position `k` is `array[k - 1]`.
+:::

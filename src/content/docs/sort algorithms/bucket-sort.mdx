@@ -1,0 +1,59 @@
+---
+title: Bucket Sort
+description: "Distribution sorting for uniformly spread data."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Bucket Sort spreads the values over _k_ buckets and sorts each bucket, so it is fast when the values are spread evenly and slow when they cluster.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n + k)" variant="success" /> | Values spread evenly, so each bucket holds only a few elements |
+| Average | <Badge text="O(n + k)" variant="success" /> | Values drawn uniformly from a known range |
+| Worst   | <Badge text="O(n²)" variant="danger" /> | All values land in one bucket, which is then sorted with Insertion Sort |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(n + k) for the buckets |
+| In place | <Badge text="No" variant="caution" /> |
+| Stable   | <Badge text="Yes" variant="success" /> When each bucket is sorted with a stable sort, such as Insertion Sort |
+
+## Algorithm (Pseudo Code)
+
+Bucket Sort starts by finding the smallest and largest value, which together set the range, and creating a number of empty buckets. Each value is then mapped to a bucket by where it lies in the range: a value close to the minimum goes into the first bucket, a value close to the maximum into the last. Because the buckets cover consecutive slices of the range, every value in one bucket is smaller than or equal to every value in the buckets after it.
+
+Next, the buckets are visited from first to last. Each bucket is sorted on its own, and its values are copied back into the array, one after the other. Since the buckets are already in order relative to each other, sorting the inside of each bucket is all that's needed, and when the last bucket has been copied, the whole array is sorted.
+
+```text title="Bucket Sort (pseudo code)"
+sort(array):
+    min = findMin(array), max = findMax(array)
+    numberOfBuckets = max(n / 10, 1)
+    buckets = numberOfBuckets empty lists
+    for each element in array:
+        buckets[hash(element, min, max, numberOfBuckets)].add(element)
+    index = 0
+    for each bucket in buckets:
+        sort(bucket)
+        for each element in bucket: array[index++] = element
+
+hash(element, min, max, numberOfBuckets):
+    normalized = (element - min) / (max - min)        // 0.0 to 1.0
+    return (int) (normalized * (numberOfBuckets - 1))
+```
+
+After the distribution, every value in bucket `i` is smaller than or equal to every value in bucket `i + 1`, so sorting each bucket and joining them sorts the array.
+
+:::note
+The Java code below doesn't compute `element - min`. It uses `element.compareTo(min)`, which for numbers only says **which** value is larger, not **by how much**. The warning in the `hash` section shows what that does to the buckets.
+:::

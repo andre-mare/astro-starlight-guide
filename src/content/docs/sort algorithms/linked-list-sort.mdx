@@ -1,0 +1,58 @@
+---
+title: Linked List Sort
+description: "Applies sorting techniques to a linked list; more an exercise than a separate algorithm."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Sorting a linked list usually means Merge Sort, because splitting and merging only relink nodes and never need random access.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n log n)" variant="success" /> | Any input: the list is always split in half |
+| Average | <Badge text="O(n log n)" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(n log n)" variant="success" /> | Any input: the order of the values does not change the work |
+
+:::tip[No extra array needed]
+Unlike array Merge Sort, merging linked nodes needs no temporary array: only the next pointers change.
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(log n) for the recursion stack, or O(1) with a bottom-up merge |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="Yes" variant="success" /> Equal elements keep their original order |
+
+## Algorithm (Pseudo Code)
+
+The repository code starts by building a linked list from an input array: one node per value, each linked to the next. To sort it, it walks the list once to count the nodes, creates an array of that size, and walks the list again to copy the values into the array. Insertion sort does both at once: it inserts each value into its place in the array as it walks the list.
+
+The array is then sorted with the chosen technique: merge sort, insertion sort or heap sort, exactly as on any array. Finally the list is walked a last time, and the sorted values are written back into the nodes, in order. The nodes and their links stay where they were; only the values inside them change, so the list now reads in sorted order from the head.
+
+```text title="Linked List Sort (pseudo code)"
+sortList(head, technique):
+    c = count(head)                          // walk 1: count the nodes
+    a = new int[c]
+    copy each node's val into a              // walk 2 (insertion sort inserts here)
+    sort a with merge sort, insertion sort or heap sort
+    ptr = head
+    for i = 0 to c - 1:                      // walk 3: write the values back
+        ptr.val = a[i], ptr = ptr.next
+    return head
+```
+
+After the last walk, the node values, read from the head, are the sorted values, and the head is still the same node as before.
+
+:::note
+Because only values move, anything else stored in a node would stay behind with the node, attached to the wrong value. For lists of records, sort by relinking nodes, or move whole objects, not just keys.
+:::

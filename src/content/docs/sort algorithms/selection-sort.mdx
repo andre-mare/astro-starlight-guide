@@ -1,0 +1,61 @@
+---
+title: Selection Sort
+description: "The other basic O(n²) sort. Variant: recursive."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Selection Sort does the same amount of work for every input: it always scans the whole unsorted part to find the next smallest value.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n²)" variant="danger" /> | Any input: every pass scans the whole unsorted part |
+| Average | <Badge text="O(n²)" variant="danger" /> | Random or mixed input |
+| Worst   | <Badge text="O(n²)" variant="danger" /> | Any input: the order of the values does not change the work |
+
+:::tip[Few swaps]
+Selection Sort makes at most _n_ − 1 swaps, fewer than the other basic sorts, which helps when writing to memory is expensive.
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(1), or O(n) for the recursion stack in the recursive variant |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="No" variant="caution" /> A long-distance swap can move an element past an equal one |
+
+## Algorithm (Pseudo Code)
+
+Selection Sort starts by looking at every value in the array to find the smallest one. It remembers where that value is, and when the scan is complete, it swaps the smallest value with the first value of the array. The smallest value is now at the front, which is exactly where it belongs, and it never moves again.
+
+Then it does the same for the rest of the array: it finds the smallest value from the second position onwards and swaps it into the second position, and so on. Each round adds one more value to the sorted part on the left. When only one value is left in the unsorted part, it must be the largest, so the array is sorted.
+
+```text title="Selection Sort (pseudo code)"
+sort(array):
+    for i = 0 to n - 2:
+        minIndex = findIndexOfMin(array, i)
+        swap(array[i], array[minIndex])
+    return array
+
+findIndexOfMin(array, start):
+    minIndex = start
+    for j = start + 1 to n - 1:
+        if array[j] < array[minIndex]:
+            minIndex = j
+    return minIndex
+```
+
+After round `i`, `array[0 .. i]` holds the `i + 1` smallest values of the array, in their **final sorted order**.
+
+:::note
+Selection Sort is not stable, even though the comparison is strict. With `[2a, 2b, 1]`, the first round swaps `1` with `2a`, giving `[1, 2b, 2a]`: the two equal values have changed order. The comparison only decides which value is selected; it is the long-distance swap that breaks stability.
+:::

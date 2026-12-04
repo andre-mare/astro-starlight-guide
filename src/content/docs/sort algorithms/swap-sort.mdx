@@ -1,0 +1,63 @@
+---
+title: Swap Sort
+description: "Places each element by counting smaller values, and only works on unique values."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Swap Sort finds where each element belongs by counting the values smaller than it and swapping it there, so every placement costs a full scan.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n²)" variant="danger" /> | Any input: every placement counts smaller values across the array |
+| Average | <Badge text="O(n²)" variant="danger" /> | Random or mixed input |
+| Worst   | <Badge text="O(n²)" variant="danger" /> | Any input: the counting work does not depend on order |
+
+:::caution[Unique values only]
+Equal values would be counted to the same position, so the algorithm only works when all values are distinct.
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(1) |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="N/A" variant="note" /> All values are unique, so stability does not apply |
+
+## Algorithm (Pseudo Code)
+
+Swap Sort starts at index 0. It counts the values after index 0 that are smaller than the value there. If the count is 0, nothing smaller comes after it, so the value is already in its final place, and the index moves on. Otherwise the value belongs exactly that many places further right, so it is swapped there, and the value that came back to index 0 is counted next.
+
+If the target slot already holds a value equal to the one being placed, the target moves right past it, and past any further equal values, before swapping. Every swap puts one value into its final position, and every move of the index confirms another, so when the index reaches the last position, the whole array is sorted.
+
+```text title="Swap Sort (pseudo code)"
+sort(array):
+    index = 0
+    while index < n - 1:
+        count = number of values after index that are smaller than array[index]
+        if count > 0:
+            target = index + count
+            while array[target] == array[index]: target++
+            swap(index, target)
+        else:
+            index++
+    return array
+
+getSmallerElementCount(array, index):
+    count the values in array[index + 1 .. n - 1] that are smaller than array[index]
+```
+
+Every value before `index` is in its final place, and every swap puts one more value in its final place.
+
+:::note
+Without the equal-value skip, two equal values could chase each other: both count the same number of smaller values, so each one would send the other back to the slot it came from, forever. The `while` loop moves the target past the equal values that already sit where this value would go.
+:::

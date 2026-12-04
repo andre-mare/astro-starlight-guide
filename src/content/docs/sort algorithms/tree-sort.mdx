@@ -1,0 +1,67 @@
+---
+title: Tree Sort
+description: "Sorting by inserting into a binary search tree."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Tree Sort inserts every value into a binary search tree and reads them back in order, so its speed depends on how balanced the tree stays.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n log n)" variant="success" /> | The tree stays balanced |
+| Average | <Badge text="O(n log n)" variant="success" /> | Random input |
+| Worst   | <Badge text="O(n²)" variant="danger" /> | Already sorted input: an unbalanced tree becomes a linked list |
+
+:::tip[Use a self-balancing tree]
+A red-black tree, such as the one behind Java’s `TreeMap`, keeps the tree balanced, which makes the worst case O(n log n).
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(n) for the tree nodes |
+| In place | <Badge text="No" variant="caution" /> |
+| Stable   | <Badge text="Yes" variant="success" /> When equal values are inserted into the right subtree |
+
+## Algorithm (Pseudo Code)
+
+Tree Sort starts with an empty tree and inserts the values one by one, in their original order. Each value starts at the root and walks down: at every node, it goes left if it is smaller than the node and right if it is larger. When the walk reaches an empty spot, the value becomes a new node there. Two equal values are told apart by their position in the input, so the later one always goes to the right of the earlier one.
+
+When every value is in the tree, an in-order traversal reads it back: for each node, first everything in its left subtree, then the node, then everything in its right subtree. Because smaller values are always on the left, this visits all values from smallest to largest, and the sorted list is copied back into the array.
+
+```text title="Tree Sort (pseudo code)"
+sort(array):
+    tree = empty binary search tree
+    for position = 0 to n - 1:
+        tree.add((array[position], position))
+    sortedList = tree.inorderSort()
+    copy the values of sortedList back into array
+
+insert(node, data):
+    if node == null: return new Node(data)
+    if data < node.data: node.left = insert(node.left, data)
+    else if data > node.data: node.right = insert(node.right, data)
+    return node
+
+inOrderSort(node, list):
+    if node == null: return
+    inOrderSort(node.left, list)
+    list.add(node.data)
+    inOrderSort(node.right, list)
+```
+
+At every node of the tree, all values in the left subtree are smaller and all values in the right subtree are larger, so the in-order traversal produces them in sorted order.
+
+:::note
+`insert` does nothing when `data` equals `node.data`: a plain BST silently drops duplicates. That is why the values are wrapped with their position first. Without it, sorting `[2, 1, 2]` would return `[1, 2]`.
+:::

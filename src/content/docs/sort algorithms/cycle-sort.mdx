@@ -1,0 +1,69 @@
+---
+title: Cycle Sort
+description: "Makes the minimum possible number of writes."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Cycle Sort is slow, but it writes each element to its final position at most once, which matters when writing to memory is expensive.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n²)" variant="danger" /> | Any input: each element counts the smaller values to find its position |
+| Average | <Badge text="O(n²)" variant="danger" /> | Random or mixed input |
+| Worst   | <Badge text="O(n²)" variant="danger" /> | Any input: the counting work does not depend on order |
+
+:::tip[The minimum number of writes]
+Cycle Sort makes at most _n_ writes, the theoretical minimum, which helps on flash memory and EEPROM where writes wear the hardware.
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(1) |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="No" variant="caution" /> Elements are rotated through cycles regardless of equal values |
+
+## Algorithm (Pseudo Code)
+
+Cycle Sort goes through the positions from left to right; the current one is `cycleStart`. It picks up the value there, the **item**, and counts how many values after `cycleStart` are smaller. That count, added to `cycleStart`, is the item's final position. If it is `cycleStart` itself, the value is already in place and nothing happens. Otherwise the item is written to its position, and the value that was there is picked up as the new item.
+
+The new item's position is found the same way, it is written there, and the value it displaces is picked up next. This continues around the cycle, until an item belongs at `cycleStart`: it is written there, and the cycle is closed. Everything before the next `cycleStart` is now final, and the same happens for the next position, until the whole array is sorted.
+
+```text title="Cycle Sort (pseudo code)"
+sort(array):
+    for cycleStart = 0 to n - 2:
+        item = array[cycleStart]
+        pos = findPosition(array, cycleStart, item)
+        if pos == cycleStart: continue
+        item = placeItem(array, item, pos)
+        while pos != cycleStart:
+            pos = findPosition(array, cycleStart, item)
+            item = placeItem(array, item, pos)
+
+findPosition(array, cycleStart, item):
+    pos = cycleStart
+    for i = cycleStart + 1 to n - 1:
+        if array[i] < item: pos++
+    return pos
+
+placeItem(array, item, pos):
+    while item == array[pos]: pos++        // skip over equal values
+    displaced = array[pos], array[pos] = item
+    return displaced
+```
+
+After each value of `cycleStart`, every position up to and including `cycleStart` holds its final value, and every write put a value in its final place.
+
+:::note
+The value at `cycleStart` is never removed during a cycle; it is only overwritten when the cycle closes. Until then, the array briefly holds that value twice, once at `cycleStart` and once at its new place, and the item that will close the cycle is carried in the variable `item`.
+:::

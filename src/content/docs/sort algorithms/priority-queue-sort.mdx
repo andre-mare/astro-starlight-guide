@@ -1,0 +1,53 @@
+---
+title: Priority Queue Sort
+description: "Heap sort written with Java's PriorityQueue."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Priority Queue Sort adds every value to a `PriorityQueue` and removes them smallest first. It has the same complexity as Heap Sort but uses a separate queue.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n log n)" variant="success" /> | Any input: every insert and removal costs log n |
+| Average | <Badge text="O(n log n)" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(n log n)" variant="success" /> | Any input: the height of the heap limits every operation |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(n) for the priority queue |
+| In place | <Badge text="No" variant="caution" /> |
+| Stable   | <Badge text="No" variant="caution" /> Java's `PriorityQueue` does not preserve the order of equal elements |
+
+## Algorithm (Pseudo Code)
+
+Priority Queue Sort starts with an empty priority queue and offers it every value of the array. Inside the queue, each new value is put at the end of the heap and then moves up: as long as it is smaller than its parent, the two trade places. When all values are in, the smallest one is at the root.
+
+Then the values are taken out again. Each `poll` removes the root, the smallest value left, and writes it to the next position of the array. The last value of the heap moves to the empty root and moves down, trading places with its smaller child, until the heap is in order again. When the queue is empty, every value has been written back, smallest first, and the array is sorted.
+
+```text title="Priority Queue Sort (pseudo code)"
+sort(arr):
+    pq = new PriorityQueue
+    for each num in arr:
+        pq.offer(num)          // add at the end, sift up
+    i = 0
+    while pq is not empty:
+        arr[i++] = pq.poll()   // take the root, move the last value to the root, sift down
+    return arr
+```
+
+After every `offer` and every `poll`, each parent in the heap is smaller than or equal to its children, so the root is always the smallest value in the queue.
+
+:::note
+A min-heap is **not** a sorted array. Only the root is guaranteed to be the smallest; the rest of the heap is only partly ordered. That partial order is cheap to keep, which is the whole point: the sorting happens one `poll` at a time.
+:::

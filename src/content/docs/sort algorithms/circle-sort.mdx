@@ -1,0 +1,62 @@
+---
+title: Circle Sort
+description: "Recursively swaps elements in a circle pattern."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Circle Sort compares elements from both ends of a range toward the middle, swaps them, and recurses on each half, repeating whole passes until nothing changes.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n log n)" variant="success" /> | Already sorted input: one pass makes no swaps |
+| Average | <Badge text="O(n log² n)" variant="caution" /> | Random input usually needs about log n passes |
+| Worst   | <Badge text="O(n log² n)" variant="caution" /> | Input that needs many passes before no swaps remain |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(log n) for the recursion stack |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="No" variant="caution" /> Swapping across the circle can reorder equal elements |
+
+## Algorithm (Pseudo Code)
+
+Circle Sort looks at the whole array. It compares the first value with the last, the second with the second-to-last, and so on, moving both ends towards the middle, and swaps each pair whose left value is larger. If the range has an odd length, the pointers meet on the middle value, which is compared with its right neighbour. Then the range is split in half, and both halves are handled the same way, recursively, until the ranges hold a single value.
+
+That is one pass. Each pass moves large values to the right and small values to the left over long distances, but it doesn't guarantee a sorted array. So the pass is repeated, and every pass reports whether it swapped anything. When a whole pass makes no swap, every compared pair is in order, and the array is sorted.
+
+```text title="Circle Sort (pseudo code)"
+sort(array):
+    while doSort(array, 0, n - 1):
+        // repeat until a pass makes no swap
+
+doSort(array, left, right):
+    if left == right: return false
+    swapped = false
+    low = left, high = right
+    while low < high:
+        if array[low] > array[high]: swap(low, high), swapped = true
+        low++, high--
+    if low == high and array[low] > array[high + 1]:
+        swap(low, high + 1), swapped = true
+    mid = left + (right - left) / 2
+    leftSwapped = doSort(array, left, mid)
+    rightSwapped = doSort(array, mid + 1, right)
+    return swapped or leftSwapped or rightSwapped
+```
+
+When a pass makes no swap, every pair it compares is in order, including every pair of neighbours at the bottom of the recursion, so the array is sorted.
+
+:::note
+The extra comparison `array[low] > array[high + 1]` only happens when the range has an odd length. The two pointers then meet on the middle value, which has no partner of its own, so it is compared with its right neighbour instead.
+:::

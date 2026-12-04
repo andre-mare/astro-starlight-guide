@@ -1,0 +1,62 @@
+---
+title: Adaptive Merge Sort
+description: "Merge sort that adapts to existing runs in the data."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Adaptive (natural) Merge Sort merges the runs already present in the data instead of splitting blindly, so sorted input costs almost nothing.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n)" variant="success" /> | Already sorted input: the whole array is one run |
+| Average | <Badge text="O(n log n)" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(n log n)" variant="success" /> | Random input with no runs longer than one or two elements |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(n) for the merge buffer |
+| In place | <Badge text="No" variant="caution" /> |
+| Stable   | <Badge text="Yes" variant="success" /> Equal elements keep their original order |
+
+## Algorithm (Pseudo Code)
+
+Adaptive Merge Sort splits the range in the middle, sorts the left half and the right half the same way, recursively, and then looks at the two values where the halves meet. If the last value of the left half is not larger than the first value of the right half, every value on the left is at most every value on the right, and since both halves are sorted, the whole range is already sorted. Nothing more needs to happen.
+
+Otherwise the two halves are merged: they are copied into the auxiliary array, and the smaller front value is written back each time, until both halves are used up. As the recursion unwinds, larger and larger ranges become sorted, and the last merge, or skipped merge, sorts the whole array.
+
+```text title="Adaptive Merge Sort (pseudo code)"
+sort(array):
+    aux = copy of array
+    sort(array, aux, 0, n - 1)
+
+sort(array, aux, low, high):
+    if low >= high: return
+    mid = low + (high - low) / 2
+    sort(array, aux, low, mid)
+    sort(array, aux, mid + 1, high)
+    if array[mid] <= array[mid + 1]: return     // the adaptive check, missing from the Java code
+    merge(array, aux, low, mid, high)
+
+merge(array, aux, low, mid, high):
+    copy array[low .. high] into aux[low .. high]
+    i = low, j = mid + 1
+    for k = low to high:
+        take aux[i] or aux[j], whichever is smaller (aux[i] on a tie)
+```
+
+After `sort(array, aux, low, high)`, the range `array[low .. high]` is sorted, whether the merge ran or was skipped.
+
+:::note
+The check compares `array[mid]` with `array[mid + 1]` **after** both halves have been sorted. Checking before the recursion would tell nothing, because the halves aren't sorted yet.
+:::

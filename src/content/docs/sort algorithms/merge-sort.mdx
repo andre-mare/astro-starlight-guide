@@ -1,0 +1,68 @@
+---
+title: Merge Sort
+description: "A stable O(n log n) sort that shows recursion and divide-and-conquer clearly. Variants: recursive, no extra space, concurrent."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Merge Sort always splits the array in half, so its running time is the same for every input. The price is the extra memory it needs to merge.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n log n)" variant="success" /> | Any input: the range is always split into two equal halves |
+| Average | <Badge text="O(n log n)" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(n log n)" variant="success" /> | Any input: the order of the values does not change the work |
+
+:::note[The no-extra-space variant]
+Merging in place avoids the temporary array, but each merge has to shift elements, so that variant is slower in practice.
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(n) for the temporary array used while merging, plus O(log n) for the recursion stack |
+| In place | <Badge text="No" variant="caution" /> |
+| Stable   | <Badge text="Yes" variant="success" /> Equal elements keep their original order |
+
+## Algorithm (Pseudo Code)
+
+Merge Sort starts by splitting the array in the middle into a left half and a right half, and it keeps splitting each half until every part holds one value. A part with one value is already sorted. Then the parts are merged back together in pairs. To merge two sorted halves, it looks at the first value of each half, moves the smaller one into the next free position, and repeats. When one half runs out, the rest of the other half follows in order.
+
+Each merge turns two small sorted parts into one bigger sorted part. The merges work their way back up through the splits: two single values become a sorted pair, two pairs become a sorted group of four, and so on, until the last merge joins the two halves of the whole array and everything is in order.
+
+```text title="Merge Sort (pseudo code)"
+sort(array):
+    tempArray = new array of the same length
+    doSort(array, 0, length - 1)
+
+doSort(arr, left, right):
+    if left < right:
+        mid = (left + right) / 2
+        doSort(arr, left, mid)
+        doSort(arr, mid + 1, right)
+        merge(arr, left, mid, right)
+
+merge(arr, left, mid, right):
+    copy arr[left .. right] into tempArray[left .. right]
+    i = left, j = mid + 1
+    for k = left to right:
+        if j > right:                         arr[k] = tempArray[i++]   // right half used up
+        else if i > mid:                      arr[k] = tempArray[j++]   // left half used up
+        else if tempArray[j] < tempArray[i]:  arr[k] = tempArray[j++]
+        else:                                 arr[k] = tempArray[i++]
+```
+
+After `merge` returns, `arr[left .. right]` holds the same values as before, now in **sorted order**.
+
+:::note
+The comparison is strict: the right value is taken only when it is **smaller** than the left value. On a tie the left value wins, and that is exactly what makes Merge Sort stable.
+:::

@@ -1,0 +1,71 @@
+---
+title: Dual-Pivot QuickSort
+description: "The sort behind Java's Arrays.sort() for primitive types."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Dual-Pivot QuickSort splits the range into three parts with two pivots, which makes fewer passes over memory than classic QuickSort.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n log n)" variant="success" /> | The two pivots split the range into three roughly equal parts |
+| Average | <Badge text="O(n log n)" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(n²)" variant="danger" /> | The pivots are repeatedly the smallest or largest values of their range |
+
+:::note[Java avoids the worst case]
+Recent JDK versions switch to heap sort when the recursion gets too deep, so `Arrays.sort()` for primitives stays O(n log n).
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(log n) on average for the recursion stack |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="No" variant="caution" /> Equal elements can change order |
+
+## Algorithm (Pseudo Code)
+
+Dual-Pivot QuickSort starts by looking at the first and last values of the range. If the first is larger, they swap, so the first value becomes the smaller pivot and the last value the larger pivot. Then a pointer walks from left to right through the values between them. A value smaller than the first pivot is swapped into the left part. A value at least as large as the second pivot is swapped with a value from the right end, so it joins the right part; the value that comes back is checked again. Anything else stays in the middle. When the pointer meets the right part, the two pivots are swapped into the gaps between the three parts.
+
+Both pivots are now in their final positions. The same steps run on the left part, the middle part and the right part, and those split again, until every part holds one value or none, and the array is sorted.
+
+```text title="Dual-Pivot QuickSort (pseudo code)"
+dualPivotQuicksort(array, left, right):
+    if left < right:
+        [p1, p2] = partition(array, left, right)
+        dualPivotQuicksort(array, left, p1 - 1)
+        dualPivotQuicksort(array, p1 + 1, p2 - 1)
+        dualPivotQuicksort(array, p2 + 1, right)
+
+partition(array, left, right):
+    if array[left] > array[right]: swap(left, right)
+    pivot1 = array[left], pivot2 = array[right]
+    pivot1End = left + 1, low = left + 1, high = right - 1
+    while low <= high:
+        if array[low] < pivot1:
+            swap(low, pivot1End), pivot1End++
+        else if array[low] >= pivot2:
+            while low < high and array[high] > pivot2: high--
+            swap(low, high), high--
+            if array[low] < pivot1: swap(low, pivot1End), pivot1End++
+        low++
+    pivot1End--, high++
+    swap(left, pivot1End), swap(right, high)
+    return [pivot1End, high]
+```
+
+After `partition`, the values left of `pivot1` are smaller than it, the values right of `pivot2` are at least as large as it, and the values between the pivots lie between the two pivot values.
+
+:::note
+The Java code below returns `[low, high]` instead of `[pivot1End, high]`. The partition itself is the same, but the recursion changes, as the warning in the `partition` section explains.
+:::

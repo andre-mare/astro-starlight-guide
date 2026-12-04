@@ -1,0 +1,60 @@
+---
+title: Strand Sort
+description: "Pulls out sorted sublists and merges them."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Strand Sort repeatedly pulls an increasing “strand” out of the input and merges it into the result, so it is fast when the input has long sorted stretches.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n)" variant="success" /> | Already sorted input: the first strand takes every element |
+| Average | <Badge text="O(n²)" variant="danger" /> | Random or mixed input |
+| Worst   | <Badge text="O(n²)" variant="danger" /> | Reverse sorted input: every strand holds one element |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(n) for the strands and the result |
+| In place | <Badge text="No" variant="caution" /> |
+| Stable   | <Badge text="Yes" variant="success" /> Strands and merges keep equal elements in order |
+
+## Algorithm (Pseudo Code)
+
+Strand Sort starts with a copy of the array as a list and an empty result. Each pass starts a new strand with the first value left in the list and removes it. Then it walks through the rest of the list: a value that is not smaller than the strand's current end is removed and added to the strand, and a smaller value is skipped and stays for a later pass. At the end of the pass, the strand is an increasing sequence.
+
+The strand is merged into the result: at every step the smaller of the two front values is taken, so the result stays sorted. The passes repeat until the list is empty. Every value has then been in exactly one strand and merged into the result, so the result is the sorted array.
+
+```text title="Strand Sort (pseudo code)"
+sort(array):
+    list = array as a list
+    result = empty
+    while list is not empty:
+        strand = [list.removeFirst()]
+        i = 0
+        while i < list.size():
+            if strand.last <= list[i]: strand.add(list.remove(i))
+            else: i++
+        result = merge(result, strand)
+    copy result into array
+
+merge(left, right):
+    repeatedly take the smaller front value, left first on ties
+    then append whatever is left of either list
+```
+
+After each pass, the result holds every value removed so far, in sorted order.
+
+:::note
+When a value is removed from the list, `i` is **not** increased: the next value has just moved into position `i`. Only skipping a value moves `i` forward. Getting this wrong skips every value right after a removed one.
+:::

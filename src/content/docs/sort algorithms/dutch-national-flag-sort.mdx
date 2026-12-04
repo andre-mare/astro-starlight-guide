@@ -1,0 +1,59 @@
+---
+title: Dutch National Flag Sort
+description: "Dijkstra's 3-way partition, and a common interview problem."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+The Dutch National Flag sort splits values into three groups (less than, equal to and greater than a pivot) in a single pass.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n)" variant="success" /> | Any input: one pass over the array |
+| Average | <Badge text="O(n)" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(n)" variant="success" /> | Any input: each element is examined once |
+
+:::note[Three groups only]
+This is a 3-way partition, not a general sort. It fully sorts an array only when it holds at most three distinct values.
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(1) |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="No" variant="caution" /> Swaps can change the order of equal elements |
+
+## Algorithm (Pseudo Code)
+
+The pass starts with every value unknown. It looks at the first unknown value. If it is less than the middle value, it is swapped to the end of the "less" part, and both that part and the scan move one step right. If it is greater, it is swapped with the last unknown value, at the start of the "greater" part, which grows one step to the left; the value that comes back is new, so it is checked next without moving on. If it is equal, it is already in the right place, and the scan simply moves on.
+
+Each step settles one value, so the unknown region shrinks until the scan meets the "greater" part. At that point every value is in one of the three parts, and the pass is done. With only three different values, the three parts together are the sorted array.
+
+```text title="Dutch National Flag Sort (pseudo code)"
+dutchNationalFlagSort(array, intendedMiddle):
+    i = 0, j = 0, k = n - 1
+    while j <= k:
+        if array[j] < intendedMiddle:
+            swap(i, j), i++, j++
+        else if array[j] > intendedMiddle:
+            swap(j, k), k--
+        else:
+            j++
+    return array
+```
+
+At every step, `array[0 .. i-1]` is less than the middle value, `array[i .. j-1]` equals it, `array[k+1 .. n-1]` is greater than it, and only `array[j .. k]` is still unknown.
+
+:::note
+After swapping with `k`, the code does **not** move `j`: the value that came from the right end hasn't been checked yet. After swapping with `i`, it does move `j`, because the value that came back from `i` is one that `j` already passed, so it must equal the middle value.
+:::

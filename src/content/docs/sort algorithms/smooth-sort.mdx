@@ -1,0 +1,62 @@
+---
+title: Smooth Sort
+description: "Dijkstra's adaptive variant of heap sort."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Smooth Sort is Dijkstra’s variant of Heap Sort. It uses a family of heaps based on Leonardo numbers, so it runs in linear time on input that is already sorted.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n)" variant="success" /> | Already sorted input: elements barely need to move |
+| Average | <Badge text="O(n log n)" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(n log n)" variant="success" /> | Any input: the height of the heaps limits every removal |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(1) |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="No" variant="caution" /> Moves inside the heaps can reorder equal elements |
+
+## Algorithm (Pseudo Code)
+
+Smooth Sort works in two phases. In the first, it grows the forest from left to right, one value at a time. If the two rightmost trees have consecutive orders, the new value becomes the root of a tree that combines them; otherwise it starts a new tree of size 1. Before that happens, the tree that was just finished is fixed: `sift` moves its largest value up to its root, and when the tree will not be merged again, `trinkle` also moves its root to the left past any larger roots, so that the roots stay in increasing order.
+
+In the second phase, the forest shrinks from right to left. The rightmost root is the largest value in the heap, and it is already at the last position of the heap region, so it is simply left there, and the heap shrinks by one. If that root had children, its two subtrees become separate trees, and `trinkle` puts their roots back in order. When the last tree is gone, the array is sorted.
+
+```text title="Smooth Sort (pseudo code)"
+sort(array):
+    forest = one tree of order 1 holding array[0]
+    for head = 0 to n - 2:                      // phase 1: grow
+        if the two rightmost trees have consecutive orders:
+            sift(tree at head); merge them, plus array[head + 1], into one tree
+        else:
+            if this tree won't be merged again: trinkle(tree at head)
+            else: sift(tree at head)
+            add array[head + 1] as a new tree of size 1
+    trinkle(tree at n - 1)
+    for head = n - 1 down to 1:                 // phase 2: shrink
+        if the rightmost tree has size 1: drop it
+        else: split it into its two subtrees; trinkle both new roots
+
+sift(tree):      move the root down, swapping with the larger child, until it is not smaller than both
+trinkle(tree):   while the root to the left is larger than this root (and its children), swap roots and continue left;
+                 then sift the tree where the value ends up
+```
+
+After phase 1, the roots of the trees increase from left to right and every tree is a max-heap, so the largest value in the heap is always at the right end of the heap region.
+
+:::note
+The forest's shape is stored in two numbers. `pshift` is the order of the rightmost tree, and the bits of `p` say which orders are present: bit `i` set means there is a tree of order `pshift + i`. Merging, splitting and adding trees are then just a few shifts, so the whole forest costs O(1) memory.
+:::

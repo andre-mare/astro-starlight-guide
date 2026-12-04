@@ -1,0 +1,62 @@
+---
+title: TimSort
+description: "The sort behind Java's Arrays.sort(Object[]) and Python's built-in sort."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+TimSort finds runs that are already in order and merges them, so it is very fast on real-world data, which often has sorted stretches.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n)" variant="success" /> | Already sorted input or reverse sorted: one run covers the whole array |
+| Average | <Badge text="O(n log n)" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(n log n)" variant="success" /> | Random input with no useful runs |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(n) for the merge buffer (at most n/2 elements) |
+| In place | <Badge text="No" variant="caution" /> |
+| Stable   | <Badge text="Yes" variant="success" /> Equal elements keep their original order |
+
+## Algorithm (Pseudo Code)
+
+TimSort starts by cutting the array into runs of 32 values; the last run may be shorter. Each run is sorted on its own with insertion sort: every value is taken out in turn and slid left past the larger values before it, until it reaches its place. After this first phase, the array is a row of short sorted runs.
+
+Then the merging starts. In the first pass, the runs are merged in pairs: the first with the second, the third with the fourth, and so on. Each merge looks at the front value of both runs and keeps taking the smaller one, exactly as in merge sort. If a run is left without a partner at the end, it waits for the next pass. Every pass doubles the length of the sorted runs, until one run covers the whole array.
+
+```text title="TimSort (pseudo code)"
+sort(array):
+    for i = 0 to n - 1, in steps of SUB_ARRAY_SIZE:
+        insertionSort(array, i, min(i + SUB_ARRAY_SIZE, n))
+
+    aux = new array of length n
+    for sz = SUB_ARRAY_SIZE while sz < n, doubling sz each time:
+        for lo = 0 while lo < n - sz, in steps of 2 * sz:
+            merge(array, lo, lo + sz - 1, min(lo + 2 * sz - 1, n - 1))
+
+merge(a, lo, mid, hi):
+    copy a[lo .. hi] into aux[lo .. hi]
+    i = lo, j = mid + 1
+    for k = lo to hi:
+        if j > hi:                  a[k] = aux[i++]   // right run used up
+        else if i > mid:            a[k] = aux[j++]   // left run used up
+        else if aux[j] < aux[i]:    a[k] = aux[j++]
+        else:                       a[k] = aux[i++]
+```
+
+After the pass for size `sz`, every block of `2 * sz` values, starting at index 0, is **sorted**.
+
+:::note
+The loop condition `lo < n - sz` only starts a merge when the right run has at least one value. A final run without a partner is not lost: it is already sorted, and a later pass, with a larger `sz`, merges it in.
+:::

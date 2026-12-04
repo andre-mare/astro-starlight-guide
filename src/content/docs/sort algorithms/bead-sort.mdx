@@ -1,0 +1,60 @@
+---
+title: Bead Sort
+description: "Gravity sort, interesting as a physical model."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Bead Sort (gravity sort) models beads sliding down rods. In software, its cost depends on the largest value, _m_, as well as on _n_.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n · m)" variant="success" /> | Any input: every bead position is processed |
+| Average | <Badge text="O(n · m)" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(n · m)" variant="success" /> | A few very large values make _m_ much larger than _n_ |
+
+:::caution[Positive integers only]
+Bead Sort only works on non-negative integers, and the grid grows with the largest value.
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(n · m) for the grid of beads |
+| In place | <Badge text="No" variant="caution" /> |
+| Stable   | <Badge text="N/A" variant="note" /> Beads represent counts, not the original elements |
+
+## Algorithm (Pseudo Code)
+
+Bead Sort starts with an empty grid of `n` rows and `m` poles, where `m` is the largest value. It goes through the values one by one; a value `v` drops one bead onto each of the poles `0` to `v - 1`. On every pole, the new bead lands on top of the beads already there, so the code keeps a counter per pole with the height of its pile and puts the bead in the row the counter points to.
+
+When every value has dropped its beads, the piles form a staircase: the bottom row has the most beads, and each row above has the same number or fewer, always starting from pole 0. The rows are then read from the top down: the number of beads in a row is one of the values, and since the rows get longer going down, the values come out from smallest to largest.
+
+```text title="Bead Sort (pseudo code)"
+sort(array):
+    m = largest value
+    grid = n rows × m poles, all EMPTY
+    count = m counters, all 0              // pile height per pole
+    for each value v in array:
+        for j = 0 to v - 1:
+            grid[count[j]++][j] = BEAD     // drop a bead on pole j
+    for i = 0 to n - 1:
+        row = n - 1 - i                    // read from the top row down
+        sorted[i] = number of beads in row, counted from pole 0
+    return sorted
+```
+
+After all beads have fallen, row `r`, counted from the bottom, holds as many beads as the `(r + 1)`-th largest value, so reading the rows from the top down gives the values in ascending order.
+
+:::note
+No bead ever actually falls in this code. Because each bead is placed directly at the top of its pole's pile, the grid ends up exactly as if gravity had acted. The physical version gets its speed from all beads falling at the same time; the software version places them one by one.
+:::

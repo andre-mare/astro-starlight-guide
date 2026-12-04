@@ -1,0 +1,68 @@
+---
+title: Tournament Sort
+description: "Sorting with a winner tree, used in external sorting."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Tournament Sort builds a winner tree, like a knockout tournament, and replays only one path of matches after each winner is removed.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n log n)" variant="success" /> | Any input: each replay goes up one path of the tree |
+| Average | <Badge text="O(n log n)" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(n log n)" variant="success" /> | Any input: the tree height limits every replay |
+
+:::note[External sorting]
+Tournament trees are used to merge many sorted runs from disk, where they produce long runs with little memory.
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(n) for the tree |
+| In place | <Badge text="No" variant="caution" /> |
+| Stable   | <Badge text="Depends" variant="caution" /> Stable only if ties are always won by the earlier element |
+
+## Algorithm (Pseudo Code)
+
+Tournament Sort first sets up the bracket. The number of leaf slots is rounded up to a power of two, the values go into the first slots, and the rest stay empty. Then the matches are played bottom-up: every internal node compares the winners of its two children and keeps the smaller one. A value facing an empty slot goes through without a match. After the last round, the root holds the smallest value.
+
+Then the sorting begins. The champion at the root is written to the next position of the output, and its leaf is emptied. Only the nodes on the path from that leaf to the root depended on it, so only those matches are replayed, from the bottom up, and the root now holds the next smallest value. This repeats until every value has been written out, smallest first.
+
+```text title="Tournament Sort (pseudo code)"
+sort(array):
+    leafCount = next power of two >= n
+    tree = 2 * leafCount slots, all empty
+    for i = 0 to n - 1: tree[leafCount + i] = i
+    for node = leafCount - 1 down to 1:
+        tree[node] = winnerIndex(tree[2 * node], tree[2 * node + 1])
+    for out = 0 to n - 1:
+        winner = tree[1]
+        result[out] = array[winner]
+        node = leafCount + winner
+        tree[node] = empty
+        for node = node / 2 while node >= 1, node = node / 2:
+            tree[node] = winnerIndex(tree[2 * node], tree[2 * node + 1])
+    copy result into array
+
+winnerIndex(left, right):
+    if left is empty: return right
+    if right is empty: return left
+    return right if array[right] < array[left], else left
+```
+
+Every internal node holds the index of the smallest value among the non-empty leaves below it, so the root always holds the smallest value that hasn't been output yet.
+
+:::note
+The tree is stored like a binary heap: node `k` has its children at `2k` and `2k + 1`, its parent at `k / 2`, and the root is node 1. The leaves start at index `leafCount`, so the leaf of value `i` is at `leafCount + i`, which is how the code finds the path to replay.
+:::

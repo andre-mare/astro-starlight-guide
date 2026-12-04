@@ -1,0 +1,69 @@
+---
+title: Bitonic Sort
+description: "A parallel sorting network used on GPUs and in hardware."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Bitonic Sort always makes the same comparisons in the same order, which makes it slower on a single core but ideal for parallel hardware such as GPUs.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n log² n)" variant="caution" /> | Any input: the comparison network is fixed |
+| Average | <Badge text="O(n log² n)" variant="caution" /> | Random or mixed input |
+| Worst   | <Badge text="O(n log² n)" variant="caution" /> | Any input: the comparisons do not depend on the values |
+
+:::note[Parallel speed]
+With _n_/2 processors, all comparisons in a step run at once, so the sort finishes in O(log² n) steps. The classic version needs _n_ to be a power of 2.
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(1) for the iterative version, O(log n) recursion stack for the recursive one |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="No" variant="caution" /> Compare-and-swap across distant positions can reorder equal elements |
+
+## Algorithm (Pseudo Code)
+
+Bitonic Sort splits the range in half, sorts the first half in ascending order and the second half in descending order, the same way, recursively. Together, the two halves now form a bitonic sequence: up, then down. A single value counts as sorted, so the recursion stops there.
+
+Then the bitonic sequence is merged. Each value in the first half is compared with the value exactly half the length further on, and the pair is swapped if it is in the wrong order for the requested direction. After that, every value in one half is smaller than every value in the other, and both halves are bitonic again, so the same merge repeats on each half, until the halves are single values and the whole range is sorted.
+
+```text title="Bitonic Sort (pseudo code)"
+sort(array):
+    paddedSize = nextPowerOfTwo(n)
+    paddedArray = copy of array, filled up to paddedSize with max(array)
+    bitonicSort(paddedArray, 0, paddedSize, ASCENDING)
+    return first n values of paddedArray
+
+bitonicSort(array, low, cnt, direction):
+    if cnt > 1:
+        k = cnt / 2
+        bitonicSort(array, low, k, ASCENDING)
+        bitonicSort(array, low + k, cnt - k, DESCENDING)
+        bitonicMerge(array, low, cnt, direction)
+
+bitonicMerge(array, low, cnt, direction):
+    if cnt > 1:
+        k = cnt / 2
+        for i = low to low + k - 1:
+            if array[i], array[i + k] are not in direction order: swap them
+        bitonicMerge(array, low, k, direction)
+        bitonicMerge(array, low + k, cnt - k, direction)
+```
+
+After `bitonicMerge(array, low, cnt, direction)`, the range `array[low .. low + cnt - 1]` is sorted in the given direction.
+
+:::note
+The split only works when every half has exactly the same length, which is why the length must be a power of two. The padding values are copies of the largest value, so in an ascending sort they all collect at the right end, past the original values, where they are cut off.
+:::

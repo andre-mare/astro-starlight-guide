@@ -1,0 +1,58 @@
+---
+title: Insertion Sort
+description: "The best choice for small or nearly sorted inputs, and used inside hybrid sorts."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Insertion Sort is slow on large random inputs, but very fast on small or nearly sorted ones, because it does almost no work when elements are already in place.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n)" variant="success" /> | Already sorted input: each element is compared once and stays put |
+| Average | <Badge text="O(n²)" variant="danger" /> | Random input: each element shifts past about half of the sorted part |
+| Worst   | <Badge text="O(n²)" variant="danger" /> | Reverse sorted input: each element shifts past the whole sorted part |
+
+:::tip[Used inside faster sorts]
+Because it is so fast on short and nearly sorted ranges, TimSort and Introsort use Insertion Sort for small pieces of the array.
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(1) |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="Yes" variant="success" /> Equal elements keep their original order |
+
+## Algorithm (Pseudo Code)
+
+Insertion Sort starts with the second value, because a single value on its own is already sorted. It takes that value out of the array and holds it as the key. Then it looks at the sorted values to the left, from right to left: every value larger than the key moves one position to the right. As soon as it finds a value that is not larger, or reaches the start of the array, it stops and puts the key in the gap.
+
+Now the first two values are sorted, and the next value becomes the key. Each round adds one more value to the sorted part on the left, and the unsorted part on the right gets one shorter. When the last value has been inserted, the whole array is sorted.
+
+```text title="Insertion Sort (pseudo code)"
+sort(items, start, end):                // end is exclusive
+    for i = start + 1 to end - 1:
+        key = items[i]
+        j = i - 1
+        while j >= start and key < items[j]:
+            items[j + 1] = items[j]          // shift right
+            j = j - 1
+        items[j + 1] = key                   // insert into the gap
+    return items
+```
+
+After each round of the outer loop, `items[start .. i]` holds the values that were originally there, now in **sorted order**.
+
+:::note
+Insertion Sort doesn't swap: it shifts. Each larger value is copied one position to the right, and the key is written only once, at the end. A swap-based version does the same moves but writes the key on every step, which is about three times as many writes.
+:::

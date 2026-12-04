@@ -1,0 +1,66 @@
+---
+title: Cocktail Shaker Sort
+description: "Bubble sort that passes in both directions."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Cocktail Shaker Sort is Bubble Sort that passes in both directions, which moves small values toward the front faster, but it is still quadratic.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n)" variant="success" /> | Already sorted input: one pass with no swaps |
+| Average | <Badge text="O(n²)" variant="danger" /> | Random or mixed input |
+| Worst   | <Badge text="O(n²)" variant="danger" /> | Reverse sorted input |
+
+:::note[Turtles]
+In Bubble Sort, small values near the end (“turtles”) move only one step per pass. The backward pass moves them all the way in one go.
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(1) |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="Yes" variant="success" /> Only adjacent elements that are out of order are swapped |
+
+## Algorithm (Pseudo Code)
+
+Cocktail Shaker Sort starts with the whole array as the unsorted range. The forward pass walks from `left` to `right`, compares each pair of neighbours, and swaps them when the right one is smaller. The largest value is carried along to the end of the range. The position of the last swap becomes the new `right`: everything after it was not touched, so it is already in its final place.
+
+The backward pass then walks from `right` down to `left` and does the same in the other direction, carrying the smallest value to the front; the position of its last swap becomes the new `left`. The passes keep alternating, and the unsorted range shrinks from both sides. When a pass makes no swaps, `right` or `left` jumps all the way to the other boundary, the range is empty, and the array is sorted.
+
+```text title="Cocktail Shaker Sort (pseudo code)"
+sort(array):
+    left = 0, right = n - 1
+    while left < right:
+        right = performForwardPass(array, left, right)
+        left = performBackwardPass(array, left, right)
+
+performForwardPass(array, left, right):
+    last = left
+    for i = left to right - 1:
+        if array[i + 1] < array[i]: swap(i, i + 1), last = i
+    return last
+
+performBackwardPass(array, left, right):
+    last = right
+    for i = right down to left + 1:
+        if array[i] < array[i - 1]: swap(i - 1, i), last = i
+    return last
+```
+
+After each round, every value before `left` and after `right` is in its final place, and only `array[left .. right]` is still unsorted.
+
+:::note
+The two passes return different ends of their last swapped pair. The forward pass returns `i`, the **left** index of the pair, because the value at `i + 1` is final. The backward pass returns `i`, the **right** index of the pair, because the value at `i - 1` is final. Mixing them up would either skip an unsorted value or recheck a sorted one.
+:::

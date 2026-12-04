@@ -1,0 +1,55 @@
+---
+title: Stooge Sort
+description: "A famously inefficient recursive sort."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Stooge Sort recursively sorts overlapping two-thirds of the array three times. It is correct, but slower than even Bubble Sort.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n^2.71)" variant="danger" /> | Any input: the recursion always runs in full |
+| Average | <Badge text="O(n^2.71)" variant="danger" /> | Random or mixed input |
+| Worst   | <Badge text="O(n^2.71)" variant="danger" /> | Any input: the order of the values does not change the work |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(log n) for the recursion stack |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="No" variant="caution" /> Swapping the first and last elements can reorder equal ones |
+
+## Algorithm (Pseudo Code)
+
+Stooge Sort sorts a range from `start` (inclusive) to `end` (exclusive). It first compares the first and last values of the range, and swaps them if the last one is smaller. A range of one or two values is now sorted.
+
+For a longer range, it works out `third`, a third of the length rounded down, and makes three recursive calls: on the range without its last third, on the range without its first third, and on the range without its last third again.
+
+```text title="Stooge Sort (pseudo code)"
+sort(array, start, end):
+    if array[end - 1] < array[start]:
+        swap(start, end - 1)
+    length = end - start
+    if length > 2:
+        third = length / 3            (rounded down)
+        sort(array, start, end - third)   first two thirds
+        sort(array, start + third, end)   last two thirds
+        sort(array, start, end - third)   first two thirds again
+    return array
+```
+
+Why does this work? Call the largest `third` values of the range the *top* values. After the first call, every top value that was in the first two thirds sits at the end of the first two thirds, which lies inside the last two thirds because the middle third is at least as long as the last one. So after the first call, all the top values are in the last two thirds, and the second call sorts them into the last third, in order. They are now final, and the third call sorts everything before them.
+
+:::tip
+The overlap is essential. If the middle third were shorter than the last third, a top value could be stuck in the first third, out of reach of the second call. Rounding the two thirds *up* (here, by rounding `third` down) keeps the overlap large enough.
+:::

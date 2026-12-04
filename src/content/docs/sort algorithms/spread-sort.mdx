@@ -1,0 +1,59 @@
+---
+title: Spread Sort
+description: "A hybrid radix sort used in Boost.Sort."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Spreadsort mixes radix-style bucketing with comparison sorting, choosing between them based on the data. Its exact bounds depend on the key size and implementation.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n)" variant="success" /> | Values spread evenly, so a few bucketing passes finish the job |
+| Average | <Badge text="O(n log n)" variant="success" /> | Typical input; often faster than comparison sorts in practice |
+| Worst   | <Badge text="O(n log n)" variant="success" /> | Small or clustered buckets fall back to comparison sorting |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(n) in the worst case for the bucket bookkeeping |
+| In place | <Badge text="No" variant="caution" /> |
+| Stable   | <Badge text="No" variant="caution" /> Equal elements can change order |
+
+## Algorithm (Pseudo Code)
+
+Spread Sort looks at the segment it has to sort. If the segment is small, insertion sort finishes it. If all its values are equal, there is nothing to do. Otherwise it finds the smallest and largest value and creates a number of buckets, about one for every `threshold` values. Each value goes into the bucket for its part of the range: values near the minimum into the first bucket, values near the maximum into the last.
+
+Then the buckets are handled in order. Each bucket is sorted by the same steps, recursively: it is either small enough for insertion sort, or it is spread again over its own buckets. The sorted bucket is copied back into the segment, right after the previous one. Because every bucket covers a higher part of the range than the one before it, the segment is sorted when the last bucket has been copied back.
+
+```text title="Spread Sort (pseudo code)"
+spreadSort(array, left, right):
+    if left >= right: return
+    if right - left < insertionSortThreshold:
+        insertionSort(array, left, right); return
+    min = smallest value, max = largest value
+    if min == max: return
+    numBuckets = max(segmentSize / insertionSortThreshold, minBuckets)
+    for each value in array[left .. right]:
+        bucketIndex = (value - min) * numBuckets / (max - min + 1)
+        buckets[bucketIndex].add(value)
+    index = left
+    for each non-empty bucket:
+        spreadSort(bucket)                    // recursively
+        copy the bucket into array, starting at index
+```
+
+After the distribution, every value in a bucket is smaller than every value in the next bucket, so sorting each bucket and copying them back in order sorts the segment.
+
+:::note
+The Java code computes `bucketIndex` from `value.compareTo(min)` and `max.compareTo(min)` instead of from differences. For numbers, `compareTo` only returns -1, 0 or 1, so the index no longer depends on how far a value is from the minimum. The warning in the `distributeElements` section shows what that does.
+:::

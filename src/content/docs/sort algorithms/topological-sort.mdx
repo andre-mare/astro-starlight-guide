@@ -1,0 +1,65 @@
+---
+title: Topological Sort
+description: "A graph algorithm rather than an array sort, but essential for dependency resolution and build systems."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Topological Sort orders the vertices of a directed acyclic graph so that every edge points forward. Its cost depends on the number of vertices, _V_, and edges, _E_.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(V + E)" variant="success" /> | Any graph: every vertex and edge is visited once |
+| Average | <Badge text="O(V + E)" variant="success" /> | Any graph |
+| Worst   | <Badge text="O(V + E)" variant="success" /> | Dense graphs, where _E_ approaches _V_² |
+
+:::caution[Only for graphs without cycles]
+If the graph has a cycle, no valid order exists. Kahn’s algorithm detects this when it runs out of vertices with no incoming edges.
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(V) for the in-degree counts or visited set, plus the queue or stack |
+| In place | <Badge text="N/A" variant="note" /> The output is a new list of vertices |
+| Stable   | <Badge text="N/A" variant="note" /> A graph can have many valid orders |
+
+## Algorithm (Pseudo Code)
+
+Topological Sort goes through the vertices one by one. When it finds a vertex that hasn't been visited, it starts a depth-first search there: it marks the vertex GRAY and follows each of its edges. A WHITE vertex at the other end is visited the same way, deeper and deeper. A BLACK vertex is already finished and is skipped. When all edges of a vertex have been followed, the vertex is finished: it turns BLACK and is added to the front of the result list.
+
+A vertex only finishes after everything it leads to has finished, so it is always added in front of all of them. When the outer loop has tried every vertex, all vertices are BLACK and the list holds a valid order. If the search ever follows an edge to a GRAY vertex, that vertex is still on the current path, so the edge closes a loop, and the sort stops with an error.
+
+```text title="Topological Sort (pseudo code)"
+sort(graph):
+    list = empty list
+    for each vertex u in graph:
+        if u.color == WHITE:
+            list.addFirst(visit(graph, u, list))
+    return list
+
+visit(graph, u, list):
+    u.color = GRAY
+    for each v in u.next:
+        if v.color == WHITE:
+            list.addFirst(visit(graph, v, list))
+        else if v.color == GRAY:
+            throw "cycle: back edge u -> v"
+    u.color = BLACK
+    return u.label
+```
+
+When a vertex turns BLACK, every vertex it can reach is already in the list, so putting it at the front keeps every edge pointing forward.
+
+:::note
+A BLACK neighbour is not a cycle: it is a vertex that was finished earlier, perhaps by another branch of the search, and it is already in the list behind the current vertex. Only a **GRAY** neighbour, one on the current path, closes a loop.
+:::

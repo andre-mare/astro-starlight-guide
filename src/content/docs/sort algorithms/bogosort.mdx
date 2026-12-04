@@ -1,0 +1,59 @@
+---
+title: Bogosort
+description: "Shuffles until the array is sorted. The best-known joke sort."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Bogosort shuffles the array until it happens to be sorted. It exists to show how not to sort.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n)" variant="success" /> | Already sorted input: one check and done |
+| Average | <Badge text="O(n · n!)" variant="danger" /> | Random input: about _n_! shuffles, each checked in O(n) |
+| Worst   | <Badge text="Unbounded" variant="danger" /> | Random shuffles may never produce the sorted order |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(1) |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="No" variant="caution" /> Shuffling ignores the order of equal elements |
+
+## Algorithm (Pseudo Code)
+
+Bogosort repeats two steps. First it checks the array: it compares each pair of neighbours from left to right, and as soon as a pair is out of order, it knows the array isn't sorted. If every pair is in order, the array is sorted and the sort is done.
+
+Otherwise it shuffles. For each position from left to right, it picks a random position from that one to the end of the array and swaps the two values. This is the Fisher–Yates shuffle, which gives every one of the _n_! orders the same chance. Then it checks again.
+
+```text title="Bogosort (pseudo code)"
+sort(array):
+    while not isSorted(array):
+        shuffle(array)
+    return array
+
+isSorted(array):
+    for i from 0 to n - 2:
+        if array[i + 1] < array[i]: return false
+    return true
+
+shuffle(array):
+    for i from 0 to n - 1:
+        r = random index from i to n - 1
+        swap(i, r)
+```
+
+Nothing carries over from one shuffle to the next, so the hundredth shuffle is no more likely to succeed than the first.
+
+:::tip
+Duplicates make Bogosort faster. If a value occurs twice, swapping the two copies gives the same order, so more than one of the _n_! orders counts as sorted. For the values 1, 0, 1, 0, four of the 24 orders are sorted, and the expected number of shuffles drops from 24 to 6.
+:::

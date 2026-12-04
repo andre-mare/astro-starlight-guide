@@ -1,0 +1,61 @@
+---
+title: Shell Sort
+description: "A historically important improvement on insertion sort, using gap sequences."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Shell Sort runs Insertion Sort on elements that are far apart and then closes the gap, and its speed depends heavily on the gap sequence it uses.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n log n)" variant="success" /> | Already sorted input: each gap pass makes one comparison per element |
+| Average | <Badge text="Depends on gaps" variant="caution" /> | No exact bound is known; good gap sequences are close to O(n log n) in practice |
+| Worst   | <Badge text="O(n²)" variant="danger" /> | Shell's original gaps n/2, n/4, …; Knuth's 3k + 1 gaps improve this to O(n√n) |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(1) |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="No" variant="caution" /> Gapped moves can jump over equal elements |
+
+## Algorithm (Pseudo Code)
+
+Shell Sort starts by choosing a gap. For ten values the gap is 4, so the first pass looks at the values at indices 0, 4 and 8 as one group, at 1, 5 and 9 as another, and so on. Each value, in turn, is taken out and compared with the value `gap` positions to its left. While that value is larger, it moves `gap` positions to the right, and the comparison repeats further left. When a smaller or equal value is found, or the start of the array is reached, the value is put down in the gap.
+
+When the pass is done, every group is sorted. The gap is then divided by three and the pass runs again with the smaller gap, until it runs with a gap of 1, which is a plain insertion sort. By then the values are close to their final positions, so this last pass does little work, and when it ends the array is sorted.
+
+```text title="Shell Sort (pseudo code)"
+sort(array):
+    gap = 1
+    while gap < n / 3:
+        gap = 3 * gap + 1
+    while gap > 0:
+        performGapInsertionSort(array, gap)
+        gap = gap / 3
+
+performGapInsertionSort(array, gap):
+    for i = gap to n - 1:
+        temp = array[i]
+        j = i
+        while j >= gap and temp < array[j - gap]:
+            array[j] = array[j - gap]
+            j -= gap
+        array[j] = temp
+```
+
+After the pass with gap `h`, the array is **h-sorted**: for every index `i`, `array[i] <= array[i + h]`.
+
+:::note
+An h-sorted array stays h-sorted when a later pass k-sorts it with a smaller gap. That is why the earlier passes are not wasted: each pass keeps the order the previous ones created, and the final gap-1 pass only has to clean up.
+:::

@@ -1,0 +1,62 @@
+---
+title: Flash Sort
+description: "Distribution sorting by classifying elements into buckets."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Flashsort estimates where each value belongs from its size, moves it into the matching class, and finishes with Insertion Sort.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n)" variant="success" /> | Values spread evenly across the classes |
+| Average | <Badge text="O(n)" variant="success" /> | Values drawn uniformly from a known range |
+| Worst   | <Badge text="O(n²)" variant="danger" /> | Values cluster in one class, so Insertion Sort does most of the work |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(m) for the class counts, where _m_ is about 0.43 _n_ |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="No" variant="caution" /> The in-place permutation can reorder equal elements |
+
+## Algorithm (Pseudo Code)
+
+Flash Sort starts by finding the smallest and largest value and choosing the number of classes. In one pass it computes each value's class and counts how many values fall into each class. Turning the counts into running totals gives, for every class, the position just after the last slot it will occupy.
+
+The permutation then walks the array. It picks up a value that is not yet in its class, the flash, and drops it into the last free slot of its class, which lowers that class's free position by one. The value that was in that slot becomes the new flash, and the process repeats until a value lands back in the slot where the cycle started. When every value has been moved, the classes are in order from left to right. A final insertion sort sorts the values inside each class, and the array is sorted.
+
+```text title="Flash Sort (pseudo code)"
+flashSort(arr):
+    min = smallest value, max = largest value
+    if max == min: return
+    m = max(1, (int) (0.45 * n))
+    c1 = (m - 1) / (max - min)
+    for each value: L[(int) (c1 * (value - min))]++     // classify
+    for k = 1 to m - 1: L[k] += L[k - 1]                // transform: end of each class
+    move = 0, j = 0, k = m - 1                          // permute
+    while move < n - 1:
+        while j > L[k] - 1:                             // find a value not yet in its class
+            j++, k = class of arr[j]
+        flash = arr[j]
+        while j != L[k]:
+            k = class of flash
+            swap flash with arr[L[k] - 1]
+            L[k]--, move++
+    insertionSort(arr)
+```
+
+After the permutation, every value of class `k` lies before every value of class `k + 1`, so insertion sort only has to sort within classes.
+
+:::note
+The test `j > L[k] - 1` checks whether position `j` is already in the filled part of its class. `L[k]` always points just past the free slots of class `k`, so once `j` has passed `L[k] - 1`, the value at `j` was put there by the permutation and must be skipped.
+:::

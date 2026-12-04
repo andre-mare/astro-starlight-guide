@@ -1,0 +1,63 @@
+---
+title: Library Sort
+description: "Gapped insertion sort."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Library Sort is Insertion Sort that leaves gaps between elements, like spaces on a bookshelf, so most insertions do not have to shift far.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n)" variant="success" /> | Already sorted input: elements are placed with almost no shifting |
+| Average | <Badge text="O(n log n)" variant="success" /> | Random input, with high probability |
+| Worst   | <Badge text="O(n²)" variant="danger" /> | Gaps run out in one region, so many elements shift |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(n) for the gaps, typically (1 + ε) · n slots |
+| In place | <Badge text="No" variant="caution" /> |
+| Stable   | <Badge text="Yes" variant="success" /> When equal elements are inserted after existing ones |
+
+## Algorithm (Pseudo Code)
+
+Library Sort starts with an empty shelf twice the size of the input and puts the first value in the middle. Then it inserts the remaining values in rounds: one value, then two, then four, and so on. For each value, a binary search over the shelf finds the position just after all the values that are smaller or equal. If that slot is a gap, the value goes straight in. If not, the values between that slot and the nearest gap, to the left or the right, whichever is closer, move one slot towards the gap, and the value goes into the freed slot.
+
+After each round, the shelf is rebalanced: all values are taken off and put back with equal spacing, so that gaps are spread evenly again before the next, larger round. When every value has been inserted, the occupied slots, read from left to right, are the sorted array.
+
+```text title="Library Sort (pseudo code)"
+sort(array):
+    data = new int[2n], occupied = new boolean[2n]
+    data[n] = array[0]
+    round = 0, next = 1
+    while next < n:
+        for each of the next min(2^round, n - next) values v:
+            insert(data, occupied, v)
+        round++
+        if values remain: rebalance(data, occupied, filled)
+    copy the occupied slots of data back into array, in order
+
+insert(v):
+    pos = first slot whose value (or next value to the right) is greater than v
+    if slot pos is empty: put v there
+    else: shift the run up to the nearest gap one slot towards it, put v in the freed slot
+
+rebalance(filled):
+    collect the values in order, then place value k at slot k * capacity / filled
+```
+
+The occupied slots of the shelf are always in sorted order, so reading them from left to right at the end gives the sorted array.
+
+:::note
+The binary search has to look at gaps, too. The code treats an empty slot as if it held the next value to its right, which keeps the probe values in increasing order from left to right, so the search still works on a shelf full of holes.
+:::

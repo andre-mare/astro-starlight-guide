@@ -1,0 +1,56 @@
+---
+title: Pigeonhole Sort
+description: "Similar to counting sort, for small key ranges."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Pigeonhole Sort puts each value into a hole for its key and then reads the holes in order. Like Counting Sort, it suits a small range of keys, _k_.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n + k)" variant="success" /> | Any input: each value goes into its hole once |
+| Average | <Badge text="O(n + k)" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(n + k)" variant="success" /> | The range _k_ is much larger than _n_, so most holes are empty |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(n + k) for the holes |
+| In place | <Badge text="No" variant="caution" /> |
+| Stable   | <Badge text="Yes" variant="success" /> Each hole keeps values in the order they arrived |
+
+## Algorithm (Pseudo Code)
+
+Pigeonhole Sort starts by finding the largest value and creating one empty hole for every value from 0 up to it. It then walks through the array and drops each value into the hole with its own number; several copies of the same value simply share a hole, in the order they were found.
+
+Then the holes are read from hole 0 upwards. Every value in a hole is copied back into the array at the next free position, and empty holes are skipped. Because hole `v` holds only the value `v`, and the holes are read in increasing order, the values come back in sorted order.
+
+```text title="Pigeonhole Sort (pseudo code)"
+sort(array):
+    checkForNegativeInput(array)
+    max = largest value
+    pigeonHoles = max + 1 empty lists
+    for each element in array:
+        pigeonHoles[element].add(element)
+    index = 0
+    for each hole in pigeonHoles, from 0 to max:
+        for each element in hole:
+            array[index++] = element
+    return array
+```
+
+After the distribution, hole `v` holds every copy of the value `v` and nothing else, so reading the holes in order gives the sorted array.
+
+:::note
+The holes start at **0**, not at the smallest value. For values between 1 and 5 that wastes one hole; for values between 1,000,000 and 1,000,010 it wastes a million. The textbook version subtracts the minimum, as the Counting Sort guide's code does, and needs only max − min + 1 holes.
+:::

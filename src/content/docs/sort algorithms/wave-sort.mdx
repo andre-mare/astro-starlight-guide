@@ -1,0 +1,55 @@
+---
+title: Wave Sort
+description: "An interview problem that produces alternating high and low values rather than a true sorted order."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Wave Sort does not sort the array. It rearranges it into a wave: `a[0] ≥ a[1] ≤ a[2] ≥ a[3]` and so on.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n)" variant="success" /> | Any input: one pass over the even positions |
+| Average | <Badge text="O(n)" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(n)" variant="success" /> | Any input: each element is visited once |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(1) |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="N/A" variant="note" /> The result is not sorted, so stability does not apply |
+
+## Algorithm (Pseudo Code)
+
+Wave Sort visits the even indexes from left to right. At each one, it first looks left: if the value is smaller than its left neighbour, the two swap. Then it looks right: if the value is smaller than its right neighbour, those two swap. The value at the even index is now at least as large as both neighbours.
+
+```text title="Wave Sort (pseudo code)"
+sort(array):
+    for i = 0, 2, 4, ... while i < n:
+        if i > 0 and array[i] < array[i - 1]:
+            swap(i, i - 1)
+        if i < n - 1 and array[i] < array[i + 1]:
+            swap(i, i + 1)
+    return array
+```
+
+Why doesn't a later swap break an earlier peak? Two facts keep everything in place:
+
+- **The left swap keeps the valley a valley.** When `array[i]` is smaller than `array[i - 1]`, it moves to index `i - 1`. It is smaller than the old value there, which was already no larger than the peak at `i - 2`, so index `i - 1` is still a valley.
+- **The right swap only raises the peak.** When `array[i]` is smaller than `array[i + 1]`, the larger value moves to index `i`, so index `i` is still at least as large as its left neighbour.
+
+After index `i` is handled, nothing touches indexes `0` to `i` again, so they are final.
+
+:::tip
+The left check matters. For 5, 4, 3, index 0 is already a peak, but at index 2 the 3 is smaller than its left neighbour 4. The left swap gives 5, 3, 4, which is a wave. Without it, the loop would stop at 5, 4, 3, where the last value isn't a peak.
+:::

@@ -1,0 +1,72 @@
+---
+title: Quick Sort
+description: "Learn how QuickSort works: its time and space complexity, the algorithm in pseudo code, and a step-by-step visualisation that follows the Java code line by line."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+import QuickSortVisualizer from '../../../components/QuickSortVisualizer.astro';
+
+## Visualization
+
+The visualization below runs QuickSort on the values 1 to 20, one step at a time. Each partition picks the **middle** value as the pivot, then the left pointer **L** and the right pointer **R** move toward each other and swap values that are on the wrong side.
+
+<QuickSortVisualizer />
+
+## Performance Characteristics
+
+QuickSort is one of the fastest general-purpose sorting algorithms in practice, but how fast it runs and how much memory it needs depend on how well each pivot splits the array.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n log n)" variant="success" /> | Every pivot splits the range into two roughly equal halves |
+| Average | <Badge text="O(n log n)" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(n²)" variant="danger" /> | Every pivot is the smallest or largest value of its range |
+
+:::tip[Why a middle pivot?]
+Choosing the **middle** element as the pivot avoids the classic worst case of a pivot on the last element, where an already sorted array degrades to O(n²).
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(log n) on average for the recursion stack, O(n) worst case |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="No" variant="caution" /> Equal elements can change order |
+
+## Algorithm (Pseudo Code)
+
+QuickSort starts by picking the middle value of the array as the pivot. It then places a pointer at each end of the array. The left pointer moves right until it finds a value that is not smaller than the pivot, and the right pointer moves left until it finds a value that is not larger than the pivot. Both values are on the wrong side, so they swap places, and the pointers carry on.
+
+When the pointers cross, the array is split in two: every value on the left is smaller than or equal to the pivot, and every value on the right is larger than or equal to it. QuickSort then repeats the same steps on each part. Each part gets smaller every time, and a part with one value is already sorted, so in the end the whole array is in order.
+
+```text title="QuickSort (pseudo code)" {4-5}
+quickSort(array, left, right):
+    if left < right:
+        split = partition(array, left, right)
+        quickSort(array, left, split - 1)
+        quickSort(array, split, right)
+
+partition(array, left, right):
+    pivot = array[(left + right) / 2]          // middle element
+    while left <= right:
+        while array[left]  < pivot: left  = left + 1
+        while array[right] > pivot: right = right - 1
+        if left <= right:
+            swap(array[left], array[right])
+            left  = left + 1
+            right = right - 1
+    return left                                 // split index
+```
+
+After `partition` returns, everything in `[left .. split - 1]` is **≤ pivot** and everything in `[split .. right]` is **≥ pivot**.
+
+:::note
+In this Hoare-style scheme the pivot is **not** guaranteed to be in its final position after a partition. That is why the second recursive call starts at `split`, not `split + 1`.
+:::

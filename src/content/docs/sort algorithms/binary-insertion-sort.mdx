@@ -1,0 +1,61 @@
+---
+title: Binary Insertion Sort
+description: "Insertion sort that uses binary search to find each position."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Binary Insertion Sort uses binary search to find where each element goes. That cuts the comparisons, but the elements still have to be shifted.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n log n)" variant="success" /> | Already sorted input: binary search still costs log n comparisons, but nothing shifts |
+| Average | <Badge text="O(n²)" variant="danger" /> | Random input: about half of the sorted part shifts each time |
+| Worst   | <Badge text="O(n²)" variant="danger" /> | Reverse sorted input: the whole sorted part shifts each time |
+
+:::tip[When it helps]
+It beats plain Insertion Sort when comparisons are expensive, such as comparing long strings, because shifting is cheap by comparison.
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(1) |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="Yes" variant="success" /> When the search places each element after equal ones |
+
+## Algorithm (Pseudo Code)
+
+Binary Insertion Sort starts with the second value. It takes the value out as `temp` and searches the sorted part to its left. The search looks at the middle value of the range: if `temp` is smaller, its place is in the left half; otherwise it is in the right half. The range halves with every comparison, until it is empty, and then `low` is the index where `temp` belongs.
+
+Every value from `low` up to the old position of `temp` then moves one place right, and `temp` is written into the free position. The sorted part has grown by one. The same steps repeat for every value up to the end of the array, and when the last value has been inserted, the whole array is sorted.
+
+```text title="Binary Insertion Sort (pseudo code)"
+sort(array):
+    for i = 1 to n - 1:
+        temp = array[i]
+        low = 0, high = i - 1
+        while low <= high:
+            mid = (low + high) / 2
+            if temp < array[mid]: high = mid - 1
+            else:                 low = mid + 1
+        for j = i down to low + 1:
+            array[j] = array[j - 1]
+        array[low] = temp
+    return array
+```
+
+After each round, `array[0 .. i]` holds the first `i + 1` values in sorted order.
+
+:::note
+When the search ends, `low` is the first position whose value is **larger** than `temp`, or `i` if there is none. Values equal to `temp` send the search right, so `temp` lands after them, and equal values keep their original order.
+:::

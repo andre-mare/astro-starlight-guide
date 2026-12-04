@@ -1,0 +1,59 @@
+---
+title: Bubble Sort
+description: "The classic first sorting algorithm. Variant: recursive."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Bubble Sort is simple to write and to follow, but it makes far more comparisons and swaps than other sorts, so it is rarely used outside teaching.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n)" variant="success" /> | Already sorted input, with an early exit: one pass makes no swaps |
+| Average | <Badge text="O(n²)" variant="danger" /> | Random or mixed input |
+| Worst   | <Badge text="O(n²)" variant="danger" /> | Reverse sorted input: every pair has to be swapped |
+
+:::note[The O(n) best case needs an early exit]
+The best case needs a flag that stops when a pass makes no swaps. Without it, Bubble Sort always takes O(n²).
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(1), or O(n) for the recursion stack in the recursive variant |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="Yes" variant="success" /> Only adjacent elements that are out of order are swapped |
+
+## Algorithm (Pseudo Code)
+
+Bubble Sort starts at the beginning of the array and compares the first two values. If the left one is larger, they swap places. Then it moves one step to the right and compares the next pair, and so on until the end of the array. The largest value is picked up by every comparison along the way, so at the end of this first pass it sits in the last position, where it belongs.
+
+The next pass does the same, but stops one position earlier, because the last value is already in place. Each pass settles one more value at the end, so the sorted part grows from the right while the unsorted part shrinks. If a pass gets all the way through without a single swap, every value is already next to the right neighbours, and the array is sorted.
+
+```text title="Bubble Sort (pseudo code)"
+sort(array):
+    for i = 1 to n - 1:
+        swapped = false
+        for j = 0 to n - i - 1:
+            if array[j] > array[j + 1]:
+                swap(array[j], array[j + 1])
+                swapped = true
+        if not swapped:
+            break                       // no swaps: already sorted
+    return array
+```
+
+After pass `i`, the last `i` positions hold the `i` largest values, in their **final sorted order**.
+
+:::note
+The comparison is strict: neighbours are swapped only when the left value is **greater**, never when they are equal. Equal values therefore never pass each other, which is what makes Bubble Sort stable.
+:::

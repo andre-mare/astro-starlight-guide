@@ -1,0 +1,66 @@
+---
+title: Introsort
+description: "Introspective sort, the algorithm behind C++ std::sort."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Introsort starts as QuickSort and switches to Heap Sort when the recursion gets too deep, so it keeps QuickSort’s speed without its worst case.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n log n)" variant="success" /> | The QuickSort pivots split each range evenly |
+| Average | <Badge text="O(n log n)" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(n log n)" variant="success" /> | Bad pivots make the recursion too deep, so Heap Sort takes over |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(log n) for the recursion stack |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="No" variant="caution" /> Equal elements can change order |
+
+## Algorithm (Pseudo Code)
+
+Introsort looks at a range and first checks its size. A small range is sorted with insertion sort. A larger range is partitioned as in QuickSort: a random value becomes the pivot and is moved to the end, every value not larger than the pivot is swapped to the front, and the pivot is swapped into the slot right after them, its final place. Before partitioning, Introsort checks the depth budget. If the budget is used up, it doesn't partition at all, but sorts the whole range with heap sort.
+
+After a partition, the right part is sorted the same way, with a budget that is one smaller, and then the loop goes back to the start with the left part. Every range ends either in insertion sort or in heap sort, and every pivot is already in its final place, so the whole array ends up sorted.
+
+```text title="Introsort (pseudo code)"
+sort(array):
+    depth = 2 * floor(log2(n))
+    introspectiveSort(array, 0, n - 1, depth)
+
+introspectiveSort(array, low, high, depth):
+    while high - low > INSERTION_SORT_THRESHOLD:
+        if depth == 0:
+            heapSort(array, low, high)
+            return
+        pivotIndex = partition(array, low, high)
+        introspectiveSort(array, pivotIndex + 1, high, depth - 1)
+        high = pivotIndex - 1
+    insertionSort(array, low, high)
+
+partition(array, low, high):
+    swap a random index with high
+    pivot = array[high], i = low - 1
+    for j = low to high - 1:
+        if pivot >= array[j]: i++, swap(i, j)
+    swap(i + 1, high)
+    return i + 1
+```
+
+After `partition`, the pivot is in its final place: every value to its left is smaller or equal, and every value to its right is larger.
+
+:::note
+The `while` loop is a hand-made tail call. Instead of a second recursive call for the left part, the loop sets `high = pivotIndex - 1` and goes round again. That keeps one recursive call per partition, but it is also where the depth gets lost: the loop runs with the same `depth` it started with.
+:::

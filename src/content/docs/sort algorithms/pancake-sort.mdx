@@ -1,0 +1,60 @@
+---
+title: Pancake Sort
+description: "A famous puzzle, and the subject of Bill Gates' only research paper."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Pancake Sort may only reverse the start of the array (a “flip”), so it is measured by how many flips it needs as well as by its running time.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n²)" variant="danger" /> | Any input: each round scans for the largest remaining value |
+| Average | <Badge text="O(n²)" variant="danger" /> | Random or mixed input |
+| Worst   | <Badge text="O(n²)" variant="danger" /> | Any input: each flip can reverse up to _n_ elements |
+
+:::tip[Counting flips]
+This simple method needs at most 2n − 3 flips. Finding the minimum number of flips for a given stack is NP-hard.
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(1) |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="No" variant="caution" /> Flips reverse whole sections, including equal elements |
+
+## Algorithm (Pseudo Code)
+
+Pancake Sort starts with the whole stack unsorted. It looks through the unsorted part for the largest pancake. If that pancake is already at the bottom of the unsorted part, it is in place. Otherwise, the spatula goes under it and the top of the stack is flipped, which brings the largest pancake to the top. Then the spatula goes under the last unsorted pancake and the whole unsorted part is flipped, which carries the largest pancake from the top to the bottom.
+
+The bottom of the unsorted part now holds its largest pancake, so the unsorted part shrinks by one, and the same steps repeat on the smaller stack. When only one pancake is left unsorted, it is the smallest, it is on top, and the whole stack is sorted.
+
+```text title="Pancake Sort (pseudo code)"
+pancakeSort(array):
+    for end = n - 1 down to 1:
+        maxIndex = index of the largest value in array[0 .. end]
+        if maxIndex != end:
+            if maxIndex != 0:
+                flip(array, 0, maxIndex)     // largest to the top
+            flip(array, 0, end)              // top to the bottom of the unsorted part
+    return array
+
+flip(array, left, right):
+    while left <= right: swap(left++, right--)
+```
+
+After each round, `array[end .. n - 1]` holds the largest values in their final, sorted positions.
+
+:::note
+The Java code below calls `flip(array, maxIndex, end)`: it reverses the segment from the largest pancake to the end of the unsorted part in **one** reversal. That also moves the largest value to `end`, and the array still ends up sorted, but the segment doesn't start at the top of the stack, so it isn't a pancake flip. The warning in the `sort` section explains the difference.
+:::

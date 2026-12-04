@@ -1,0 +1,70 @@
+---
+title: Counting Sort
+description: "The main non-comparison sort, with linear time."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Counting Sort does not compare elements at all. It counts how often each value occurs, so its speed depends on the range of values, _k_, as well as on _n_.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n + k)" variant="success" /> | Any input: every value is counted once |
+| Average | <Badge text="O(n + k)" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(n + k)" variant="success" /> | The range _k_ is much larger than _n_, so the count array dominates |
+
+:::caution[Only for small ranges]
+When the values span a huge range, such as arbitrary `int` values, the count array becomes too large to be practical.
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(n + k) for the count array and the output array |
+| In place | <Badge text="No" variant="caution" /> |
+| Stable   | <Badge text="Yes" variant="success" /> Placing values from the end keeps equal elements in order |
+
+## Algorithm (Pseudo Code)
+
+Counting Sort starts by finding the smallest and largest value, and creates a count array with one slot for every value in between. One pass over the input adds one to the slot of each value, so afterwards each slot says how often its value occurs. Then the slots are added up from left to right: each slot gets the sum of itself and every slot before it. Now a slot says how many values are less than or equal to its value, which is the position just past the last copy of that value in the sorted output.
+
+The last pass walks the input from the back to the front. For each value, it looks up its slot, places the value at the slot's count minus one, and lowers the count by one, so the next copy of the same value lands just to its left. When the pass reaches the front, every value has been placed and the output is sorted.
+
+```text title="Counting Sort (pseudo code)"
+sort(array):
+    min = smallest value, max = largest value
+    count = computeHistogram(array, min, max - min + 1)
+    toCumulative(count)
+    return reconstructSorted(count, min, array)
+
+computeHistogram(array, shift, spread):
+    res = new int[spread]
+    for each value in array:
+        res[value - shift]++
+
+toCumulative(count):
+    for i = 1 to length - 1:
+        count[i] += count[i - 1]
+
+reconstructSorted(count, shift, array):
+    res = new int[array.length]
+    for i = array.length - 1 down to 0:
+        res[count[array[i] - shift] - 1] = array[i]
+        count[array[i] - shift]--
+    return res
+```
+
+After `toCumulative`, slot `i` holds the number of values that are less than or equal to `i + min`, so the copies of that value belong in the positions just before it.
+
+:::note
+Walking backwards is what makes the sort stable. The last copy of a value is placed first, at the end of that value's run, and each earlier copy lands to its left, so equal values keep their original order. A forward walk would reverse them.
+:::

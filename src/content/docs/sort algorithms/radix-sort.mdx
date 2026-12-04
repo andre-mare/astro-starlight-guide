@@ -1,0 +1,61 @@
+---
+title: Radix Sort
+description: "Digit-by-digit sorting built on counting sort."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Radix Sort sorts numbers one digit at a time, so its speed depends on the number of digits, _d_, and the base, _b_, rather than on comparisons.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(d · (n + b))" variant="success" /> | Any input: every digit position is processed once |
+| Average | <Badge text="O(d · (n + b))" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(d · (n + b))" variant="success" /> | The values have many digits, so _d_ is large |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(n + b) for the output array and the digit counts |
+| In place | <Badge text="No" variant="caution" /> |
+| Stable   | <Badge text="Yes" variant="success" /> Each digit pass is a stable counting sort |
+
+## Algorithm (Pseudo Code)
+
+Radix Sort starts with the ones digit. It counts how many values end in 0, in 1, and so on up to 9, and turns those counts into running totals, so each digit knows where its group ends in the output. It then walks the values from the back to the front and places each one at the end of its digit's group. After this pass, the values are grouped by their ones digit, and within a group they keep their earlier order.
+
+The next pass does the same with the tens digit, then the hundreds digit, and so on, until every digit of the largest value has had a pass. Shorter values simply have a digit of 0 in the higher positions. Because each pass is stable, values with the same tens digit stay sorted by their ones digit, values with the same hundreds digit stay sorted by their last two digits, and after the last pass the whole array is in order.
+
+```text title="Radix Sort (pseudo code)"
+sort(array):
+    checkForNegativeInput(array)
+    max = largest value
+    for i = 0, exp = 1 while i < numberOfDigits(max); i++, exp *= 10:
+        countingSortByDigit(array, exp)
+
+countingSortByDigit(array, exp):
+    count = new int[10]
+    for each value: count[(value / exp) % 10]++
+    for i = 1 to 9: count[i] += count[i - 1]
+    output = new int[n]
+    for i = n - 1 down to 0:
+        digit = (array[i] / exp) % 10
+        output[count[digit] - 1] = array[i]
+        count[digit]--
+    copy output into array
+```
+
+After the pass for `exp`, the array is sorted by its last `log10(exp) + 1` digits: by the ones digit after the first pass, by the last two digits after the second, and so on.
+
+:::note
+Sorting from the **least** significant digit first sounds backwards, but it is what makes the simple version work. Each pass only has to be stable, not aware of the previous digits. An MSD (most significant digit first) radix sort exists too, but it has to split the values into groups and sort each group separately.
+:::

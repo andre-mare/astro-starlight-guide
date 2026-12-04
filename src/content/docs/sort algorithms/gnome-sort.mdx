@@ -1,0 +1,55 @@
+---
+title: Gnome Sort
+description: "A simple teaching variant of insertion sort."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Gnome Sort walks forward through the array and steps back whenever it swaps, so it behaves like Insertion Sort with a single position marker.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n)" variant="success" /> | Already sorted input: the gnome walks to the end without swapping |
+| Average | <Badge text="O(n²)" variant="danger" /> | Random or mixed input |
+| Worst   | <Badge text="O(n²)" variant="danger" /> | Reverse sorted input: every element walks back to the start |
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(1) |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="Yes" variant="success" /> Only adjacent elements that are out of order are swapped |
+
+## Algorithm (Pseudo Code)
+
+The gnome starts at index 1, looking at the first two values. If the value before it is smaller, the pair is in order, and the gnome moves on. If not, the two values swap and the gnome steps back one position, so it now looks at the value that was just moved and the one before it. It keeps swapping and stepping back until that value meets a smaller one, or reaches the front of the array.
+
+At that point the value is in its place, and everything up to the furthest position the gnome had reached is sorted. Instead of walking forward over those values again, the gnome jumps straight to the next position it hasn't visited, which it remembered in `j`. When the gnome steps past the last index, the whole array is sorted.
+
+```text title="Gnome Sort (pseudo code)"
+sort(array):
+    i = 1, j = 2
+    while i < n:
+        if array[i - 1] < array[i]:
+            i = j++                    // in order: jump to the next unvisited position
+        else:
+            swap(i - 1, i)
+            i = i - 1                  // step back with the value
+            if i == 0: i = j++         // reached the front: jump forward
+    return array
+```
+
+Whenever the gnome jumps forward with `i = j++`, the values it has visited, `array[0 .. j - 1]` before the jump, are sorted. While it walks back, everything except the value it carries is in order.
+
+:::note
+The test `array[i - 1] < array[i]` is **strict**. Two equal neighbours fail it, so the gnome swaps them and walks back past them, which reverses the order of equal values and wastes work. The textbook condition is `array[i - 1] <= array[i]`. The warning in the Java section shows the cost.
+:::

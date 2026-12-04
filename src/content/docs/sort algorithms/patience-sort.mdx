@@ -1,0 +1,73 @@
+---
+title: Patience Sort
+description: "Important for its link to the longest increasing subsequence problem."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Patience Sort deals the values into piles like the card game and then merges the piles, so its speed depends on how many piles form.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n)" variant="success" /> | Reverse sorted input: every value goes on one pile |
+| Average | <Badge text="O(n log n)" variant="success" /> | Random or mixed input |
+| Worst   | <Badge text="O(n log n)" variant="success" /> | Already sorted input: every value starts a new pile |
+
+:::tip[Longest increasing subsequence]
+The number of piles equals the length of the longest increasing subsequence, which is why the method is used to solve that problem in O(n log n).
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(n) for the piles |
+| In place | <Badge text="No" variant="caution" /> |
+| Stable   | <Badge text="No" variant="caution" /> Merging the piles can reorder equal elements |
+
+## Algorithm (Pseudo Code)
+
+Patience Sort starts with no piles. It takes the values one at a time and looks at the top card of every pile, from left to right. The value is put on the first pile whose top card is not smaller than it. If there is no such pile, the value starts a new pile on the right. Because the top cards are always in increasing order from left to right, the right pile can be found with a binary search instead of checking every pile.
+
+When all values have been dealt, every pile's top card is its smallest card. The top cards go into a priority queue. The queue hands out the smallest of them, which is the smallest value overall; it is written to the array, and the next card of the same pile takes its place in the queue. This repeats until every pile is empty, and the values come out in sorted order.
+
+```text title="Patience Sort (pseudo code)"
+sort(array):
+    piles = formPiles(array)
+    pq = mergePiles(piles)
+    extractPiles(array, pq)
+
+formPiles(array):
+    piles = [], lastElements = []          // lastElements[i] is the top card of pile i
+    for each x in array:
+        pos = first index with lastElements[pos] >= x   (binary search)
+        if pos < number of piles: piles[pos].add(x), lastElements[pos] = x
+        else: start a new pile with x, lastElements.add(x)
+    return piles
+
+mergePiles(piles):
+    pq = new PriorityQueue
+    for each pile: pq.add((pile.removeLast(), pile))
+    return pq
+
+extractPiles(array, pq):
+    index = 0
+    while pq is not empty:
+        node = pq.poll()
+        array[index++] = node.value
+        if node.pile is not empty: pq.add((node.pile.removeLast(), node.pile))
+```
+
+After the dealing phase, the top cards increase from left to right and every pile decreases from bottom to top, so the queue always holds the smallest remaining card of each pile.
+
+:::note
+A card only goes on a pile whose top is at least as large, so every pile is a decreasing sequence. Any increasing subsequence of the input can use at most one card from each pile, which is why it can't be longer than the number of piles; the dealing rule makes sure one that long always exists.
+:::

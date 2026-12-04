@@ -1,0 +1,55 @@
+---
+title: Exchange Sort
+description: "A simple compare-and-swap sort, often confused with bubble sort."
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+## Performance Characteristics
+
+Exchange Sort compares every pair of elements and swaps those that are out of order, so it always does the same number of comparisons.
+
+### Time Complexity
+
+Time complexity describes how the number of steps an algorithm takes grows as the input gets larger.
+
+| Case    | Time | When it happens |
+| ------- | ---- | --------------- |
+| Best    | <Badge text="O(n²)" variant="danger" /> | Any input: every pair is compared |
+| Average | <Badge text="O(n²)" variant="danger" /> | Random or mixed input |
+| Worst   | <Badge text="O(n²)" variant="danger" /> | Reverse sorted input: almost every comparison leads to a swap |
+
+:::note[Not Bubble Sort]
+Bubble Sort compares only neighbours. Exchange Sort compares each position with every later position.
+:::
+
+### Space Complexity
+
+Space complexity describes how much extra memory an algorithm needs, beyond the input itself, as the input gets larger.
+
+| Property | Value |
+| -------- | ----- |
+| Space    | O(1) |
+| In place | <Badge text="Yes" variant="success" /> |
+| Stable   | <Badge text="No" variant="caution" /> Swapping distant elements can reorder equal ones |
+
+## Algorithm (Pseudo Code)
+
+Exchange Sort starts with position 0. It compares the value there with the value at position 1, then position 2, and so on to the end of the array. Every time it finds a smaller value, the two swap, so position 0 always holds the smallest value seen so far. When the inner loop reaches the end, position 0 holds the smallest value of the whole array.
+
+The outer loop then moves on to position 1 and repeats the same comparisons with every position after it. Each round fills one more position with the smallest of the remaining values, and when the second-to-last position is done, the last value must be the largest, so the array is sorted.
+
+```text title="Exchange Sort (pseudo code)"
+sort(array):
+    for i = 0 to n - 2:
+        for j = i + 1 to n - 1:
+            if array[i] > array[j]:
+                swap(i, j)
+    return array
+```
+
+After round `i`, the positions `0 .. i` hold the `i + 1` smallest values in sorted order.
+
+:::note
+A value that is swapped out of position `i` lands at position `j`, which may be after other values equal to it. With the values `[2a, 2b, 1]`, `2a` and `1` swap, giving `[1, 2b, 2a]`: the two 2s have changed order, so the sort is **not stable**.
+:::
