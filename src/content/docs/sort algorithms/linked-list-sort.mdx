@@ -3,7 +3,15 @@ title: Linked List Sort
 description: "Applies sorting techniques to a linked list; more an exercise than a separate algorithm."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Linked List Sort isn't one algorithm but a question: **how do you sort a linked list?** A linked list has no index. Each node holds a value and a pointer to the next node, so getting to the tenth value means walking past the first nine. Sorts that jump around an array by index, such as QuickSort or heap sort, become slow on a list, and the techniques that work well are the ones that only ever walk forward.
+
+## The Mechanics
+
+The repository code starts by building a linked list from an input array: one node per value, each linked to the next. To sort it, it walks the list once to count the nodes, creates an array of that size, and walks the list again to copy the values into the array. Insertion sort does both at once: it inserts each value into its place in the array as it walks the list.
+
+The array is then sorted with the chosen technique: merge sort, insertion sort or heap sort, exactly as on any array. Finally the list is walked a last time, and the sorted values are written back into the nodes, in order. The nodes and their links stay where they were; only the values inside them change, so the list now reads in sorted order from the head.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="Yes" variant="success" /> Equal elements keep their original order |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-The repository code starts by building a linked list from an input array: one node per value, each linked to the next. To sort it, it walks the list once to count the nodes, creates an array of that size, and walks the list again to copy the values into the array. Insertion sort does both at once: it inserts each value into its place in the array as it walks the list.
+### Programming Languages
 
-The array is then sorted with the chosen technique: merge sort, insertion sort or heap sort, exactly as on any array. Finally the list is walked a last time, and the sorted values are written back into the nodes, in order. The nodes and their links stay where they were; only the values inside them change, so the list now reads in sorted order from the head.
+The Pseudo Code tab describes the steps of Linked List Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Linked List Sort (pseudo code)"
 sortList(head, technique):
@@ -56,3 +67,329 @@ After the last walk, the node values, read from the head, are the sorted values,
 :::note
 Because only values move, anything else stored in a node would stay behind with the node, attached to the wrong value. For lists of records, sort by relinking nodes, or move whole objects, not just keys.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="LinkedListSort.java"
+import java.util.function.Consumer;
+
+public class LinkedListSort {
+
+    public static class ListNode {
+        int val;
+        ListNode next;
+
+        ListNode(int val) {
+            this.val = val;
+        }
+    }
+
+    // technique sorts an int array, for example mergeSort, insertionSort or heapSort
+    public static ListNode sortList(ListNode head, Consumer<int[]> technique) {
+        int c = count(head); // walk 1: count the nodes
+        int[] a = new int[c];
+        ListNode ptr = head;
+        for (int i = 0; i < c; i++) { // walk 2: copy the values into the array
+            a[i] = ptr.val;
+            ptr = ptr.next;
+        }
+        technique.accept(a);
+        ptr = head;
+        for (int i = 0; i < c; i++) { // walk 3: write the values back
+            ptr.val = a[i];
+            ptr = ptr.next;
+        }
+        return head;
+    }
+
+    private static int count(ListNode head) {
+        int c = 0;
+        for (ListNode ptr = head; ptr != null; ptr = ptr.next) {
+            c++;
+        }
+        return c;
+    }
+
+    public static ListNode buildList(int[] values) {
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        for (int value : values) {
+            tail.next = new ListNode(value);
+            tail = tail.next;
+        }
+        return dummy.next;
+    }
+
+    public static void insertionSort(int[] a) {
+        for (int i = 1; i < a.length; i++) {
+            int key = a[i];
+            int j = i - 1;
+            while (j >= 0 && a[j] > key) {
+                a[j + 1] = a[j];
+                j--;
+            }
+            a[j + 1] = key;
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="linked_list_sort.cpp"
+#include <vector>
+
+struct ListNode {
+    int val;
+    ListNode* next;
+    explicit ListNode(int v) : val(v), next(nullptr) {}
+};
+
+int count(ListNode* head) {
+    int c = 0;
+    for (ListNode* ptr = head; ptr != nullptr; ptr = ptr->next) {
+        c++;
+    }
+    return c;
+}
+
+// technique sorts a vector, for example mergeSort, insertionSort or heapSort
+ListNode* sortList(ListNode* head, void (*technique)(std::vector<int>&)) {
+    int c = count(head); // walk 1: count the nodes
+    std::vector<int> a(c);
+    ListNode* ptr = head;
+    for (int i = 0; i < c; i++) { // walk 2: copy the values into the array
+        a[i] = ptr->val;
+        ptr = ptr->next;
+    }
+    technique(a);
+    ptr = head;
+    for (int i = 0; i < c; i++) { // walk 3: write the values back
+        ptr->val = a[i];
+        ptr = ptr->next;
+    }
+    return head;
+}
+
+ListNode* buildList(const std::vector<int>& values) {
+    ListNode dummy(0);
+    ListNode* tail = &dummy;
+    for (int value : values) {
+        tail->next = new ListNode(value);
+        tail = tail->next;
+    }
+    return dummy.next;
+}
+
+void insertionSort(std::vector<int>& a) {
+    for (int i = 1; i < (int) a.size(); i++) {
+        int key = a[i];
+        int j = i - 1;
+        while (j >= 0 && a[j] > key) {
+            a[j + 1] = a[j];
+            j--;
+        }
+        a[j + 1] = key;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="linked_list_sort.py"
+class ListNode:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+
+def sort_list(head, technique):
+    """technique sorts a list, for example merge_sort, insertion_sort or heap_sort"""
+    c = count(head)  # walk 1: count the nodes
+    a = [0] * c
+    ptr = head
+    for i in range(c):  # walk 2: copy the values into the array
+        a[i] = ptr.val
+        ptr = ptr.next
+    technique(a)
+    ptr = head
+    for i in range(c):  # walk 3: write the values back
+        ptr.val = a[i]
+        ptr = ptr.next
+    return head
+
+
+def count(head):
+    c = 0
+    ptr = head
+    while ptr is not None:
+        c += 1
+        ptr = ptr.next
+    return c
+
+
+def build_list(values):
+    head = None
+    for value in reversed(values):
+        head = ListNode(value, head)
+    return head
+
+
+def insertion_sort(a):
+    for i in range(1, len(a)):
+        key = a[i]
+        j = i - 1
+        while j >= 0 and a[j] > key:
+            a[j + 1] = a[j]
+            j -= 1
+        a[j + 1] = key
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="linkedListSort.js"
+class ListNode {
+  constructor(val, next = null) {
+    this.val = val;
+    this.next = next;
+  }
+}
+
+// technique sorts an array, for example mergeSort, insertionSort or heapSort
+function sortList(head, technique) {
+  const c = count(head); // walk 1: count the nodes
+  const a = new Array(c);
+  let ptr = head;
+  for (let i = 0; i < c; i++) { // walk 2: copy the values into the array
+    a[i] = ptr.val;
+    ptr = ptr.next;
+  }
+  technique(a);
+  ptr = head;
+  for (let i = 0; i < c; i++) { // walk 3: write the values back
+    ptr.val = a[i];
+    ptr = ptr.next;
+  }
+  return head;
+}
+
+function count(head) {
+  let c = 0;
+  for (let ptr = head; ptr !== null; ptr = ptr.next) {
+    c++;
+  }
+  return c;
+}
+
+function buildList(values) {
+  let head = null;
+  for (let i = values.length - 1; i >= 0; i--) {
+    head = new ListNode(values[i], head);
+  }
+  return head;
+}
+
+function insertionSort(a) {
+  for (let i = 1; i < a.length; i++) {
+    const key = a[i];
+    let j = i - 1;
+    while (j >= 0 && a[j] > key) {
+      a[j + 1] = a[j];
+      j--;
+    }
+    a[j + 1] = key;
+  }
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="linked_list_sort.rs"
+struct ListNode {
+    val: i32,
+    next: Option<Box<ListNode>>,
+}
+
+// technique sorts a slice, for example merge_sort, insertion_sort or heap_sort
+fn sort_list(head: &mut Option<Box<ListNode>>, technique: fn(&mut [i32])) {
+    let c = count(head); // walk 1: count the nodes
+    let mut a = Vec::with_capacity(c);
+    let mut ptr = head.as_deref();
+    while let Some(node) = ptr {
+        // walk 2: copy the values into the array
+        a.push(node.val);
+        ptr = node.next.as_deref();
+    }
+    technique(&mut a);
+    let mut ptr = head.as_deref_mut();
+    for value in a {
+        // walk 3: write the values back
+        let node = ptr.unwrap();
+        node.val = value;
+        ptr = node.next.as_deref_mut();
+    }
+}
+
+fn count(head: &Option<Box<ListNode>>) -> usize {
+    let mut c = 0;
+    let mut ptr = head.as_deref();
+    while let Some(node) = ptr {
+        c += 1;
+        ptr = node.next.as_deref();
+    }
+    c
+}
+
+fn build_list(values: &[i32]) -> Option<Box<ListNode>> {
+    let mut head = None;
+    for &val in values.iter().rev() {
+        head = Some(Box::new(ListNode { val, next: head }));
+    }
+    head
+}
+
+fn insertion_sort(a: &mut [i32]) {
+    for i in 1..a.len() {
+        let key = a[i];
+        let mut j = i;
+        while j > 0 && a[j - 1] > key {
+            a[j] = a[j - 1];
+            j -= 1;
+        }
+        a[j] = key;
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="LinkListSort.java"
+		description="The complete LinkListSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/LinkListSort.java"
+	/>
+	<LinkCard
+		title="LinkListSortTest.java"
+		description="The unit tests for the LinkListSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/LinkListSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Sorting a **linked list** is harder than sorting an array because there is no index; the good techniques only walk forward.
+- This implementation copies the list's values into an `int` array, sorts it with **merge sort**, **insertion sort** or **heap sort**, and writes the values back into the same nodes.
+- After the last walk, the nodes, read from the head, hold the values in sorted order; the nodes themselves and their links never change.
+- The cost is that of the array technique: O(n log n) for merge and heap sort, O(n²) for insertion sort, plus O(n) extra space for the array.
+- `isSorted` always returns `true` and sorts its argument, so treat it as a demo, not a check. To sort a real linked list, use merge sort that relinks nodes, or Java's `LinkedList.sort`.

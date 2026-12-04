@@ -3,7 +3,15 @@ title: Bead Sort
 description: "Gravity sort, interesting as a physical model."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Bead Sort, also called **gravity sort**, is a **natural sorting algorithm** for positive integers, inspired by an abacus. Each value is a row of beads on vertical poles: the value 4 puts one bead on each of the first four poles. When the beads are allowed to fall, they pile up at the bottom of their poles, and the rows of beads, read from top to bottom, are the values in sorted order.
+
+## The Mechanics
+
+Bead Sort starts with an empty grid of `n` rows and `m` poles, where `m` is the largest value. It goes through the values one by one; a value `v` drops one bead onto each of the poles `0` to `v - 1`. On every pole, the new bead lands on top of the beads already there, so the code keeps a counter per pole with the height of its pile and puts the bead in the row the counter points to.
+
+When every value has dropped its beads, the piles form a staircase: the bottom row has the most beads, and each row above has the same number or fewer, always starting from pole 0. The rows are then read from the top down: the number of beads in a row is one of the values, and since the rows get longer going down, the values come out from smallest to largest.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="No" variant="caution" /> |
 | Stable   | <Badge text="N/A" variant="note" /> Beads represent counts, not the original elements |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Bead Sort starts with an empty grid of `n` rows and `m` poles, where `m` is the largest value. It goes through the values one by one; a value `v` drops one bead onto each of the poles `0` to `v - 1`. On every pole, the new bead lands on top of the beads already there, so the code keeps a counter per pole with the height of its pile and puts the bead in the row the counter points to.
+### Programming Languages
 
-When every value has dropped its beads, the piles form a staircase: the bottom row has the most beads, and each row above has the same number or fewer, always starting from pole 0. The rows are then read from the top down: the number of beads in a row is one of the values, and since the rows get longer going down, the values come out from smallest to largest.
+The Pseudo Code tab describes the steps of Bead Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Bead Sort (pseudo code)"
 sort(array):
@@ -58,3 +69,186 @@ After all beads have fallen, row `r`, counted from the bottom, holds as many bea
 :::note
 No bead ever actually falls in this code. Because each bead is placed directly at the top of its pole's pile, the grid ends up exactly as if gravity had acted. The physical version gets its speed from all beads falling at the same time; the software version places them one by one.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="BeadSort.java"
+public class BeadSort {
+
+    public static int[] sort(int[] array) {
+        int n = array.length;
+        if (n == 0) {
+            return array;
+        }
+        int m = array[0];
+        for (int value : array) {
+            m = Math.max(m, value);
+        }
+        boolean[][] grid = new boolean[n][m]; // false = EMPTY, true = BEAD
+        int[] count = new int[m]; // pile height per pole
+        for (int v : array) {
+            for (int j = 0; j < v; j++) {
+                grid[count[j]++][j] = true; // drop a bead on pole j
+            }
+        }
+        int[] sorted = new int[n];
+        for (int i = 0; i < n; i++) {
+            int row = n - 1 - i; // read from the top row down
+            int beads = 0;
+            while (beads < m && grid[row][beads]) {
+                beads++;
+            }
+            sorted[i] = beads;
+        }
+        return sorted;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="bead_sort.cpp"
+#include <algorithm>
+#include <vector>
+
+std::vector<int> beadSort(const std::vector<int>& array) {
+    int n = array.size();
+    if (n == 0) {
+        return array;
+    }
+    int m = *std::max_element(array.begin(), array.end());
+    std::vector<std::vector<bool>> grid(n, std::vector<bool>(m, false)); // false = EMPTY, true = BEAD
+    std::vector<int> count(m, 0); // pile height per pole
+    for (int v : array) {
+        for (int j = 0; j < v; j++) {
+            grid[count[j]++][j] = true; // drop a bead on pole j
+        }
+    }
+    std::vector<int> sorted(n);
+    for (int i = 0; i < n; i++) {
+        int row = n - 1 - i; // read from the top row down
+        int beads = 0;
+        while (beads < m && grid[row][beads]) {
+            beads++;
+        }
+        sorted[i] = beads;
+    }
+    return sorted;
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="bead_sort.py"
+def bead_sort(array):
+    n = len(array)
+    if n == 0:
+        return array
+    m = max(array)
+    grid = [[False] * m for _ in range(n)]  # False = EMPTY, True = BEAD
+    count = [0] * m  # pile height per pole
+    for v in array:
+        for j in range(v):
+            grid[count[j]][j] = True  # drop a bead on pole j
+            count[j] += 1
+    sorted_array = [0] * n
+    for i in range(n):
+        row = n - 1 - i  # read from the top row down
+        beads = 0
+        while beads < m and grid[row][beads]:
+            beads += 1
+        sorted_array[i] = beads
+    return sorted_array
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="beadSort.js"
+function beadSort(array) {
+  const n = array.length;
+  if (n === 0) {
+    return array;
+  }
+  const m = Math.max(...array);
+  const grid = Array.from({ length: n }, () => new Array(m).fill(false)); // false = EMPTY, true = BEAD
+  const count = new Array(m).fill(0); // pile height per pole
+  for (const v of array) {
+    for (let j = 0; j < v; j++) {
+      grid[count[j]++][j] = true; // drop a bead on pole j
+    }
+  }
+  const sorted = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const row = n - 1 - i; // read from the top row down
+    let beads = 0;
+    while (beads < m && grid[row][beads]) {
+      beads++;
+    }
+    sorted[i] = beads;
+  }
+  return sorted;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="bead_sort.rs"
+fn bead_sort(array: &[i32]) -> Vec<i32> {
+    let n = array.len();
+    if n == 0 {
+        return Vec::new();
+    }
+    let m = *array.iter().max().unwrap() as usize;
+    let mut grid = vec![vec![false; m]; n]; // false = EMPTY, true = BEAD
+    let mut count = vec![0; m]; // pile height per pole
+    for &v in array {
+        for j in 0..v as usize {
+            grid[count[j]][j] = true; // drop a bead on pole j
+            count[j] += 1;
+        }
+    }
+    let mut sorted = vec![0; n];
+    for i in 0..n {
+        let row = n - 1 - i; // read from the top row down
+        let mut beads = 0;
+        while beads < m && grid[row][beads] {
+            beads += 1;
+        }
+        sorted[i] = beads as i32;
+    }
+    sorted
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="BeadSort.java"
+		description="The complete BeadSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/BeadSort.java"
+	/>
+	<LinkCard
+		title="BeadSortTest.java"
+		description="The unit tests for the BeadSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/BeadSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Bead Sort is a **natural algorithm** that sorts non-negative integers like beads falling on an abacus: each value becomes a row of beads, and **gravity** sorts the rows.
+- This implementation places every bead directly on top of the pile on its pole, using a height counter per pole, and then reads the rows from the top down.
+- After all beads have fallen, the rows form a staircase, so counting the beads per row from the top gives the values in ascending order.
+- It runs in O(n · m) time and space, where m is the largest value, never compares two values, and returns a new array.
+- It is a memorable picture of sorting, not a practical tool: for small integers, [Counting Sort](/astro-starlight-guide/sort-algorithms/counting-sort/) is far leaner, and `Arrays.sort()` handles everything else.

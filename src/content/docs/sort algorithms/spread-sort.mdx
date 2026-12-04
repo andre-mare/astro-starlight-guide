@@ -3,7 +3,15 @@ title: Spread Sort
 description: "A hybrid radix sort used in Boost.Sort."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Spread Sort is a **hybrid distribution sort**. It spreads the values of a range over a number of **buckets**, each covering an equal slice between the smallest and largest value, and then sorts every bucket the same way, recursively. Small buckets are finished with insertion sort.
+
+## The Mechanics
+
+Spread Sort looks at the segment it has to sort. If the segment is small, insertion sort finishes it. If all its values are equal, there is nothing to do. Otherwise it finds the smallest and largest value and creates a number of buckets, about one for every `threshold` values. Each value goes into the bucket for its part of the range: values near the minimum into the first bucket, values near the maximum into the last.
+
+Then the buckets are handled in order. Each bucket is sorted by the same steps, recursively: it is either small enough for insertion sort, or it is spread again over its own buckets. The sorted bucket is copied back into the segment, right after the previous one. Because every bucket covers a higher part of the range than the one before it, the segment is sorted when the last bucket has been copied back.
 
 ## Performance Characteristics
 
@@ -29,11 +37,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="No" variant="caution" /> |
 | Stable   | <Badge text="No" variant="caution" /> Equal elements can change order |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Spread Sort looks at the segment it has to sort. If the segment is small, insertion sort finishes it. If all its values are equal, there is nothing to do. Otherwise it finds the smallest and largest value and creates a number of buckets, about one for every `threshold` values. Each value goes into the bucket for its part of the range: values near the minimum into the first bucket, values near the maximum into the last.
+### Programming Languages
 
-Then the buckets are handled in order. Each bucket is sorted by the same steps, recursively: it is either small enough for insertion sort, or it is spread again over its own buckets. The sorted bucket is copied back into the segment, right after the previous one. Because every bucket covers a higher part of the range than the one before it, the segment is sorted when the last bucket has been copied back.
+The Pseudo Code tab describes the steps of Spread Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Spread Sort (pseudo code)"
 spreadSort(array, left, right):
@@ -57,3 +68,299 @@ After the distribution, every value in a bucket is smaller than every value in t
 :::note
 The Java code computes `bucketIndex` from `value.compareTo(min)` and `max.compareTo(min)` instead of from differences. For numbers, `compareTo` only returns -1, 0 or 1, so the index no longer depends on how far a value is from the minimum. The warning in the `distributeElements` section shows what that does.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="SpreadSort.java"
+import java.util.ArrayList;
+import java.util.List;
+
+public class SpreadSort {
+
+    private static final int INSERTION_SORT_THRESHOLD = 16;
+    private static final int MIN_BUCKETS = 2;
+
+    public static void spreadSort(int[] array, int left, int right) {
+        if (left >= right) {
+            return;
+        }
+        if (right - left < INSERTION_SORT_THRESHOLD) {
+            insertionSort(array, left, right);
+            return;
+        }
+        int min = array[left];
+        int max = array[left];
+        for (int i = left; i <= right; i++) {
+            min = Math.min(min, array[i]);
+            max = Math.max(max, array[i]);
+        }
+        if (min == max) {
+            return;
+        }
+        int segmentSize = right - left + 1;
+        int numBuckets = Math.max(segmentSize / INSERTION_SORT_THRESHOLD, MIN_BUCKETS);
+        List<List<Integer>> buckets = new ArrayList<>();
+        for (int b = 0; b < numBuckets; b++) {
+            buckets.add(new ArrayList<>());
+        }
+        for (int i = left; i <= right; i++) {
+            int bucketIndex = (int) ((long) (array[i] - min) * numBuckets / ((long) max - min + 1));
+            buckets.get(bucketIndex).add(array[i]);
+        }
+        int index = left;
+        for (List<Integer> bucket : buckets) {
+            if (bucket.isEmpty()) {
+                continue;
+            }
+            int[] values = bucket.stream().mapToInt(Integer::intValue).toArray();
+            spreadSort(values, 0, values.length - 1); // recursively
+            for (int value : values) {
+                array[index++] = value;
+            }
+        }
+    }
+
+    private static void insertionSort(int[] array, int left, int right) {
+        for (int i = left + 1; i <= right; i++) {
+            int key = array[i];
+            int j = i - 1;
+            while (j >= left && array[j] > key) {
+                array[j + 1] = array[j];
+                j--;
+            }
+            array[j + 1] = key;
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="spread_sort.cpp"
+#include <algorithm>
+#include <vector>
+
+const int INSERTION_SORT_THRESHOLD = 16;
+const int MIN_BUCKETS = 2;
+
+void insertionSort(std::vector<int>& array, int left, int right) {
+    for (int i = left + 1; i <= right; i++) {
+        int key = array[i];
+        int j = i - 1;
+        while (j >= left && array[j] > key) {
+            array[j + 1] = array[j];
+            j--;
+        }
+        array[j + 1] = key;
+    }
+}
+
+void spreadSort(std::vector<int>& array, int left, int right) {
+    if (left >= right) {
+        return;
+    }
+    if (right - left < INSERTION_SORT_THRESHOLD) {
+        insertionSort(array, left, right);
+        return;
+    }
+    int min = *std::min_element(array.begin() + left, array.begin() + right + 1);
+    int max = *std::max_element(array.begin() + left, array.begin() + right + 1);
+    if (min == max) {
+        return;
+    }
+    int segmentSize = right - left + 1;
+    int numBuckets = std::max(segmentSize / INSERTION_SORT_THRESHOLD, MIN_BUCKETS);
+    std::vector<std::vector<int>> buckets(numBuckets);
+    for (int i = left; i <= right; i++) {
+        int bucketIndex = (int) ((long long) (array[i] - min) * numBuckets / ((long long) max - min + 1));
+        buckets[bucketIndex].push_back(array[i]);
+    }
+    int index = left;
+    for (std::vector<int>& bucket : buckets) {
+        if (bucket.empty()) {
+            continue;
+        }
+        spreadSort(bucket, 0, (int) bucket.size() - 1); // recursively
+        for (int value : bucket) {
+            array[index++] = value;
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="spread_sort.py"
+INSERTION_SORT_THRESHOLD = 16
+MIN_BUCKETS = 2
+
+
+def spread_sort(array, left, right):
+    if left >= right:
+        return
+    if right - left < INSERTION_SORT_THRESHOLD:
+        insertion_sort(array, left, right)
+        return
+    segment = array[left:right + 1]
+    min_value, max_value = min(segment), max(segment)
+    if min_value == max_value:
+        return
+    num_buckets = max(len(segment) // INSERTION_SORT_THRESHOLD, MIN_BUCKETS)
+    buckets = [[] for _ in range(num_buckets)]
+    for value in segment:
+        bucket_index = (value - min_value) * num_buckets // (max_value - min_value + 1)
+        buckets[bucket_index].append(value)
+    index = left
+    for bucket in buckets:
+        if not bucket:
+            continue
+        spread_sort(bucket, 0, len(bucket) - 1)  # recursively
+        array[index:index + len(bucket)] = bucket
+        index += len(bucket)
+
+
+def insertion_sort(array, left, right):
+    for i in range(left + 1, right + 1):
+        key = array[i]
+        j = i - 1
+        while j >= left and array[j] > key:
+            array[j + 1] = array[j]
+            j -= 1
+        array[j + 1] = key
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="spreadSort.js"
+const INSERTION_SORT_THRESHOLD = 16;
+const MIN_BUCKETS = 2;
+
+function spreadSort(array, left, right) {
+  if (left >= right) {
+    return;
+  }
+  if (right - left < INSERTION_SORT_THRESHOLD) {
+    insertionSort(array, left, right);
+    return;
+  }
+  let min = array[left];
+  let max = array[left];
+  for (let i = left; i <= right; i++) {
+    min = Math.min(min, array[i]);
+    max = Math.max(max, array[i]);
+  }
+  if (min === max) {
+    return;
+  }
+  const segmentSize = right - left + 1;
+  const numBuckets = Math.max(Math.floor(segmentSize / INSERTION_SORT_THRESHOLD), MIN_BUCKETS);
+  const buckets = Array.from({ length: numBuckets }, () => []);
+  for (let i = left; i <= right; i++) {
+    const bucketIndex = Math.floor(((array[i] - min) * numBuckets) / (max - min + 1));
+    buckets[bucketIndex].push(array[i]);
+  }
+  let index = left;
+  for (const bucket of buckets) {
+    if (bucket.length === 0) {
+      continue;
+    }
+    spreadSort(bucket, 0, bucket.length - 1); // recursively
+    for (const value of bucket) {
+      array[index++] = value;
+    }
+  }
+}
+
+function insertionSort(array, left, right) {
+  for (let i = left + 1; i <= right; i++) {
+    const key = array[i];
+    let j = i - 1;
+    while (j >= left && array[j] > key) {
+      array[j + 1] = array[j];
+      j--;
+    }
+    array[j + 1] = key;
+  }
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="spread_sort.rs"
+const INSERTION_SORT_THRESHOLD: usize = 16;
+const MIN_BUCKETS: usize = 2;
+
+// sorts the whole slice; pass &mut array[left..=right] to sort a segment
+fn spread_sort(array: &mut [i32]) {
+    if array.len() < 2 {
+        return;
+    }
+    if array.len() - 1 < INSERTION_SORT_THRESHOLD {
+        insertion_sort(array);
+        return;
+    }
+    let min = *array.iter().min().unwrap();
+    let max = *array.iter().max().unwrap();
+    if min == max {
+        return;
+    }
+    let segment_size = array.len();
+    let num_buckets = (segment_size / INSERTION_SORT_THRESHOLD).max(MIN_BUCKETS);
+    let mut buckets: Vec<Vec<i32>> = vec![Vec::new(); num_buckets];
+    for &value in array.iter() {
+        let bucket_index = (value as i64 - min as i64) * num_buckets as i64 / (max as i64 - min as i64 + 1);
+        buckets[bucket_index as usize].push(value);
+    }
+    let mut index = 0;
+    for bucket in buckets.iter_mut().filter(|b| !b.is_empty()) {
+        spread_sort(bucket); // recursively
+        array[index..index + bucket.len()].copy_from_slice(bucket);
+        index += bucket.len();
+    }
+}
+
+fn insertion_sort(array: &mut [i32]) {
+    for i in 1..array.len() {
+        let key = array[i];
+        let mut j = i;
+        while j > 0 && array[j - 1] > key {
+            array[j] = array[j - 1];
+            j -= 1;
+        }
+        array[j] = key;
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="SpreadSort.java"
+		description="The complete SpreadSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/SpreadSort.java"
+	/>
+	<LinkCard
+		title="SpreadSortTest.java"
+		description="The unit tests for the SpreadSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/SpreadSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Spread Sort is a **hybrid distribution sort**: it spreads a segment's values over **buckets** by range, sorts each bucket **recursively**, and finishes small segments with **insertion sort**.
+- This implementation chooses about one bucket per `insertionSortThreshold` values, sorts each bucket as a separate copy, and copies the sorted buckets back in order.
+- Every bucket holds smaller values than the next, so sorting the buckets and joining them sorts the segment.
+- With a value-based spread it runs in close to O(n) on even data and O(n log n) typically, needs O(n) extra space, and is **stable** but **not in place**.
+- The Java code's `compareTo`-based bucket index splits off only the minimum each round, making it O(n²) with deep recursion; for real data, use `Arrays.sort()` or a properly keyed [Radix Sort](/astro-starlight-guide/sort-algorithms/radix-sort/).

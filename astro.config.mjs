@@ -8,20 +8,21 @@ export default defineConfig({
 	base: '/astro-starlight-guide',
 	integrations: [
 		starlight({
-			title: 'My Docs',
-			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/withastro/starlight' }],
+			title: 'Algorithm Guides',
+			customCss: ['./src/styles/custom.css'],
+			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/javanibble/algorithm-examples' }],
 			sidebar: [
 				{
 					label: 'Guides',
 					items: [
 						// Each item here is one entry in the navigation menu.
-						{ label: 'Example Guide', slug: 'guides/example' },
+						{ label: 'Sort Algorithms', slug: 'algorithms/sort-algorithms' },
+						{ label: 'String Algorithms', slug: 'algorithms/string-algorithms' },
 					],
 				},
 				{
 					label: 'Sort Algorithms',
 					items: [
-						{ label: 'Overview', slug: 'sort-algorithms' },
 						{ label: 'Quick Sort', slug: 'sort-algorithms/quicksort' },
 						{ label: 'Merge Sort', slug: 'sort-algorithms/merge-sort' },
 						{ label: 'Heap Sort', slug: 'sort-algorithms/heap-sort' },
@@ -70,8 +71,27 @@ export default defineConfig({
 					],
 				},
 				{
-					label: 'Reference',
-					items: [{ autogenerate: { directory: 'reference' } }],
+					label: 'String Algorithms',
+					items: [
+						{ label: 'Knuth–Morris–Pratt', slug: 'string-algorithms/knuth-morris-pratt' },
+						{ label: 'Rabin–Karp', slug: 'string-algorithms/rabin-karp' },
+						{ label: 'Boyer–Moore–Horspool', slug: 'string-algorithms/boyer-moore-horspool' },
+						{ label: 'Z-Algorithm', slug: 'string-algorithms/z-algorithm' },
+						{ label: 'Finite Automata Matching', slug: 'string-algorithms/finite-automata-matching' },
+						{ label: 'Aho–Corasick', slug: 'string-algorithms/aho-corasick' },
+						{ label: 'Suffix Array', slug: 'string-algorithms/suffix-array' },
+						{ label: "Kasai's Algorithm (LCP)", slug: 'string-algorithms/kasais-algorithm-lcp' },
+						{ label: 'Longest Repeated Substring', slug: 'string-algorithms/longest-repeated-substring' },
+						{ label: "Manacher's Algorithm", slug: 'string-algorithms/manachers-algorithm' },
+						{ label: "Booth's Algorithm", slug: 'string-algorithms/booths-algorithm' },
+						{ label: 'Lyndon Factorization (Duval)', slug: 'string-algorithms/lyndon-factorization-duval' },
+						{ label: 'Longest Substring Without Repeats', slug: 'string-algorithms/longest-substring-without-repeats' },
+						{ label: 'Longest Common Substring', slug: 'string-algorithms/longest-common-substring' },
+						{ label: 'Word Ladder', slug: 'string-algorithms/word-ladder' },
+						{ label: 'Permutations of a String', slug: 'string-algorithms/permutations-of-a-string' },
+						{ label: 'All Subsequences', slug: 'string-algorithms/all-subsequences' },
+						{ label: 'Letter Combinations of a Phone Number', slug: 'string-algorithms/letter-combinations-of-a-phone-number' },
+					],
 				},
 			],
 		}),

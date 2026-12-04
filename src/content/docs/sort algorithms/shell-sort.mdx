@@ -3,7 +3,15 @@ title: Shell Sort
 description: "A historically important improvement on insertion sort, using gap sequences."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Shell Sort is a **comparison sort** that improves on insertion sort. Insertion sort moves values only one position at a time, so a small value near the end needs many steps to reach the front. Shell Sort first sorts values that are far apart, which lets them jump long distances early, and then sorts with smaller and smaller distances, ending with a plain insertion sort.
+
+## The Mechanics
+
+Shell Sort starts by choosing a gap. For ten values the gap is 4, so the first pass looks at the values at indices 0, 4 and 8 as one group, at 1, 5 and 9 as another, and so on. Each value, in turn, is taken out and compared with the value `gap` positions to its left. While that value is larger, it moves `gap` positions to the right, and the comparison repeats further left. When a smaller or equal value is found, or the start of the array is reached, the value is put down in the gap.
+
+When the pass is done, every group is sorted. The gap is then divided by three and the pass runs again with the smaller gap, until it runs with a gap of 1, which is a plain insertion sort. By then the values are close to their final positions, so this last pass does little work, and when it ends the array is sorted.
 
 ## Performance Characteristics
 
@@ -29,11 +37,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="No" variant="caution" /> Gapped moves can jump over equal elements |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Shell Sort starts by choosing a gap. For ten values the gap is 4, so the first pass looks at the values at indices 0, 4 and 8 as one group, at 1, 5 and 9 as another, and so on. Each value, in turn, is taken out and compared with the value `gap` positions to its left. While that value is larger, it moves `gap` positions to the right, and the comparison repeats further left. When a smaller or equal value is found, or the start of the array is reached, the value is put down in the gap.
+### Programming Languages
 
-When the pass is done, every group is sorted. The gap is then divided by three and the pass runs again with the smaller gap, until it runs with a gap of 1, which is a plain insertion sort. By then the values are close to their final positions, so this last pass does little work, and when it ends the array is sorted.
+The Pseudo Code tab describes the steps of Shell Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Shell Sort (pseudo code)"
 sort(array):
@@ -59,3 +70,180 @@ After the pass with gap `h`, the array is **h-sorted**: for every index `i`, `ar
 :::note
 An h-sorted array stays h-sorted when a later pass k-sorts it with a smaller gap. That is why the earlier passes are not wasted: each pass keeps the order the previous ones created, and the final gap-1 pass only has to clean up.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="ShellSort.java"
+public class ShellSort {
+
+    public static int[] sort(int[] array) {
+        int n = array.length;
+        int gap = 1;
+        while (gap < n / 3) {
+            gap = 3 * gap + 1;
+        }
+        while (gap > 0) {
+            performGapInsertionSort(array, gap);
+            gap = gap / 3;
+        }
+        return array;
+    }
+
+    private static void performGapInsertionSort(int[] array, int gap) {
+        for (int i = gap; i <= array.length - 1; i++) {
+            int temp = array[i];
+            int j = i;
+            while (j >= gap && temp < array[j - gap]) {
+                array[j] = array[j - gap];
+                j -= gap;
+            }
+            array[j] = temp;
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="shell_sort.cpp"
+#include <vector>
+
+void performGapInsertionSort(std::vector<int>& array, int gap) {
+    int n = array.size();
+    for (int i = gap; i <= n - 1; i++) {
+        int temp = array[i];
+        int j = i;
+        while (j >= gap && temp < array[j - gap]) {
+            array[j] = array[j - gap];
+            j -= gap;
+        }
+        array[j] = temp;
+    }
+}
+
+void shellSort(std::vector<int>& array) {
+    int n = array.size();
+    int gap = 1;
+    while (gap < n / 3) {
+        gap = 3 * gap + 1;
+    }
+    while (gap > 0) {
+        performGapInsertionSort(array, gap);
+        gap = gap / 3;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="shell_sort.py"
+def shell_sort(array):
+    n = len(array)
+    gap = 1
+    while gap < n // 3:
+        gap = 3 * gap + 1
+    while gap > 0:
+        perform_gap_insertion_sort(array, gap)
+        gap = gap // 3
+    return array
+
+
+def perform_gap_insertion_sort(array, gap):
+    for i in range(gap, len(array)):
+        temp = array[i]
+        j = i
+        while j >= gap and temp < array[j - gap]:
+            array[j] = array[j - gap]
+            j -= gap
+        array[j] = temp
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="shellSort.js"
+function shellSort(array) {
+  const n = array.length;
+  let gap = 1;
+  while (gap < Math.floor(n / 3)) {
+    gap = 3 * gap + 1;
+  }
+  while (gap > 0) {
+    performGapInsertionSort(array, gap);
+    gap = Math.floor(gap / 3);
+  }
+  return array;
+}
+
+function performGapInsertionSort(array, gap) {
+  for (let i = gap; i <= array.length - 1; i++) {
+    const temp = array[i];
+    let j = i;
+    while (j >= gap && temp < array[j - gap]) {
+      array[j] = array[j - gap];
+      j -= gap;
+    }
+    array[j] = temp;
+  }
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="shell_sort.rs"
+fn shell_sort(array: &mut [i32]) {
+    let n = array.len();
+    let mut gap = 1;
+    while gap < n / 3 {
+        gap = 3 * gap + 1;
+    }
+    while gap > 0 {
+        perform_gap_insertion_sort(array, gap);
+        gap /= 3;
+    }
+}
+
+fn perform_gap_insertion_sort(array: &mut [i32], gap: usize) {
+    for i in gap..array.len() {
+        let temp = array[i];
+        let mut j = i;
+        while j >= gap && temp < array[j - gap] {
+            array[j] = array[j - gap];
+            j -= gap;
+        }
+        array[j] = temp;
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="ShellSort.java"
+		description="The complete ShellSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/ShellSort.java"
+	/>
+	<LinkCard
+		title="ShellSortTest.java"
+		description="The unit tests for the ShellSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/ShellSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Shell Sort is an improved **insertion sort**: it sorts values that are far apart first, using a **gap** that shrinks on every pass.
+- This implementation uses **Knuth's gap sequence** (1, 4, 13, 40, …), starting with the largest gap below a third of the length and dividing by three after each pass.
+- After the pass with gap `h`, the array is **h-sorted**, and the final pass with gap 1 is a plain insertion sort that finishes the job.
+- It runs in about O(n<sup>1.25</sup>) on average and O(n<sup>3/2</sup>) in the worst case, needs only O(1) extra space, and sorts **in place** but is **not stable**.
+- Use it when memory is tight, recursion is not an option, or the code must stay small. For large arrays, O(n log n) sorts such as merge sort, heap sort or `Arrays.sort()` are faster.

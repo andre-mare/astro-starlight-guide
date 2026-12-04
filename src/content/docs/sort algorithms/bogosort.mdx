@@ -3,7 +3,15 @@ title: Bogosort
 description: "Shuffles until the array is sorted. The best-known joke sort."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Bogosort is a **comparison sort** that doesn't sort at all: it **guesses**. It checks whether the array is in order, and if it isn't, it shuffles the whole array at random and checks again. Sooner or later one of the shuffles happens to produce the sorted order, and the loop stops. It is also known as **permutation sort**, **stupid sort** or **monkey sort**.
+
+## The Mechanics
+
+Bogosort repeats two steps. First it checks the array: it compares each pair of neighbours from left to right, and as soon as a pair is out of order, it knows the array isn't sorted. If every pair is in order, the array is sorted and the sort is done.
+
+Otherwise it shuffles. For each position from left to right, it picks a random position from that one to the end of the array and swaps the two values. This is the Fisher–Yates shuffle, which gives every one of the _n_! orders the same chance. Then it checks again.
 
 ## Performance Characteristics
 
@@ -29,11 +37,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="No" variant="caution" /> Shuffling ignores the order of equal elements |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Bogosort repeats two steps. First it checks the array: it compares each pair of neighbours from left to right, and as soon as a pair is out of order, it knows the array isn't sorted. If every pair is in order, the array is sorted and the sort is done.
+### Programming Languages
 
-Otherwise it shuffles. For each position from left to right, it picks a random position from that one to the end of the array and swaps the two values. This is the Fisher–Yates shuffle, which gives every one of the _n_! orders the same chance. Then it checks again.
+The Pseudo Code tab describes the steps of Bogosort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Bogosort (pseudo code)"
 sort(array):
@@ -57,3 +68,194 @@ Nothing carries over from one shuffle to the next, so the hundredth shuffle is n
 :::tip
 Duplicates make Bogosort faster. If a value occurs twice, swapping the two copies gives the same order, so more than one of the _n_! orders counts as sorted. For the values 1, 0, 1, 0, four of the 24 orders are sorted, and the expected number of shuffles drops from 24 to 6.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="BogoSort.java"
+import java.util.Random;
+
+public class BogoSort {
+
+    private static final Random RANDOM = new Random();
+
+    public static int[] sort(int[] array) {
+        while (!isSorted(array)) {
+            shuffle(array);
+        }
+        return array;
+    }
+
+    private static boolean isSorted(int[] array) {
+        for (int i = 0; i <= array.length - 2; i++) {
+            if (array[i + 1] < array[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void shuffle(int[] array) {
+        int n = array.length;
+        for (int i = 0; i <= n - 1; i++) {
+            int r = i + RANDOM.nextInt(n - i); // random index from i to n - 1
+            int temp = array[i];
+            array[i] = array[r];
+            array[r] = temp;
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="bogosort.cpp"
+#include <random>
+#include <utility>
+#include <vector>
+
+bool isSorted(const std::vector<int>& array) {
+    for (int i = 0; i <= (int) array.size() - 2; i++) {
+        if (array[i + 1] < array[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+void shuffle(std::vector<int>& array, std::mt19937& random) {
+    int n = array.size();
+    for (int i = 0; i <= n - 1; i++) {
+        std::uniform_int_distribution<int> range(i, n - 1);
+        int r = range(random); // random index from i to n - 1
+        std::swap(array[i], array[r]);
+    }
+}
+
+void bogosort(std::vector<int>& array) {
+    std::mt19937 random(std::random_device{}());
+    while (!isSorted(array)) {
+        shuffle(array, random);
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="bogosort.py"
+import random
+
+
+def bogosort(array):
+    while not is_sorted(array):
+        shuffle(array)
+    return array
+
+
+def is_sorted(array):
+    for i in range(0, len(array) - 1):
+        if array[i + 1] < array[i]:
+            return False
+    return True
+
+
+def shuffle(array):
+    n = len(array)
+    for i in range(0, n):
+        r = random.randint(i, n - 1)  # random index from i to n - 1
+        array[i], array[r] = array[r], array[i]
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="bogosort.js"
+function bogosort(array) {
+  while (!isSorted(array)) {
+    shuffle(array);
+  }
+  return array;
+}
+
+function isSorted(array) {
+  for (let i = 0; i <= array.length - 2; i++) {
+    if (array[i + 1] < array[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function shuffle(array) {
+  const n = array.length;
+  for (let i = 0; i <= n - 1; i++) {
+    const r = i + Math.floor(Math.random() * (n - i)); // random index from i to n - 1
+    [array[i], array[r]] = [array[r], array[i]];
+  }
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="bogosort.rs"
+use std::time::{SystemTime, UNIX_EPOCH};
+
+fn bogosort(array: &mut [i32]) {
+    // Rust's standard library has no random numbers, so this uses a small xorshift generator.
+    let mut seed = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos() as u64 | 1;
+    while !is_sorted(array) {
+        shuffle(array, &mut seed);
+    }
+}
+
+fn is_sorted(array: &[i32]) -> bool {
+    for i in 0..array.len().saturating_sub(1) {
+        if array[i + 1] < array[i] {
+            return false;
+        }
+    }
+    true
+}
+
+fn shuffle(array: &mut [i32], seed: &mut u64) {
+    let n = array.len();
+    for i in 0..n {
+        *seed ^= *seed << 13;
+        *seed ^= *seed >> 7;
+        *seed ^= *seed << 17;
+        let r = i + (*seed % (n - i) as u64) as usize; // random index from i to n - 1
+        array.swap(i, r);
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="BogoSort.java"
+		description="The complete BogoSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/BogoSort.java"
+	/>
+	<LinkCard
+		title="BogoSortTest.java"
+		description="The unit tests for the BogoSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/BogoSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Bogosort **checks** whether the array is sorted and, if it isn't, **shuffles** it at random and checks again.
+- Every shuffle is independent of the last one, so with n different values it takes about n! shuffles on average.
+- It runs in O(n) on sorted input, O(n · n!) on average, and has **no upper bound** in the worst case. It needs O(1) extra space, and is **in place** but **not stable**.
+- In the repository code, `nextPermutation` is a random Fisher–Yates shuffle, not a step to the next permutation.
+- It is a lesson in what not to do: any real sort, from [Insertion Sort](/astro-starlight-guide/sort-algorithms/insertion-sort/) to `Arrays.sort()`, uses what each comparison tells it.

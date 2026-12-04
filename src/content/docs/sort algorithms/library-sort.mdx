@@ -3,7 +3,15 @@ title: Library Sort
 description: "Gapped insertion sort."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Library Sort, also called **gapped insertion sort**, is a **comparison sort** that fixes insertion sort's biggest cost. Insertion sort spends most of its time shifting values to make room. Library Sort leaves **gaps** between the values, like a librarian who keeps some empty space on every shelf, so that most new values can be put straight into a gap.
+
+## The Mechanics
+
+Library Sort starts with an empty shelf twice the size of the input and puts the first value in the middle. Then it inserts the remaining values in rounds: one value, then two, then four, and so on. For each value, a binary search over the shelf finds the position just after all the values that are smaller or equal. If that slot is a gap, the value goes straight in. If not, the values between that slot and the nearest gap, to the left or the right, whichever is closer, move one slot towards the gap, and the value goes into the freed slot.
+
+After each round, the shelf is rebalanced: all values are taken off and put back with equal spacing, so that gaps are spread evenly again before the next, larger round. When every value has been inserted, the occupied slots, read from left to right, are the sorted array.
 
 ## Performance Characteristics
 
@@ -29,11 +37,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="No" variant="caution" /> |
 | Stable   | <Badge text="Yes" variant="success" /> When equal elements are inserted after existing ones |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Library Sort starts with an empty shelf twice the size of the input and puts the first value in the middle. Then it inserts the remaining values in rounds: one value, then two, then four, and so on. For each value, a binary search over the shelf finds the position just after all the values that are smaller or equal. If that slot is a gap, the value goes straight in. If not, the values between that slot and the nearest gap, to the left or the right, whichever is closer, move one slot towards the gap, and the value goes into the freed slot.
+### Programming Languages
 
-After each round, the shelf is rebalanced: all values are taken off and put back with equal spacing, so that gaps are spread evenly again before the next, larger round. When every value has been inserted, the occupied slots, read from left to right, are the sorted array.
+The Pseudo Code tab describes the steps of Library Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Library Sort (pseudo code)"
 sort(array):
@@ -61,3 +72,518 @@ The occupied slots of the shelf are always in sorted order, so reading them from
 :::note
 The binary search has to look at gaps, too. The code treats an empty slot as if it held the next value to its right, which keeps the probe values in increasing order from left to right, so the search still works on a shelf full of holes.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="LibrarySort.java"
+public class LibrarySort {
+
+    public static int[] sort(int[] array) {
+        int n = array.length;
+        if (n < 2) {
+            return array;
+        }
+        int[] data = new int[2 * n];
+        boolean[] occupied = new boolean[2 * n];
+        data[n] = array[0]; // first value in the middle of the shelf
+        occupied[n] = true;
+        int filled = 1;
+        int round = 0;
+        int next = 1;
+        while (next < n) {
+            int count = Math.min(1 << round, n - next);
+            for (int c = 0; c < count; c++) {
+                insert(data, occupied, array[next++]);
+                filled++;
+            }
+            round++;
+            if (next < n) {
+                rebalance(data, occupied, filled);
+            }
+        }
+        int index = 0;
+        for (int i = 0; i < data.length; i++) {
+            if (occupied[i]) {
+                array[index++] = data[i];
+            }
+        }
+        return array;
+    }
+
+    private static void insert(int[] data, boolean[] occupied, int v) {
+        int capacity = data.length;
+        int low = 0;
+        int high = capacity;
+        while (low < high) { // first slot whose probe value is greater than v
+            int mid = (low + high) / 2;
+            if (probe(data, occupied, mid) > v) {
+                high = mid;
+            } else {
+                low = mid + 1;
+            }
+        }
+        int pos = low;
+        if (pos < capacity && !occupied[pos]) {
+            data[pos] = v; // the slot is a gap
+            occupied[pos] = true;
+            return;
+        }
+        int left = pos - 1; // nearest gap to the left
+        while (left >= 0 && occupied[left]) {
+            left--;
+        }
+        int right = pos; // nearest gap to the right
+        while (right < capacity && occupied[right]) {
+            right++;
+        }
+        if (right < capacity && (left < 0 || right - pos <= pos - 1 - left)) {
+            for (int k = right; k > pos; k--) { // shift the run one slot right
+                data[k] = data[k - 1];
+            }
+            data[pos] = v;
+            occupied[right] = true;
+        } else {
+            for (int k = left; k < pos - 1; k++) { // shift the run one slot left
+                data[k] = data[k + 1];
+            }
+            data[pos - 1] = v;
+            occupied[left] = true;
+        }
+    }
+
+    // an empty slot counts as the next value to its right
+    private static long probe(int[] data, boolean[] occupied, int i) {
+        while (i < data.length && !occupied[i]) {
+            i++;
+        }
+        return i < data.length ? data[i] : Long.MAX_VALUE;
+    }
+
+    private static void rebalance(int[] data, boolean[] occupied, int filled) {
+        int capacity = data.length;
+        int[] values = new int[filled];
+        int index = 0;
+        for (int i = 0; i < capacity; i++) {
+            if (occupied[i]) {
+                values[index++] = data[i];
+                occupied[i] = false;
+            }
+        }
+        for (int k = 0; k < filled; k++) {
+            int slot = (int) ((long) k * capacity / filled);
+            data[slot] = values[k];
+            occupied[slot] = true;
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="library_sort.cpp"
+#include <algorithm>
+#include <climits>
+#include <vector>
+
+// an empty slot counts as the next value to its right
+long long probe(const std::vector<int>& data, const std::vector<bool>& occupied, int i) {
+    while (i < (int) data.size() && !occupied[i]) {
+        i++;
+    }
+    return i < (int) data.size() ? data[i] : LLONG_MAX;
+}
+
+void insert(std::vector<int>& data, std::vector<bool>& occupied, int v) {
+    int capacity = data.size();
+    int low = 0;
+    int high = capacity;
+    while (low < high) { // first slot whose probe value is greater than v
+        int mid = (low + high) / 2;
+        if (probe(data, occupied, mid) > v) {
+            high = mid;
+        } else {
+            low = mid + 1;
+        }
+    }
+    int pos = low;
+    if (pos < capacity && !occupied[pos]) {
+        data[pos] = v; // the slot is a gap
+        occupied[pos] = true;
+        return;
+    }
+    int left = pos - 1; // nearest gap to the left
+    while (left >= 0 && occupied[left]) {
+        left--;
+    }
+    int right = pos; // nearest gap to the right
+    while (right < capacity && occupied[right]) {
+        right++;
+    }
+    if (right < capacity && (left < 0 || right - pos <= pos - 1 - left)) {
+        for (int k = right; k > pos; k--) { // shift the run one slot right
+            data[k] = data[k - 1];
+        }
+        data[pos] = v;
+        occupied[right] = true;
+    } else {
+        for (int k = left; k < pos - 1; k++) { // shift the run one slot left
+            data[k] = data[k + 1];
+        }
+        data[pos - 1] = v;
+        occupied[left] = true;
+    }
+}
+
+void rebalance(std::vector<int>& data, std::vector<bool>& occupied, int filled) {
+    int capacity = data.size();
+    std::vector<int> values;
+    for (int i = 0; i < capacity; i++) {
+        if (occupied[i]) {
+            values.push_back(data[i]);
+            occupied[i] = false;
+        }
+    }
+    for (int k = 0; k < filled; k++) {
+        int slot = (int) ((long long) k * capacity / filled);
+        data[slot] = values[k];
+        occupied[slot] = true;
+    }
+}
+
+void librarySort(std::vector<int>& array) {
+    int n = array.size();
+    if (n < 2) {
+        return;
+    }
+    std::vector<int> data(2 * n);
+    std::vector<bool> occupied(2 * n, false);
+    data[n] = array[0]; // first value in the middle of the shelf
+    occupied[n] = true;
+    int filled = 1;
+    int round = 0;
+    int next = 1;
+    while (next < n) {
+        int count = std::min(1 << round, n - next);
+        for (int c = 0; c < count; c++) {
+            insert(data, occupied, array[next++]);
+            filled++;
+        }
+        round++;
+        if (next < n) {
+            rebalance(data, occupied, filled);
+        }
+    }
+    int index = 0;
+    for (int i = 0; i < 2 * n; i++) {
+        if (occupied[i]) {
+            array[index++] = data[i];
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="library_sort.py"
+def library_sort(array):
+    n = len(array)
+    if n < 2:
+        return array
+    data = [0] * (2 * n)
+    occupied = [False] * (2 * n)
+    data[n] = array[0]  # first value in the middle of the shelf
+    occupied[n] = True
+    filled, round_number, next_index = 1, 0, 1
+    while next_index < n:
+        for _ in range(min(2 ** round_number, n - next_index)):
+            insert(data, occupied, array[next_index])
+            next_index += 1
+            filled += 1
+        round_number += 1
+        if next_index < n:
+            rebalance(data, occupied, filled)
+    array[:] = [data[i] for i in range(2 * n) if occupied[i]]
+    return array
+
+
+def insert(data, occupied, v):
+    capacity = len(data)
+    low, high = 0, capacity
+    while low < high:  # first slot whose probe value is greater than v
+        mid = (low + high) // 2
+        if probe(data, occupied, mid) > v:
+            high = mid
+        else:
+            low = mid + 1
+    pos = low
+    if pos < capacity and not occupied[pos]:
+        data[pos] = v  # the slot is a gap
+        occupied[pos] = True
+        return
+    left = pos - 1  # nearest gap to the left
+    while left >= 0 and occupied[left]:
+        left -= 1
+    right = pos  # nearest gap to the right
+    while right < capacity and occupied[right]:
+        right += 1
+    if right < capacity and (left < 0 or right - pos <= pos - 1 - left):
+        data[pos + 1:right + 1] = data[pos:right]  # shift the run one slot right
+        data[pos] = v
+        occupied[right] = True
+    else:
+        data[left:pos - 1] = data[left + 1:pos]  # shift the run one slot left
+        data[pos - 1] = v
+        occupied[left] = True
+
+
+def probe(data, occupied, i):  # an empty slot counts as the next value to its right
+    while i < len(data) and not occupied[i]:
+        i += 1
+    return data[i] if i < len(data) else float("inf")
+
+
+def rebalance(data, occupied, filled):
+    capacity = len(data)
+    values = [data[i] for i in range(capacity) if occupied[i]]
+    for i in range(capacity):
+        occupied[i] = False
+    for k in range(filled):
+        slot = k * capacity // filled
+        data[slot] = values[k]
+        occupied[slot] = True
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="librarySort.js"
+function librarySort(array) {
+  const n = array.length;
+  if (n < 2) {
+    return array;
+  }
+  const data = new Array(2 * n).fill(0);
+  const occupied = new Array(2 * n).fill(false);
+  data[n] = array[0]; // first value in the middle of the shelf
+  occupied[n] = true;
+  let filled = 1;
+  let round = 0;
+  let next = 1;
+  while (next < n) {
+    const count = Math.min(2 ** round, n - next);
+    for (let c = 0; c < count; c++) {
+      insert(data, occupied, array[next++]);
+      filled++;
+    }
+    round++;
+    if (next < n) {
+      rebalance(data, occupied, filled);
+    }
+  }
+  let index = 0;
+  for (let i = 0; i < 2 * n; i++) {
+    if (occupied[i]) {
+      array[index++] = data[i];
+    }
+  }
+  return array;
+}
+
+function insert(data, occupied, v) {
+  const capacity = data.length;
+  let low = 0;
+  let high = capacity;
+  while (low < high) { // first slot whose probe value is greater than v
+    const mid = Math.floor((low + high) / 2);
+    if (probe(data, occupied, mid) > v) {
+      high = mid;
+    } else {
+      low = mid + 1;
+    }
+  }
+  const pos = low;
+  if (pos < capacity && !occupied[pos]) {
+    data[pos] = v; // the slot is a gap
+    occupied[pos] = true;
+    return;
+  }
+  let left = pos - 1; // nearest gap to the left
+  while (left >= 0 && occupied[left]) {
+    left--;
+  }
+  let right = pos; // nearest gap to the right
+  while (right < capacity && occupied[right]) {
+    right++;
+  }
+  if (right < capacity && (left < 0 || right - pos <= pos - 1 - left)) {
+    for (let k = right; k > pos; k--) { // shift the run one slot right
+      data[k] = data[k - 1];
+    }
+    data[pos] = v;
+    occupied[right] = true;
+  } else {
+    for (let k = left; k < pos - 1; k++) { // shift the run one slot left
+      data[k] = data[k + 1];
+    }
+    data[pos - 1] = v;
+    occupied[left] = true;
+  }
+}
+
+// an empty slot counts as the next value to its right
+function probe(data, occupied, i) {
+  while (i < data.length && !occupied[i]) {
+    i++;
+  }
+  return i < data.length ? data[i] : Infinity;
+}
+
+function rebalance(data, occupied, filled) {
+  const capacity = data.length;
+  const values = [];
+  for (let i = 0; i < capacity; i++) {
+    if (occupied[i]) {
+      values.push(data[i]);
+      occupied[i] = false;
+    }
+  }
+  for (let k = 0; k < filled; k++) {
+    const slot = Math.floor((k * capacity) / filled);
+    data[slot] = values[k];
+    occupied[slot] = true;
+  }
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="library_sort.rs"
+fn library_sort(array: &mut [i32]) {
+    let n = array.len();
+    if n < 2 {
+        return;
+    }
+    let mut data = vec![0; 2 * n];
+    let mut occupied = vec![false; 2 * n];
+    data[n] = array[0]; // first value in the middle of the shelf
+    occupied[n] = true;
+    let mut filled = 1;
+    let mut round = 0;
+    let mut next = 1;
+    while next < n {
+        let count = (1usize << round).min(n - next);
+        for _ in 0..count {
+            insert(&mut data, &mut occupied, array[next]);
+            next += 1;
+            filled += 1;
+        }
+        round += 1;
+        if next < n {
+            rebalance(&mut data, &mut occupied, filled);
+        }
+    }
+    let mut index = 0;
+    for i in 0..2 * n {
+        if occupied[i] {
+            array[index] = data[i];
+            index += 1;
+        }
+    }
+}
+
+fn insert(data: &mut [i32], occupied: &mut [bool], v: i32) {
+    let capacity = data.len();
+    let mut low = 0;
+    let mut high = capacity;
+    while low < high {
+        // first slot whose probe value is greater than v
+        let mid = (low + high) / 2;
+        if probe(data, occupied, mid) > v as i64 {
+            high = mid;
+        } else {
+            low = mid + 1;
+        }
+    }
+    let pos = low;
+    if pos < capacity && !occupied[pos] {
+        data[pos] = v; // the slot is a gap
+        occupied[pos] = true;
+        return;
+    }
+    let mut left = pos as isize - 1; // nearest gap to the left
+    while left >= 0 && occupied[left as usize] {
+        left -= 1;
+    }
+    let mut right = pos; // nearest gap to the right
+    while right < capacity && occupied[right] {
+        right += 1;
+    }
+    if right < capacity && (left < 0 || (right - pos) as isize <= pos as isize - 1 - left) {
+        for k in (pos + 1..=right).rev() {
+            // shift the run one slot right
+            data[k] = data[k - 1];
+        }
+        data[pos] = v;
+        occupied[right] = true;
+    } else {
+        let left = left as usize;
+        for k in left..pos - 1 {
+            // shift the run one slot left
+            data[k] = data[k + 1];
+        }
+        data[pos - 1] = v;
+        occupied[left] = true;
+    }
+}
+
+// an empty slot counts as the next value to its right
+fn probe(data: &[i32], occupied: &[bool], mut i: usize) -> i64 {
+    while i < data.len() && !occupied[i] {
+        i += 1;
+    }
+    if i < data.len() { data[i] as i64 } else { i64::MAX }
+}
+
+fn rebalance(data: &mut [i32], occupied: &mut [bool], filled: usize) {
+    let capacity = data.len();
+    let values: Vec<i32> = (0..capacity).filter(|&i| occupied[i]).map(|i| data[i]).collect();
+    occupied.fill(false);
+    for k in 0..filled {
+        let slot = k * capacity / filled;
+        data[slot] = values[k];
+        occupied[slot] = true;
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="LibrarySort.java"
+		description="The complete LibrarySort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/LibrarySort.java"
+	/>
+	<LinkCard
+		title="LibrarySortTest.java"
+		description="The unit tests for the LibrarySort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/LibrarySortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Library Sort is a **gapped insertion sort**: it keeps the values sorted on a shelf with **gaps**, so most new values can be put in without shifting the others.
+- This implementation uses a shelf twice the input size, inserts values in rounds of doubling size with a **binary search**, and **rebalances** the shelf between rounds.
+- The occupied slots are always in sorted order, so reading them from left to right at the end gives the sorted array.
+- It runs in O(n log n) on randomly ordered input but O(n²) on sorted or reverse-sorted input in this code, and needs O(n) extra space.
+- Shuffle the input first to get the expected O(n log n). For everyday sorting, `Arrays.sort()` is faster; Library Sort is mainly a lesson in how spare space can save work, as in [Insertion Sort](/astro-starlight-guide/sort-algorithms/insertion-sort/) taken a step further.

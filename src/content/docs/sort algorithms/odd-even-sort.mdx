@@ -3,7 +3,15 @@ title: Odd-Even Sort
 description: "Brick sort, a parallel-friendly sort."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Odd-Even Sort, also called **brick sort** or **odd-even transposition sort**, is a **comparison sort** related to bubble sort. Like bubble sort, it only compares and swaps neighbours. The difference is the order: instead of walking along the array, it compares **all** neighbour pairs that start at an odd index in one phase, and all pairs that start at an even index in the next.
+
+## The Mechanics
+
+Odd-Even Sort runs in rounds. A round starts with the odd phase: the value at index 1 is compared with index 2, index 3 with index 4, and so on, and every pair whose left value is greater is swapped. Then the even phase does the same with the pairs starting at index 0, 2, 4, and so on. Between them, the two phases compare every pair of neighbours once.
+
+The rounds repeat. A large value can move one place right in every phase, and a small value one place left, so values drift towards their places a step at a time, from both directions at once. When a whole round makes no swaps, every pair of neighbours is in order, and the array is sorted.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="Yes" variant="success" /> Only adjacent elements that are out of order are swapped |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Odd-Even Sort runs in rounds. A round starts with the odd phase: the value at index 1 is compared with index 2, index 3 with index 4, and so on, and every pair whose left value is greater is swapped. Then the even phase does the same with the pairs starting at index 0, 2, 4, and so on. Between them, the two phases compare every pair of neighbours once.
+### Programming Languages
 
-The rounds repeat. A large value can move one place right in every phase, and a small value one place left, so values drift towards their places a step at a time, from both directions at once. When a whole round makes no swaps, every pair of neighbours is in order, and the array is sorted.
+The Pseudo Code tab describes the steps of Odd-Even Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Odd-Even Sort (pseudo code)"
 sort(array):
@@ -64,3 +75,219 @@ After a round in which neither phase swaps, every value is less than or equal to
 :::note
 The order of the operands in `performEvenSort(array) && sorted` matters. Java's `&&` stops as soon as the left side is `false`, so with `sorted && performEvenSort(array)`, the even phase would be **skipped** whenever the odd phase swapped. Calling the method first makes sure both phases run in every round.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="OddEvenSort.java"
+public class OddEvenSort {
+
+    public static int[] sort(int[] array) {
+        boolean sorted = false;
+        while (!sorted) {
+            sorted = performOddSort(array);
+            sorted = performEvenSort(array) && sorted;
+        }
+        return array;
+    }
+
+    private static boolean performOddSort(int[] array) {
+        boolean sorted = true;
+        for (int i = 1; i < array.length - 1; i += 2) {
+            if (array[i] > array[i + 1]) {
+                swap(array, i, i + 1);
+                sorted = false;
+            }
+        }
+        return sorted;
+    }
+
+    private static boolean performEvenSort(int[] array) {
+        boolean sorted = true;
+        for (int i = 0; i < array.length - 1; i += 2) {
+            if (array[i] > array[i + 1]) {
+                swap(array, i, i + 1);
+                sorted = false;
+            }
+        }
+        return sorted;
+    }
+
+    private static void swap(int[] array, int i, int j) {
+        int temp = array[i];
+        array[i] = array[j];
+        array[j] = temp;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="odd_even_sort.cpp"
+#include <utility>
+#include <vector>
+
+bool performOddSort(std::vector<int>& array) {
+    bool sorted = true;
+    for (int i = 1; i < (int) array.size() - 1; i += 2) {
+        if (array[i] > array[i + 1]) {
+            std::swap(array[i], array[i + 1]);
+            sorted = false;
+        }
+    }
+    return sorted;
+}
+
+bool performEvenSort(std::vector<int>& array) {
+    bool sorted = true;
+    for (int i = 0; i < (int) array.size() - 1; i += 2) {
+        if (array[i] > array[i + 1]) {
+            std::swap(array[i], array[i + 1]);
+            sorted = false;
+        }
+    }
+    return sorted;
+}
+
+void oddEvenSort(std::vector<int>& array) {
+    bool sorted = false;
+    while (!sorted) {
+        sorted = performOddSort(array);
+        sorted = performEvenSort(array) && sorted;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="odd_even_sort.py"
+def odd_even_sort(array):
+    is_sorted = False
+    while not is_sorted:
+        is_sorted = perform_odd_sort(array)
+        is_sorted = perform_even_sort(array) and is_sorted
+    return array
+
+
+def perform_odd_sort(array):
+    is_sorted = True
+    for i in range(1, len(array) - 1, 2):
+        if array[i] > array[i + 1]:
+            array[i], array[i + 1] = array[i + 1], array[i]
+            is_sorted = False
+    return is_sorted
+
+
+def perform_even_sort(array):
+    is_sorted = True
+    for i in range(0, len(array) - 1, 2):
+        if array[i] > array[i + 1]:
+            array[i], array[i + 1] = array[i + 1], array[i]
+            is_sorted = False
+    return is_sorted
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="oddEvenSort.js"
+function oddEvenSort(array) {
+  let sorted = false;
+  while (!sorted) {
+    sorted = performOddSort(array);
+    sorted = performEvenSort(array) && sorted;
+  }
+  return array;
+}
+
+function performOddSort(array) {
+  let sorted = true;
+  for (let i = 1; i < array.length - 1; i += 2) {
+    if (array[i] > array[i + 1]) {
+      [array[i], array[i + 1]] = [array[i + 1], array[i]];
+      sorted = false;
+    }
+  }
+  return sorted;
+}
+
+function performEvenSort(array) {
+  let sorted = true;
+  for (let i = 0; i < array.length - 1; i += 2) {
+    if (array[i] > array[i + 1]) {
+      [array[i], array[i + 1]] = [array[i + 1], array[i]];
+      sorted = false;
+    }
+  }
+  return sorted;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="odd_even_sort.rs"
+fn odd_even_sort(array: &mut [i32]) {
+    let mut sorted = false;
+    while !sorted {
+        sorted = perform_odd_sort(array);
+        sorted = perform_even_sort(array) && sorted;
+    }
+}
+
+fn perform_odd_sort(array: &mut [i32]) -> bool {
+    let mut sorted = true;
+    let mut i = 1;
+    while i + 1 < array.len() {
+        if array[i] > array[i + 1] {
+            array.swap(i, i + 1);
+            sorted = false;
+        }
+        i += 2;
+    }
+    sorted
+}
+
+fn perform_even_sort(array: &mut [i32]) -> bool {
+    let mut sorted = true;
+    let mut i = 0;
+    while i + 1 < array.len() {
+        if array[i] > array[i + 1] {
+            array.swap(i, i + 1);
+            sorted = false;
+        }
+        i += 2;
+    }
+    sorted
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="OddEvenSort.java"
+		description="The complete OddEvenSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/OddEvenSort.java"
+	/>
+	<LinkCard
+		title="OddEvenSortTest.java"
+		description="The unit tests for the OddEvenSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/OddEvenSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Odd-Even Sort is a **neighbour-swapping sort**, like bubble sort, that alternates an **odd phase** and an **even phase** of non-overlapping pairs.
+- This implementation repeats rounds of both phases until a round makes no swaps; `performEvenSort(array) && sorted` makes sure both phases always run.
+- After a round without swaps, every value is less than or equal to its right neighbour, so the array is sorted.
+- It runs in O(n) on sorted input and O(n²) otherwise on one processor, but only O(n) parallel time with one processor per pair, needs O(1) extra space, and is **stable** and **in place**.
+- Use it on parallel hardware where processors can only talk to their neighbours. On a single core, prefer insertion sort for small arrays, or an O(n log n) sort such as `Arrays.sort()`.

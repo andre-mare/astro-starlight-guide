@@ -3,7 +3,15 @@ title: Cycle Sort
 description: "Makes the minimum possible number of writes."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Cycle Sort is a **comparison sort** that makes the **minimum possible number of writes** to the array. Instead of moving values a step at a time, it works out the final position of a value by counting how many values are smaller, and writes it straight there. The value that was in that spot is then placed the same way, and so on, until the chain of moves comes back to where it started.
+
+## The Mechanics
+
+Cycle Sort goes through the positions from left to right; the current one is `cycleStart`. It picks up the value there, the **item**, and counts how many values after `cycleStart` are smaller. That count, added to `cycleStart`, is the item's final position. If it is `cycleStart` itself, the value is already in place and nothing happens. Otherwise the item is written to its position, and the value that was there is picked up as the new item.
+
+The new item's position is found the same way, it is written there, and the value it displaces is picked up next. This continues around the cycle, until an item belongs at `cycleStart`: it is written there, and the cycle is closed. Everything before the next `cycleStart` is now final, and the same happens for the next position, until the whole array is sorted.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="No" variant="caution" /> Elements are rotated through cycles regardless of equal values |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Cycle Sort goes through the positions from left to right; the current one is `cycleStart`. It picks up the value there, the **item**, and counts how many values after `cycleStart` are smaller. That count, added to `cycleStart`, is the item's final position. If it is `cycleStart` itself, the value is already in place and nothing happens. Otherwise the item is written to its position, and the value that was there is picked up as the new item.
+### Programming Languages
 
-The new item's position is found the same way, it is written there, and the value it displaces is picked up next. This continues around the cycle, until an item belongs at `cycleStart`: it is written there, and the cycle is closed. Everything before the next `cycleStart` is now final, and the same happens for the next position, until the whole array is sorted.
+The Pseudo Code tab describes the steps of Cycle Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Cycle Sort (pseudo code)"
 sort(array):
@@ -67,3 +78,233 @@ After each value of `cycleStart`, every position up to and including `cycleStart
 :::note
 The value at `cycleStart` is never removed during a cycle; it is only overwritten when the cycle closes. Until then, the array briefly holds that value twice, once at `cycleStart` and once at its new place, and the item that will close the cycle is carried in the variable `item`.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="CycleSort.java"
+public class CycleSort {
+
+    public static int[] sort(int[] array) {
+        int n = array.length;
+        for (int cycleStart = 0; cycleStart <= n - 2; cycleStart++) {
+            int item = array[cycleStart];
+            int pos = findPosition(array, cycleStart, item);
+            if (pos == cycleStart) {
+                continue;
+            }
+            item = placeItem(array, item, pos);
+            while (pos != cycleStart) {
+                pos = findPosition(array, cycleStart, item);
+                item = placeItem(array, item, pos);
+            }
+        }
+        return array;
+    }
+
+    private static int findPosition(int[] array, int cycleStart, int item) {
+        int pos = cycleStart;
+        for (int i = cycleStart + 1; i <= array.length - 1; i++) {
+            if (array[i] < item) {
+                pos++;
+            }
+        }
+        return pos;
+    }
+
+    private static int placeItem(int[] array, int item, int pos) {
+        while (item == array[pos]) {
+            pos++; // skip over equal values
+        }
+        int displaced = array[pos];
+        array[pos] = item;
+        return displaced;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="cycle_sort.cpp"
+#include <vector>
+
+int findPosition(const std::vector<int>& array, int cycleStart, int item) {
+    int n = array.size();
+    int pos = cycleStart;
+    for (int i = cycleStart + 1; i <= n - 1; i++) {
+        if (array[i] < item) {
+            pos++;
+        }
+    }
+    return pos;
+}
+
+int placeItem(std::vector<int>& array, int item, int pos) {
+    while (item == array[pos]) {
+        pos++; // skip over equal values
+    }
+    int displaced = array[pos];
+    array[pos] = item;
+    return displaced;
+}
+
+void cycleSort(std::vector<int>& array) {
+    int n = array.size();
+    for (int cycleStart = 0; cycleStart <= n - 2; cycleStart++) {
+        int item = array[cycleStart];
+        int pos = findPosition(array, cycleStart, item);
+        if (pos == cycleStart) {
+            continue;
+        }
+        item = placeItem(array, item, pos);
+        while (pos != cycleStart) {
+            pos = findPosition(array, cycleStart, item);
+            item = placeItem(array, item, pos);
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="cycle_sort.py"
+def cycle_sort(array):
+    n = len(array)
+    for cycle_start in range(0, n - 1):
+        item = array[cycle_start]
+        pos = find_position(array, cycle_start, item)
+        if pos == cycle_start:
+            continue
+        item = place_item(array, item, pos)
+        while pos != cycle_start:
+            pos = find_position(array, cycle_start, item)
+            item = place_item(array, item, pos)
+    return array
+
+
+def find_position(array, cycle_start, item):
+    pos = cycle_start
+    for i in range(cycle_start + 1, len(array)):
+        if array[i] < item:
+            pos += 1
+    return pos
+
+
+def place_item(array, item, pos):
+    while item == array[pos]:
+        pos += 1  # skip over equal values
+    displaced = array[pos]
+    array[pos] = item
+    return displaced
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="cycleSort.js"
+function cycleSort(array) {
+  const n = array.length;
+  for (let cycleStart = 0; cycleStart <= n - 2; cycleStart++) {
+    let item = array[cycleStart];
+    let pos = findPosition(array, cycleStart, item);
+    if (pos === cycleStart) {
+      continue;
+    }
+    item = placeItem(array, item, pos);
+    while (pos !== cycleStart) {
+      pos = findPosition(array, cycleStart, item);
+      item = placeItem(array, item, pos);
+    }
+  }
+  return array;
+}
+
+function findPosition(array, cycleStart, item) {
+  let pos = cycleStart;
+  for (let i = cycleStart + 1; i <= array.length - 1; i++) {
+    if (array[i] < item) {
+      pos++;
+    }
+  }
+  return pos;
+}
+
+function placeItem(array, item, pos) {
+  while (item === array[pos]) {
+    pos++; // skip over equal values
+  }
+  const displaced = array[pos];
+  array[pos] = item;
+  return displaced;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="cycle_sort.rs"
+fn cycle_sort(array: &mut [i32]) {
+    let n = array.len();
+    for cycle_start in 0..n.saturating_sub(1) {
+        let mut item = array[cycle_start];
+        let mut pos = find_position(array, cycle_start, item);
+        if pos == cycle_start {
+            continue;
+        }
+        item = place_item(array, item, pos);
+        while pos != cycle_start {
+            pos = find_position(array, cycle_start, item);
+            item = place_item(array, item, pos);
+        }
+    }
+}
+
+fn find_position(array: &[i32], cycle_start: usize, item: i32) -> usize {
+    let mut pos = cycle_start;
+    for i in cycle_start + 1..array.len() {
+        if array[i] < item {
+            pos += 1;
+        }
+    }
+    pos
+}
+
+fn place_item(array: &mut [i32], item: i32, mut pos: usize) -> i32 {
+    while item == array[pos] {
+        pos += 1; // skip over equal values
+    }
+    let displaced = array[pos];
+    array[pos] = item;
+    displaced
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="CycleSort.java"
+		description="The complete CycleSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/CycleSort.java"
+	/>
+	<LinkCard
+		title="CycleSortTest.java"
+		description="The unit tests for the CycleSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/CycleSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Cycle Sort is a **comparison sort** that writes every value **straight to its final position**, found by counting the smaller values.
+- This implementation follows each **cycle**: it places the item, picks up the displaced value, and repeats until the cycle closes at `cycleStart`, skipping over equal values on the way.
+- After each `cycleStart`, every position up to it is final, and each value that wasn't in place has been written exactly once.
+- It always makes O(n²) comparisons but only O(n) writes, needs O(1) extra space, and is **in place** but **not stable**.
+- Use it when writes are expensive, such as on flash memory. In ordinary memory, almost any other sort is faster.

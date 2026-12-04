@@ -3,7 +3,15 @@ title: Pigeonhole Sort
 description: "Similar to counting sort, for small key ranges."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Pigeonhole Sort is a **non-comparison sort** for integers. It sets up one **pigeonhole** for every possible value, drops each value into the hole with its own number, and then reads the holes in order. It never compares two values with each other.
+
+## The Mechanics
+
+Pigeonhole Sort starts by finding the largest value and creating one empty hole for every value from 0 up to it. It then walks through the array and drops each value into the hole with its own number; several copies of the same value simply share a hole, in the order they were found.
+
+Then the holes are read from hole 0 upwards. Every value in a hole is copied back into the array at the next free position, and empty holes are skipped. Because hole `v` holds only the value `v`, and the holes are read in increasing order, the values come back in sorted order.
 
 ## Performance Characteristics
 
@@ -29,11 +37,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="No" variant="caution" /> |
 | Stable   | <Badge text="Yes" variant="success" /> Each hole keeps values in the order they arrived |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Pigeonhole Sort starts by finding the largest value and creating one empty hole for every value from 0 up to it. It then walks through the array and drops each value into the hole with its own number; several copies of the same value simply share a hole, in the order they were found.
+### Programming Languages
 
-Then the holes are read from hole 0 upwards. Every value in a hole is copied back into the array at the next free position, and empty holes are skipped. Because hole `v` holds only the value `v`, and the holes are read in increasing order, the values come back in sorted order.
+The Pseudo Code tab describes the steps of Pigeonhole Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Pigeonhole Sort (pseudo code)"
 sort(array):
@@ -54,3 +65,198 @@ After the distribution, hole `v` holds every copy of the value `v` and nothing e
 :::note
 The holes start at **0**, not at the smallest value. For values between 1 and 5 that wastes one hole; for values between 1,000,000 and 1,000,010 it wastes a million. The textbook version subtracts the minimum, as the Counting Sort guide's code does, and needs only max − min + 1 holes.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="PigeonholeSort.java"
+import java.util.ArrayList;
+import java.util.List;
+
+public class PigeonholeSort {
+
+    public static int[] sort(int[] array) {
+        if (array.length == 0) {
+            return array;
+        }
+        checkForNegativeInput(array);
+        int max = array[0];
+        for (int value : array) {
+            max = Math.max(max, value);
+        }
+        List<List<Integer>> pigeonHoles = new ArrayList<>();
+        for (int h = 0; h <= max; h++) {
+            pigeonHoles.add(new ArrayList<>());
+        }
+        for (int element : array) {
+            pigeonHoles.get(element).add(element);
+        }
+        int index = 0;
+        for (List<Integer> hole : pigeonHoles) {
+            for (int element : hole) {
+                array[index++] = element;
+            }
+        }
+        return array;
+    }
+
+    private static void checkForNegativeInput(int[] array) {
+        for (int value : array) {
+            if (value < 0) {
+                throw new IllegalArgumentException("Pigeonhole sort only supports non-negative numbers");
+            }
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="pigeonhole_sort.cpp"
+#include <algorithm>
+#include <stdexcept>
+#include <vector>
+
+void checkForNegativeInput(const std::vector<int>& array) {
+    for (int value : array) {
+        if (value < 0) {
+            throw std::invalid_argument("Pigeonhole sort only supports non-negative numbers");
+        }
+    }
+}
+
+void pigeonholeSort(std::vector<int>& array) {
+    if (array.empty()) {
+        return;
+    }
+    checkForNegativeInput(array);
+    int max = *std::max_element(array.begin(), array.end());
+    std::vector<std::vector<int>> pigeonHoles(max + 1);
+    for (int element : array) {
+        pigeonHoles[element].push_back(element);
+    }
+    int index = 0;
+    for (const std::vector<int>& hole : pigeonHoles) {
+        for (int element : hole) {
+            array[index++] = element;
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="pigeonhole_sort.py"
+def pigeonhole_sort(array):
+    if not array:
+        return array
+    check_for_negative_input(array)
+    max_value = max(array)
+    pigeon_holes = [[] for _ in range(max_value + 1)]
+    for element in array:
+        pigeon_holes[element].append(element)
+    index = 0
+    for hole in pigeon_holes:
+        for element in hole:
+            array[index] = element
+            index += 1
+    return array
+
+
+def check_for_negative_input(array):
+    for value in array:
+        if value < 0:
+            raise ValueError("Pigeonhole sort only supports non-negative numbers")
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="pigeonholeSort.js"
+function pigeonholeSort(array) {
+  if (array.length === 0) {
+    return array;
+  }
+  checkForNegativeInput(array);
+  const max = Math.max(...array);
+  const pigeonHoles = Array.from({ length: max + 1 }, () => []);
+  for (const element of array) {
+    pigeonHoles[element].push(element);
+  }
+  let index = 0;
+  for (const hole of pigeonHoles) {
+    for (const element of hole) {
+      array[index++] = element;
+    }
+  }
+  return array;
+}
+
+function checkForNegativeInput(array) {
+  for (const value of array) {
+    if (value < 0) {
+      throw new Error('Pigeonhole sort only supports non-negative numbers');
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="pigeonhole_sort.rs"
+fn pigeonhole_sort(array: &mut [i32]) {
+    if array.is_empty() {
+        return;
+    }
+    check_for_negative_input(array);
+    let max = *array.iter().max().unwrap() as usize;
+    let mut pigeon_holes: Vec<Vec<i32>> = vec![Vec::new(); max + 1];
+    for &element in array.iter() {
+        pigeon_holes[element as usize].push(element);
+    }
+    let mut index = 0;
+    for hole in &pigeon_holes {
+        for &element in hole {
+            array[index] = element;
+            index += 1;
+        }
+    }
+}
+
+fn check_for_negative_input(array: &[i32]) {
+    if array.iter().any(|&value| value < 0) {
+        panic!("Pigeonhole sort only supports non-negative numbers");
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="PigeonholeSort.java"
+		description="The complete PigeonholeSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/PigeonholeSort.java"
+	/>
+	<LinkCard
+		title="PigeonholeSortTest.java"
+		description="The unit tests for the PigeonholeSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/PigeonholeSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Pigeonhole Sort is a **non-comparison sort** for integers: it drops every value into the **pigeonhole** with its own number and reads the holes in order.
+- This implementation creates one `ArrayList` per value from **0 to the maximum**, distributes the values in one pass and collects them in another.
+- After the distribution, each hole holds only copies of its own value, so reading the holes from 0 upwards gives the sorted array.
+- It runs in O(n + k) time and needs O(n + k) extra space, where k is the largest value plus one, and it is **stable** but **not in place**.
+- Use it for small integer keys, especially when whole records must move with them. For plain integers, Counting Sort does the same with a count per value; for wide ranges, use Radix Sort or `Arrays.sort()`.

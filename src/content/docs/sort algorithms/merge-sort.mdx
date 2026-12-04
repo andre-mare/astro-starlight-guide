@@ -3,7 +3,15 @@ title: Merge Sort
 description: "A stable O(n log n) sort that shows recursion and divide-and-conquer clearly. Variants: recursive, no extra space, concurrent."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Merge Sort is a **divide-and-conquer** sorting algorithm. It splits the array in half, sorts each half the same way, recursively, and then **merges** the two sorted halves into one sorted whole.
+
+## The Mechanics
+
+Merge Sort starts by splitting the array in the middle into a left half and a right half, and it keeps splitting each half until every part holds one value. A part with one value is already sorted. Then the parts are merged back together in pairs. To merge two sorted halves, it looks at the first value of each half, moves the smaller one into the next free position, and repeats. When one half runs out, the rest of the other half follows in order.
+
+Each merge turns two small sorted parts into one bigger sorted part. The merges work their way back up through the splits: two single values become a sorted pair, two pairs become a sorted group of four, and so on, until the last merge joins the two halves of the whole array and everything is in order.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="No" variant="caution" /> |
 | Stable   | <Badge text="Yes" variant="success" /> Equal elements keep their original order |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Merge Sort starts by splitting the array in the middle into a left half and a right half, and it keeps splitting each half until every part holds one value. A part with one value is already sorted. Then the parts are merged back together in pairs. To merge two sorted halves, it looks at the first value of each half, moves the smaller one into the next free position, and repeats. When one half runs out, the rest of the other half follows in order.
+### Programming Languages
 
-Each merge turns two small sorted parts into one bigger sorted part. The merges work their way back up through the splits: two single values become a sorted pair, two pairs become a sorted group of four, and so on, until the last merge joins the two halves of the whole array and everything is in order.
+The Pseudo Code tab describes the steps of Merge Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Merge Sort (pseudo code)"
 sort(array):
@@ -66,3 +77,232 @@ After `merge` returns, `arr[left .. right]` holds the same values as before, now
 :::note
 The comparison is strict: the right value is taken only when it is **smaller** than the left value. On a tie the left value wins, and that is exactly what makes Merge Sort stable.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="MergeSort.java"
+public class MergeSort {
+
+    public static int[] sort(int[] array) {
+        int[] tempArray = new int[array.length];
+        doSort(array, tempArray, 0, array.length - 1);
+        return array;
+    }
+
+    private static void doSort(int[] arr, int[] tempArray, int left, int right) {
+        if (left < right) {
+            int mid = (left + right) / 2;
+            doSort(arr, tempArray, left, mid);
+            doSort(arr, tempArray, mid + 1, right);
+            merge(arr, tempArray, left, mid, right);
+        }
+    }
+
+    private static void merge(int[] arr, int[] tempArray, int left, int mid, int right) {
+        for (int k = left; k <= right; k++) {
+            tempArray[k] = arr[k];
+        }
+        int i = left;
+        int j = mid + 1;
+        for (int k = left; k <= right; k++) {
+            if (j > right) {
+                arr[k] = tempArray[i++]; // right half used up
+            } else if (i > mid) {
+                arr[k] = tempArray[j++]; // left half used up
+            } else if (tempArray[j] < tempArray[i]) {
+                arr[k] = tempArray[j++];
+            } else {
+                arr[k] = tempArray[i++];
+            }
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="merge_sort.cpp"
+#include <vector>
+
+void merge(std::vector<int>& arr, std::vector<int>& tempArray, int left, int mid, int right) {
+    for (int k = left; k <= right; k++) {
+        tempArray[k] = arr[k];
+    }
+    int i = left;
+    int j = mid + 1;
+    for (int k = left; k <= right; k++) {
+        if (j > right) {
+            arr[k] = tempArray[i++]; // right half used up
+        } else if (i > mid) {
+            arr[k] = tempArray[j++]; // left half used up
+        } else if (tempArray[j] < tempArray[i]) {
+            arr[k] = tempArray[j++];
+        } else {
+            arr[k] = tempArray[i++];
+        }
+    }
+}
+
+void doSort(std::vector<int>& arr, std::vector<int>& tempArray, int left, int right) {
+    if (left < right) {
+        int mid = (left + right) / 2;
+        doSort(arr, tempArray, left, mid);
+        doSort(arr, tempArray, mid + 1, right);
+        merge(arr, tempArray, left, mid, right);
+    }
+}
+
+void mergeSort(std::vector<int>& array) {
+    std::vector<int> tempArray(array.size());
+    doSort(array, tempArray, 0, (int) array.size() - 1);
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="merge_sort.py"
+def merge_sort(array):
+    temp_array = [0] * len(array)
+    do_sort(array, temp_array, 0, len(array) - 1)
+    return array
+
+
+def do_sort(arr, temp_array, left, right):
+    if left < right:
+        mid = (left + right) // 2
+        do_sort(arr, temp_array, left, mid)
+        do_sort(arr, temp_array, mid + 1, right)
+        merge(arr, temp_array, left, mid, right)
+
+
+def merge(arr, temp_array, left, mid, right):
+    temp_array[left:right + 1] = arr[left:right + 1]
+    i, j = left, mid + 1
+    for k in range(left, right + 1):
+        if j > right:  # right half used up
+            arr[k] = temp_array[i]
+            i += 1
+        elif i > mid:  # left half used up
+            arr[k] = temp_array[j]
+            j += 1
+        elif temp_array[j] < temp_array[i]:
+            arr[k] = temp_array[j]
+            j += 1
+        else:
+            arr[k] = temp_array[i]
+            i += 1
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="mergeSort.js"
+function mergeSort(array) {
+  const tempArray = new Array(array.length);
+  doSort(array, tempArray, 0, array.length - 1);
+  return array;
+}
+
+function doSort(arr, tempArray, left, right) {
+  if (left < right) {
+    const mid = Math.floor((left + right) / 2);
+    doSort(arr, tempArray, left, mid);
+    doSort(arr, tempArray, mid + 1, right);
+    merge(arr, tempArray, left, mid, right);
+  }
+}
+
+function merge(arr, tempArray, left, mid, right) {
+  for (let k = left; k <= right; k++) {
+    tempArray[k] = arr[k];
+  }
+  let i = left;
+  let j = mid + 1;
+  for (let k = left; k <= right; k++) {
+    if (j > right) {
+      arr[k] = tempArray[i++]; // right half used up
+    } else if (i > mid) {
+      arr[k] = tempArray[j++]; // left half used up
+    } else if (tempArray[j] < tempArray[i]) {
+      arr[k] = tempArray[j++];
+    } else {
+      arr[k] = tempArray[i++];
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="merge_sort.rs"
+fn merge_sort(array: &mut [i32]) {
+    if array.is_empty() {
+        return;
+    }
+    let mut temp_array = vec![0; array.len()];
+    let right = array.len() - 1;
+    do_sort(array, &mut temp_array, 0, right);
+}
+
+fn do_sort(arr: &mut [i32], temp_array: &mut [i32], left: usize, right: usize) {
+    if left < right {
+        let mid = (left + right) / 2;
+        do_sort(arr, temp_array, left, mid);
+        do_sort(arr, temp_array, mid + 1, right);
+        merge(arr, temp_array, left, mid, right);
+    }
+}
+
+fn merge(arr: &mut [i32], temp_array: &mut [i32], left: usize, mid: usize, right: usize) {
+    temp_array[left..=right].copy_from_slice(&arr[left..=right]);
+    let mut i = left;
+    let mut j = mid + 1;
+    for k in left..=right {
+        if j > right {
+            arr[k] = temp_array[i]; // right half used up
+            i += 1;
+        } else if i > mid {
+            arr[k] = temp_array[j]; // left half used up
+            j += 1;
+        } else if temp_array[j] < temp_array[i] {
+            arr[k] = temp_array[j];
+            j += 1;
+        } else {
+            arr[k] = temp_array[i];
+            i += 1;
+        }
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="MergeSort.java"
+		description="The complete MergeSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/MergeSort.java"
+	/>
+	<LinkCard
+		title="MergeSortTest.java"
+		description="The unit tests for the MergeSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/MergeSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Merge Sort is a divide-and-conquer sort: **split** the range in half, sort both halves recursively, then **merge** them.
+- This implementation is **top-down**: it splits at the middle until each range holds one element, and merges through one shared **temporary array** that is allocated once.
+- After each `merge`, the range `[left .. right]` is sorted, and the last merge sorts the whole array.
+- It runs in O(n log n) in the best, average and worst case, and needs O(n) extra space for the temporary array.
+- It is **stable** but **not in place**. When memory is tight and stability doesn't matter, an in-place sort such as QuickSort or heap sort is the better fit; Java's `Arrays.sort()` uses a dual-pivot QuickSort for primitive arrays.

@@ -3,7 +3,17 @@ title: Stooge Sort
 description: "A famously inefficient recursive sort."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Stooge Sort is a **recursive comparison sort** that is correct, simple, and remarkably slow. It compares the first and last value of a range and swaps them if they are out of order. Then, if the range holds more than two values, it sorts the **first two thirds**, the **last two thirds**, and the **first two thirds again**. The name comes from the Three Stooges, the slapstick comedy act, and the algorithm is a well-known exercise in *Introduction to Algorithms* by Cormen, Leiserson, Rivest and Stein.
+
+## The Mechanics
+
+Stooge Sort sorts a range from `start` (inclusive) to `end` (exclusive). It first compares the first and last values of the range, and swaps them if the last one is smaller. A range of one or two values is now sorted.
+
+For a longer range, it works out `third`, a third of the length rounded down, and makes three recursive calls: on the range without its last third, on the range without its first third, and on the range without its last third again.
+
+After the first call, the first two thirds are sorted, so the largest values of that part are in its last third. The second call sorts the last two thirds, which contain those values and the original last third, so the largest third of all values now sits at the end, in order. Those values are final. The third call sorts the first two thirds once more, which puts the rest in order, and the whole range is sorted. The overlap between the calls is what makes this work: the middle third is shared, so no large value can be left behind.
 
 ## Performance Characteristics
 
@@ -29,11 +39,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="No" variant="caution" /> Swapping the first and last elements can reorder equal ones |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Stooge Sort sorts a range from `start` (inclusive) to `end` (exclusive). It first compares the first and last values of the range, and swaps them if the last one is smaller. A range of one or two values is now sorted.
+### Programming Languages
 
-For a longer range, it works out `third`, a third of the length rounded down, and makes three recursive calls: on the range without its last third, on the range without its first third, and on the range without its last third again.
+The Pseudo Code tab describes the steps of Stooge Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Stooge Sort (pseudo code)"
 sort(array, start, end):
@@ -53,3 +66,133 @@ Why does this work? Call the largest `third` values of the range the *top* value
 :::tip
 The overlap is essential. If the middle third were shorter than the last third, a top value could be stuck in the first third, out of reach of the second call. Rounding the two thirds *up* (here, by rounding `third` down) keeps the overlap large enough.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="StoogeSort.java"
+public class StoogeSort {
+
+    // end is exclusive
+    public static int[] sort(int[] array, int start, int end) {
+        if (array[end - 1] < array[start]) {
+            int temp = array[start];
+            array[start] = array[end - 1];
+            array[end - 1] = temp;
+        }
+        int length = end - start;
+        if (length > 2) {
+            int third = length / 3;
+            sort(array, start, end - third); // first two thirds
+            sort(array, start + third, end); // last two thirds
+            sort(array, start, end - third); // first two thirds again
+        }
+        return array;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="stooge_sort.cpp"
+#include <utility>
+#include <vector>
+
+// end is exclusive
+void stoogeSort(std::vector<int>& array, int start, int end) {
+    if (array[end - 1] < array[start]) {
+        std::swap(array[start], array[end - 1]);
+    }
+    int length = end - start;
+    if (length > 2) {
+        int third = length / 3;
+        stoogeSort(array, start, end - third); // first two thirds
+        stoogeSort(array, start + third, end); // last two thirds
+        stoogeSort(array, start, end - third); // first two thirds again
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="stooge_sort.py"
+def stooge_sort(array, start, end):  # end is exclusive
+    if array[end - 1] < array[start]:
+        array[start], array[end - 1] = array[end - 1], array[start]
+    length = end - start
+    if length > 2:
+        third = length // 3
+        stooge_sort(array, start, end - third)  # first two thirds
+        stooge_sort(array, start + third, end)  # last two thirds
+        stooge_sort(array, start, end - third)  # first two thirds again
+    return array
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="stoogeSort.js"
+// end is exclusive
+function stoogeSort(array, start, end) {
+  if (array[end - 1] < array[start]) {
+    [array[start], array[end - 1]] = [array[end - 1], array[start]];
+  }
+  const length = end - start;
+  if (length > 2) {
+    const third = Math.floor(length / 3);
+    stoogeSort(array, start, end - third); // first two thirds
+    stoogeSort(array, start + third, end); // last two thirds
+    stoogeSort(array, start, end - third); // first two thirds again
+  }
+  return array;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="stooge_sort.rs"
+// end is exclusive
+fn stooge_sort(array: &mut [i32], start: usize, end: usize) {
+    if array[end - 1] < array[start] {
+        array.swap(start, end - 1);
+    }
+    let length = end - start;
+    if length > 2 {
+        let third = length / 3;
+        stooge_sort(array, start, end - third); // first two thirds
+        stooge_sort(array, start + third, end); // last two thirds
+        stooge_sort(array, start, end - third); // first two thirds again
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="StoogeSort.java"
+		description="The complete StoogeSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/StoogeSort.java"
+	/>
+	<LinkCard
+		title="StoogeSortTest.java"
+		description="The unit tests for the StoogeSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/StoogeSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Stooge Sort **fixes the ends** of a range, then recursively sorts the **first two thirds**, the **last two thirds**, and the **first two thirds again**.
+- The overlap between the two thirds carries the largest values to the end, which makes the algorithm correct.
+- It always makes the same number of comparisons for the same n, which grows as O(n<sup>2.71</sup>): slower than any quadratic sort.
+- It needs O(log n) space for the recursion, and is **in place** but **not stable**.
+- It is a lesson in recursion and recurrences, not a sort to use: [Merge Sort](/astro-starlight-guide/sort-algorithms/merge-sort/), which also splits the array and recurses, makes O(n log n) comparisons.

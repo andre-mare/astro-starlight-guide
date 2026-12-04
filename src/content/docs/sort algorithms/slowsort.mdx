@@ -3,7 +3,17 @@ title: Slowsort
 description: "Built on purpose to be as slow as possible (\"multiply and surrender\")."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Slowsort is a **recursive comparison sort** designed on purpose to be as slow as possible while still making progress at every step. Andrei Broder and Jorge Stolfi described it in their humorous paper *Pessimal Algorithms and Simplexity Analysis*, as an example of the **"multiply and surrender"** paradigm: split a problem into subproblems that are no easier, and keep doing so for as long as possible.
+
+## The Mechanics
+
+Slowsort sorts a range from `i` to `j`, both inclusive. A range of one value, or an empty range, is already sorted. Otherwise it finds the middle `m`, and sorts the left half `i..m` and the right half `m+1..j` recursively.
+
+Both halves are now sorted, so the largest value of the left half is at `m` and the largest of the right half is at `j`. The larger of those two is the largest value of the whole range. If the value at `m` is larger, it swaps with the value at `j`. The maximum is now at `j`, in its final place, so Slowsort finishes by sorting `i..j-1`.
+
+Each call places one maximum at the end of its range and leaves a range that is one shorter, so the ranges keep shrinking until they hold a single value. This "multiply and surrender" approach does the same job as repeatedly picking the largest value, but it sorts both halves again and again just to find each one, which is why it is so slow.
 
 ## Performance Characteristics
 
@@ -29,11 +39,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="No" variant="caution" /> Moving the maximum to the end can jump over equal elements |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Slowsort sorts a range from `i` to `j`, both inclusive. A range of one value, or an empty range, is already sorted. Otherwise it finds the middle `m`, and sorts the left half `i..m` and the right half `m+1..j` recursively.
+### Programming Languages
 
-Both halves are now sorted, so the largest value of the left half is at `m` and the largest of the right half is at `j`. The larger of those two is the largest value of the whole range. If the value at `m` is larger, it swaps with the value at `j`. The maximum is now at `j`, in its final place, so Slowsort finishes by sorting `i..j-1`.
+The Pseudo Code tab describes the steps of Slowsort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Slowsort (pseudo code)"
 sort(array, i, j):
@@ -51,3 +64,129 @@ The last call is where the waste comes from. After it moves one value into place
 :::tip
 Sorting both halves just to find the maximum is the joke. A single scan would find it with _n_ − 1 comparisons, which turns Slowsort into Selection Sort and its running time into O(n²).
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="SlowSort.java"
+public class SlowSort {
+
+    public static int[] sort(int[] array, int i, int j) {
+        if (i >= j) {
+            return array;
+        }
+        int m = (i + j) / 2;
+        sort(array, i, m); // left half
+        sort(array, m + 1, j); // right half
+        if (array[j] < array[m]) {
+            int temp = array[j];
+            array[j] = array[m];
+            array[m] = temp;
+        }
+        sort(array, i, j - 1); // all but the last value
+        return array;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="slow_sort.cpp"
+#include <utility>
+#include <vector>
+
+void slowSort(std::vector<int>& array, int i, int j) {
+    if (i >= j) {
+        return;
+    }
+    int m = (i + j) / 2;
+    slowSort(array, i, m); // left half
+    slowSort(array, m + 1, j); // right half
+    if (array[j] < array[m]) {
+        std::swap(array[j], array[m]);
+    }
+    slowSort(array, i, j - 1); // all but the last value
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="slow_sort.py"
+def slow_sort(array, i, j):
+    if i >= j:
+        return array
+    m = (i + j) // 2
+    slow_sort(array, i, m)  # left half
+    slow_sort(array, m + 1, j)  # right half
+    if array[j] < array[m]:
+        array[j], array[m] = array[m], array[j]
+    slow_sort(array, i, j - 1)  # all but the last value
+    return array
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="slowSort.js"
+function slowSort(array, i, j) {
+  if (i >= j) {
+    return array;
+  }
+  const m = Math.floor((i + j) / 2);
+  slowSort(array, i, m); // left half
+  slowSort(array, m + 1, j); // right half
+  if (array[j] < array[m]) {
+    [array[j], array[m]] = [array[m], array[j]];
+  }
+  slowSort(array, i, j - 1); // all but the last value
+  return array;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="slow_sort.rs"
+fn slow_sort(array: &mut [i32], i: isize, j: isize) {
+    if i >= j {
+        return;
+    }
+    let m = (i + j) / 2;
+    slow_sort(array, i, m); // left half
+    slow_sort(array, m + 1, j); // right half
+    if array[j as usize] < array[m as usize] {
+        array.swap(j as usize, m as usize);
+    }
+    slow_sort(array, i, j - 1); // all but the last value
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="SlowSort.java"
+		description="The complete SlowSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/SlowSort.java"
+	/>
+	<LinkCard
+		title="SlowSortTest.java"
+		description="The unit tests for the SlowSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/SlowSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Slowsort **sorts both halves** of a range, **swaps the larger maximum to the end**, and then **sorts everything but the last value** again.
+- It was designed as a joke, an example of "multiply and surrender": every step makes progress, but as little as possible.
+- It always makes the same number of comparisons for the same n, and that number grows faster than any polynomial, roughly n<sup>log₂ n / 2</sup>.
+- It needs O(n) space for the recursion, and is **in place** but **not stable**.
+- Finding the maximum with a single scan instead turns it into Selection Sort, and replacing the last step with a merge turns it into [Merge Sort](/astro-starlight-guide/sort-algorithms/merge-sort/).

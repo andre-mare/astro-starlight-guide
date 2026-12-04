@@ -1,0 +1,7 @@
+/* Home page hero: the Java Nibble logo has a white background, so give it a
+   rounded white tile in dark mode instead of a hard-edged square. */
+:root[data-theme='dark'] .hero > img {
+	background: #ffffff;
+	border-radius: 1.5rem;
+	padding: 0.75rem;
+}

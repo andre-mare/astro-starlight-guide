@@ -3,7 +3,15 @@ title: Swap Sort
 description: "Places each element by counting smaller values, and only works on unique values."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Swap Sort is a **comparison sort** that places a value by **counting**. For the value at the current position, it counts how many values after it are smaller: that count says exactly how far to the right the value belongs. The value is swapped straight to that spot, and the value that comes back is counted next. Only when the current value is already in its place does the position move on.
+
+## The Mechanics
+
+Swap Sort starts at index 0. It counts the values after index 0 that are smaller than the value there. If the count is 0, nothing smaller comes after it, so the value is already in its final place, and the index moves on. Otherwise the value belongs exactly that many places further right, so it is swapped there, and the value that came back to index 0 is counted next.
+
+If the target slot already holds a value equal to the one being placed, the target moves right past it, and past any further equal values, before swapping. Every swap puts one value into its final position, and every move of the index confirms another, so when the index reaches the last position, the whole array is sorted.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="N/A" variant="note" /> All values are unique, so stability does not apply |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Swap Sort starts at index 0. It counts the values after index 0 that are smaller than the value there. If the count is 0, nothing smaller comes after it, so the value is already in its final place, and the index moves on. Otherwise the value belongs exactly that many places further right, so it is swapped there, and the value that came back to index 0 is counted next.
+### Programming Languages
 
-If the target slot already holds a value equal to the one being placed, the target moves right past it, and past any further equal values, before swapping. Every swap puts one value into its final position, and every move of the index confirms another, so when the index reaches the last position, the whole array is sorted.
+The Pseudo Code tab describes the steps of Swap Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Swap Sort (pseudo code)"
 sort(array):
@@ -61,3 +72,186 @@ Every value before `index` is in its final place, and every swap puts one more v
 :::note
 Without the equal-value skip, two equal values could chase each other: both count the same number of smaller values, so each one would send the other back to the slot it came from, forever. The `while` loop moves the target past the equal values that already sit where this value would go.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="SwapSort.java"
+public class SwapSort {
+
+    public static int[] sort(int[] array) {
+        int index = 0;
+        while (index < array.length - 1) {
+            int count = getSmallerElementCount(array, index);
+            if (count > 0) {
+                int target = index + count; // the final position of array[index]
+                while (array[target] == array[index]) { // skip equal values already there
+                    target++;
+                }
+                swap(array, index, target);
+            } else {
+                index++;
+            }
+        }
+        return array;
+    }
+
+    private static int getSmallerElementCount(int[] array, int index) {
+        int count = 0;
+        for (int i = index + 1; i < array.length; i++) {
+            if (array[i] < array[index]) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private static void swap(int[] array, int i, int j) {
+        int temp = array[i];
+        array[i] = array[j];
+        array[j] = temp;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="swap_sort.cpp"
+#include <utility>
+#include <vector>
+
+int getSmallerElementCount(const std::vector<int>& array, int index) {
+    int count = 0;
+    for (int i = index + 1; i < (int) array.size(); i++) {
+        if (array[i] < array[index]) {
+            count++;
+        }
+    }
+    return count;
+}
+
+void swapSort(std::vector<int>& array) {
+    int index = 0;
+    while (index < (int) array.size() - 1) {
+        int count = getSmallerElementCount(array, index);
+        if (count > 0) {
+            int target = index + count; // the final position of array[index]
+            while (array[target] == array[index]) { // skip equal values already there
+                target++;
+            }
+            std::swap(array[index], array[target]);
+        } else {
+            index++;
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="swap_sort.py"
+def swap_sort(array):
+    index = 0
+    while index < len(array) - 1:
+        count = get_smaller_element_count(array, index)
+        if count > 0:
+            target = index + count  # the final position of array[index]
+            while array[target] == array[index]:  # skip equal values already there
+                target += 1
+            array[index], array[target] = array[target], array[index]
+        else:
+            index += 1
+    return array
+
+
+def get_smaller_element_count(array, index):
+    return sum(1 for value in array[index + 1:] if value < array[index])
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="swapSort.js"
+function swapSort(array) {
+  let index = 0;
+  while (index < array.length - 1) {
+    const count = getSmallerElementCount(array, index);
+    if (count > 0) {
+      let target = index + count; // the final position of array[index]
+      while (array[target] === array[index]) { // skip equal values already there
+        target++;
+      }
+      [array[index], array[target]] = [array[target], array[index]];
+    } else {
+      index++;
+    }
+  }
+  return array;
+}
+
+function getSmallerElementCount(array, index) {
+  let count = 0;
+  for (let i = index + 1; i < array.length; i++) {
+    if (array[i] < array[index]) {
+      count++;
+    }
+  }
+  return count;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="swap_sort.rs"
+fn swap_sort(array: &mut [i32]) {
+    let mut index = 0;
+    while index + 1 < array.len() {
+        let count = get_smaller_element_count(array, index);
+        if count > 0 {
+            let mut target = index + count; // the final position of array[index]
+            while array[target] == array[index] {
+                // skip equal values already there
+                target += 1;
+            }
+            array.swap(index, target);
+        } else {
+            index += 1;
+        }
+    }
+}
+
+fn get_smaller_element_count(array: &[i32], index: usize) -> usize {
+    array[index + 1..].iter().filter(|&&value| value < array[index]).count()
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="SwapSort.java"
+		description="The complete SwapSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/SwapSort.java"
+	/>
+	<LinkCard
+		title="SwapSortTest.java"
+		description="The unit tests for the SwapSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/SwapSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Swap Sort places each value by **counting** the smaller values after it, which gives its final position directly, and **swapping** it there.
+- This implementation recounts for the value that comes back after every swap, and **skips equal values** at the target so that duplicates don't swap forever.
+- Every value before `index` is in its final place, and every swap adds one more.
+- It always makes O(n²) comparisons but at most n - 1 swaps, needs O(1) extra space, and is **in place** but **not stable**.
+- It is a compact way to show sorting by counting. [Cycle Sort](/astro-starlight-guide/sort-algorithms/cycle-sort/) does the same with fewer writes, and `Arrays.sort()` is far faster.

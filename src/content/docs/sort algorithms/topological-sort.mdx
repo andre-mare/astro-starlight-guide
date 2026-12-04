@@ -3,7 +3,15 @@ title: Topological Sort
 description: "A graph algorithm rather than an array sort, but essential for dependency resolution and build systems."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Topological Sort is a **graph algorithm**. It takes a **directed acyclic graph** (DAG), where an edge from `u` to `v` means "`u` must come before `v`", and puts all the vertices in one line so that every edge points forward. It doesn't sort values by size; it sorts tasks by their dependencies.
+
+## The Mechanics
+
+Topological Sort goes through the vertices one by one. When it finds a vertex that hasn't been visited, it starts a depth-first search there: it marks the vertex GRAY and follows each of its edges. A WHITE vertex at the other end is visited the same way, deeper and deeper. A BLACK vertex is already finished and is skipped. When all edges of a vertex have been followed, the vertex is finished: it turns BLACK and is added to the front of the result list.
+
+A vertex only finishes after everything it leads to has finished, so it is always added in front of all of them. When the outer loop has tried every vertex, all vertices are BLACK and the list holds a valid order. If the search ever follows an edge to a GRAY vertex, that vertex is still on the current path, so the edge closes a loop, and the sort stops with an error.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="N/A" variant="note" /> The output is a new list of vertices |
 | Stable   | <Badge text="N/A" variant="note" /> A graph can have many valid orders |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Topological Sort goes through the vertices one by one. When it finds a vertex that hasn't been visited, it starts a depth-first search there: it marks the vertex GRAY and follows each of its edges. A WHITE vertex at the other end is visited the same way, deeper and deeper. A BLACK vertex is already finished and is skipped. When all edges of a vertex have been followed, the vertex is finished: it turns BLACK and is added to the front of the result list.
+### Programming Languages
 
-A vertex only finishes after everything it leads to has finished, so it is always added in front of all of them. When the outer loop has tried every vertex, all vertices are BLACK and the list holds a valid order. If the search ever follows an edge to a GRAY vertex, that vertex is still on the current path, so the edge closes a loop, and the sort stops with an error.
+The Pseudo Code tab describes the steps of Topological Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Topological Sort (pseudo code)"
 sort(graph):
@@ -63,3 +74,247 @@ When a vertex turns BLACK, every vertex it can reach is already in the list, so 
 :::note
 A BLACK neighbour is not a cycle: it is a vertex that was finished earlier, perhaps by another branch of the search, and it is already in the list behind the current vertex. Only a **GRAY** neighbour, one on the current path, closes a loop.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="TopologicalSort.java"
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+
+public class TopologicalSort {
+
+    enum Color { WHITE, GRAY, BLACK }
+
+    public static class Vertex {
+        final int label;
+        Color color = Color.WHITE;
+        final List<Vertex> next = new ArrayList<>(); // edges u -> v
+
+        public Vertex(int label) {
+            this.label = label;
+        }
+    }
+
+    public static LinkedList<Integer> sort(List<Vertex> graph) {
+        LinkedList<Integer> list = new LinkedList<>();
+        for (Vertex u : graph) {
+            if (u.color == Color.WHITE) {
+                list.addFirst(visit(graph, u, list));
+            }
+        }
+        return list;
+    }
+
+    private static int visit(List<Vertex> graph, Vertex u, LinkedList<Integer> list) {
+        u.color = Color.GRAY;
+        for (Vertex v : u.next) {
+            if (v.color == Color.WHITE) {
+                list.addFirst(visit(graph, v, list));
+            } else if (v.color == Color.GRAY) {
+                throw new IllegalStateException("cycle: back edge " + u.label + " -> " + v.label);
+            }
+        }
+        u.color = Color.BLACK;
+        return u.label;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="topological_sort.cpp"
+#include <deque>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+enum class Color { WHITE, GRAY, BLACK };
+
+struct Vertex {
+    int label;
+    Color color = Color::WHITE;
+    std::vector<Vertex*> next; // edges u -> v
+    explicit Vertex(int l) : label(l) {}
+};
+
+int visit(std::vector<Vertex*>& graph, Vertex* u, std::deque<int>& list) {
+    u->color = Color::GRAY;
+    for (Vertex* v : u->next) {
+        if (v->color == Color::WHITE) {
+            list.push_front(visit(graph, v, list));
+        } else if (v->color == Color::GRAY) {
+            throw std::runtime_error("cycle: back edge " + std::to_string(u->label) + " -> " + std::to_string(v->label));
+        }
+    }
+    u->color = Color::BLACK;
+    return u->label;
+}
+
+std::deque<int> topologicalSort(std::vector<Vertex*>& graph) {
+    std::deque<int> list;
+    for (Vertex* u : graph) {
+        if (u->color == Color::WHITE) {
+            list.push_front(visit(graph, u, list));
+        }
+    }
+    return list;
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="topological_sort.py"
+from collections import deque
+
+WHITE, GRAY, BLACK = "WHITE", "GRAY", "BLACK"
+
+
+class Vertex:
+    def __init__(self, label):
+        self.label = label
+        self.color = WHITE
+        self.next = []  # edges u -> v
+
+
+def topological_sort(graph):
+    lst = deque()
+    for u in graph:
+        if u.color == WHITE:
+            lst.appendleft(visit(graph, u, lst))
+    return list(lst)
+
+
+def visit(graph, u, lst):
+    u.color = GRAY
+    for v in u.next:
+        if v.color == WHITE:
+            lst.appendleft(visit(graph, v, lst))
+        elif v.color == GRAY:
+            raise ValueError(f"cycle: back edge {u.label} -> {v.label}")
+    u.color = BLACK
+    return u.label
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="topologicalSort.js"
+const WHITE = 'WHITE';
+const GRAY = 'GRAY';
+const BLACK = 'BLACK';
+
+class Vertex {
+  constructor(label) {
+    this.label = label;
+    this.color = WHITE;
+    this.next = []; // edges u -> v
+  }
+}
+
+function topologicalSort(graph) {
+  const list = [];
+  for (const u of graph) {
+    if (u.color === WHITE) {
+      list.unshift(visit(graph, u, list));
+    }
+  }
+  return list;
+}
+
+function visit(graph, u, list) {
+  u.color = GRAY;
+  for (const v of u.next) {
+    if (v.color === WHITE) {
+      list.unshift(visit(graph, v, list));
+    } else if (v.color === GRAY) {
+      throw new Error(`cycle: back edge ${u.label} -> ${v.label}`);
+    }
+  }
+  u.color = BLACK;
+  return u.label;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="topological_sort.rs"
+use std::collections::VecDeque;
+
+#[derive(Clone, Copy, PartialEq)]
+enum Color {
+    White,
+    Gray,
+    Black,
+}
+
+struct Vertex {
+    label: i32,
+    color: Color,
+    next: Vec<usize>, // edges u -> v, as indexes into the graph
+}
+
+impl Vertex {
+    fn new(label: i32) -> Self {
+        Vertex { label, color: Color::White, next: Vec::new() }
+    }
+}
+
+fn topological_sort(graph: &mut [Vertex]) -> Result<VecDeque<i32>, String> {
+    let mut list = VecDeque::new();
+    for u in 0..graph.len() {
+        if graph[u].color == Color::White {
+            let label = visit(graph, u, &mut list)?;
+            list.push_front(label);
+        }
+    }
+    Ok(list)
+}
+
+fn visit(graph: &mut [Vertex], u: usize, list: &mut VecDeque<i32>) -> Result<i32, String> {
+    graph[u].color = Color::Gray;
+    for k in 0..graph[u].next.len() {
+        let v = graph[u].next[k];
+        if graph[v].color == Color::White {
+            let label = visit(graph, v, list)?;
+            list.push_front(label);
+        } else if graph[v].color == Color::Gray {
+            return Err(format!("cycle: back edge {} -> {}", graph[u].label, graph[v].label));
+        }
+    }
+    graph[u].color = Color::Black;
+    Ok(graph[u].label)
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="TopologicalSort.java"
+		description="The complete TopologicalSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/TopologicalSort.java"
+	/>
+	<LinkCard
+		title="TopologicalSortTest.java"
+		description="The unit tests for the TopologicalSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/TopologicalSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Topological Sort orders the vertices of a **directed acyclic graph** so that every edge points forward: each task comes before the tasks that depend on it.
+- This implementation is a **depth-first search** with WHITE, GRAY and BLACK colours: every finished vertex is added to the **front** of a linked list.
+- When a vertex turns BLACK, everything it leads to is already in the list behind it, and an edge to a GRAY vertex is a **back edge** that proves a cycle.
+- It runs in O(V + E) time and needs O(V) extra space, including a recursion stack as deep as the longest path.
+- The colours live in the graph, so a graph can only be sorted once, and `addEdge` replaces vertices. For large or deep graphs, or when you need a specific order, use Kahn's algorithm with a queue or a priority queue.

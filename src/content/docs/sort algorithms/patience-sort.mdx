@@ -3,7 +3,15 @@ title: Patience Sort
 description: "Important for its link to the longest increasing subsequence problem."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Patience Sort is a **comparison sort** inspired by the card game patience (also called solitaire). It deals the values one by one onto **piles**, following a simple rule, and then merges the piles back together, always taking the smallest card on offer.
+
+## The Mechanics
+
+Patience Sort starts with no piles. It takes the values one at a time and looks at the top card of every pile, from left to right. The value is put on the first pile whose top card is not smaller than it. If there is no such pile, the value starts a new pile on the right. Because the top cards are always in increasing order from left to right, the right pile can be found with a binary search instead of checking every pile.
+
+When all values have been dealt, every pile's top card is its smallest card. The top cards go into a priority queue. The queue hands out the smallest of them, which is the smallest value overall; it is written to the array, and the next card of the same pile takes its place in the queue. This repeats until every pile is empty, and the values come out in sorted order.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="No" variant="caution" /> |
 | Stable   | <Badge text="No" variant="caution" /> Merging the piles can reorder equal elements |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Patience Sort starts with no piles. It takes the values one at a time and looks at the top card of every pile, from left to right. The value is put on the first pile whose top card is not smaller than it. If there is no such pile, the value starts a new pile on the right. Because the top cards are always in increasing order from left to right, the right pile can be found with a binary search instead of checking every pile.
+### Programming Languages
 
-When all values have been dealt, every pile's top card is its smallest card. The top cards go into a priority queue. The queue hands out the smallest of them, which is the smallest value overall; it is written to the array, and the next card of the same pile takes its place in the queue. This repeats until every pile is empty, and the values come out in sorted order.
+The Pseudo Code tab describes the steps of Patience Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Patience Sort (pseudo code)"
 sort(array):
@@ -71,3 +82,381 @@ After the dealing phase, the top cards increase from left to right and every pil
 :::note
 A card only goes on a pile whose top is at least as large, so every pile is a decreasing sequence. Any increasing subsequence of the input can use at most one card from each pile, which is why it can't be longer than the number of piles; the dealing rule makes sure one that long always exists.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="PatienceSort.java"
+import java.util.ArrayList;
+import java.util.List;
+import java.util.PriorityQueue;
+
+public class PatienceSort {
+
+    private record Node(int value, List<Integer> pile) {}
+
+    public static int[] sort(int[] array) {
+        List<List<Integer>> piles = formPiles(array);
+        PriorityQueue<Node> pq = mergePiles(piles);
+        extractPiles(array, pq);
+        return array;
+    }
+
+    private static List<List<Integer>> formPiles(int[] array) {
+        List<List<Integer>> piles = new ArrayList<>();
+        List<Integer> lastElements = new ArrayList<>(); // lastElements[i] is the top card of pile i
+        for (int x : array) {
+            int pos = firstAtLeast(lastElements, x);
+            if (pos < piles.size()) {
+                piles.get(pos).add(x);
+                lastElements.set(pos, x);
+            } else {
+                List<Integer> pile = new ArrayList<>();
+                pile.add(x);
+                piles.add(pile);
+                lastElements.add(x);
+            }
+        }
+        return piles;
+    }
+
+    // binary search: first index with lastElements[pos] >= x
+    private static int firstAtLeast(List<Integer> lastElements, int x) {
+        int low = 0;
+        int high = lastElements.size();
+        while (low < high) {
+            int mid = (low + high) / 2;
+            if (lastElements.get(mid) >= x) {
+                high = mid;
+            } else {
+                low = mid + 1;
+            }
+        }
+        return low;
+    }
+
+    private static PriorityQueue<Node> mergePiles(List<List<Integer>> piles) {
+        PriorityQueue<Node> pq = new PriorityQueue<>((a, b) -> Integer.compare(a.value(), b.value()));
+        for (List<Integer> pile : piles) {
+            pq.add(new Node(pile.remove(pile.size() - 1), pile));
+        }
+        return pq;
+    }
+
+    private static void extractPiles(int[] array, PriorityQueue<Node> pq) {
+        int index = 0;
+        while (!pq.isEmpty()) {
+            Node node = pq.poll();
+            array[index++] = node.value();
+            List<Integer> pile = node.pile();
+            if (!pile.isEmpty()) {
+                pq.add(new Node(pile.remove(pile.size() - 1), pile));
+            }
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="patience_sort.cpp"
+#include <functional>
+#include <queue>
+#include <utility>
+#include <vector>
+
+using Pile = std::vector<int>;
+using Node = std::pair<int, int>; // (value, pile index)
+using MinQueue = std::priority_queue<Node, std::vector<Node>, std::greater<Node>>;
+
+// binary search: first index with lastElements[pos] >= x
+int firstAtLeast(const std::vector<int>& lastElements, int x) {
+    int low = 0;
+    int high = lastElements.size();
+    while (low < high) {
+        int mid = (low + high) / 2;
+        if (lastElements[mid] >= x) {
+            high = mid;
+        } else {
+            low = mid + 1;
+        }
+    }
+    return low;
+}
+
+std::vector<Pile> formPiles(const std::vector<int>& array) {
+    std::vector<Pile> piles;
+    std::vector<int> lastElements; // lastElements[i] is the top card of pile i
+    for (int x : array) {
+        int pos = firstAtLeast(lastElements, x);
+        if (pos < (int) piles.size()) {
+            piles[pos].push_back(x);
+            lastElements[pos] = x;
+        } else {
+            piles.push_back({x});
+            lastElements.push_back(x);
+        }
+    }
+    return piles;
+}
+
+MinQueue mergePiles(std::vector<Pile>& piles) {
+    MinQueue pq;
+    for (int p = 0; p < (int) piles.size(); p++) {
+        pq.push({piles[p].back(), p});
+        piles[p].pop_back();
+    }
+    return pq;
+}
+
+void extractPiles(std::vector<int>& array, MinQueue& pq, std::vector<Pile>& piles) {
+    int index = 0;
+    while (!pq.empty()) {
+        Node node = pq.top();
+        pq.pop();
+        array[index++] = node.first;
+        Pile& pile = piles[node.second];
+        if (!pile.empty()) {
+            pq.push({pile.back(), node.second});
+            pile.pop_back();
+        }
+    }
+}
+
+void patienceSort(std::vector<int>& array) {
+    std::vector<Pile> piles = formPiles(array);
+    MinQueue pq = mergePiles(piles);
+    extractPiles(array, pq, piles);
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="patience_sort.py"
+import bisect
+import heapq
+
+
+def patience_sort(array):
+    piles = form_piles(array)
+    pq = merge_piles(piles)
+    extract_piles(array, pq, piles)
+    return array
+
+
+def form_piles(array):
+    piles = []
+    last_elements = []  # last_elements[i] is the top card of pile i
+    for x in array:
+        pos = bisect.bisect_left(last_elements, x)  # first index with last_elements[pos] >= x
+        if pos < len(piles):
+            piles[pos].append(x)
+            last_elements[pos] = x
+        else:
+            piles.append([x])
+            last_elements.append(x)
+    return piles
+
+
+def merge_piles(piles):
+    pq = []
+    for p, pile in enumerate(piles):
+        heapq.heappush(pq, (pile.pop(), p))  # (value, pile index)
+    return pq
+
+
+def extract_piles(array, pq, piles):
+    index = 0
+    while pq:
+        value, p = heapq.heappop(pq)
+        array[index] = value
+        index += 1
+        if piles[p]:
+            heapq.heappush(pq, (piles[p].pop(), p))
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="patienceSort.js"
+function patienceSort(array) {
+  const piles = formPiles(array);
+  const pq = mergePiles(piles);
+  extractPiles(array, pq);
+  return array;
+}
+
+function formPiles(array) {
+  const piles = [];
+  const lastElements = []; // lastElements[i] is the top card of pile i
+  for (const x of array) {
+    const pos = firstAtLeast(lastElements, x);
+    if (pos < piles.length) {
+      piles[pos].push(x);
+      lastElements[pos] = x;
+    } else {
+      piles.push([x]);
+      lastElements.push(x);
+    }
+  }
+  return piles;
+}
+
+// binary search: first index with lastElements[pos] >= x
+function firstAtLeast(lastElements, x) {
+  let low = 0;
+  let high = lastElements.length;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (lastElements[mid] >= x) {
+      high = mid;
+    } else {
+      low = mid + 1;
+    }
+  }
+  return low;
+}
+
+function mergePiles(piles) {
+  const pq = new MinHeap();
+  for (const pile of piles) {
+    pq.add({ value: pile.pop(), pile });
+  }
+  return pq;
+}
+
+function extractPiles(array, pq) {
+  let index = 0;
+  while (!pq.isEmpty()) {
+    const node = pq.poll();
+    array[index++] = node.value;
+    if (node.pile.length > 0) {
+      pq.add({ value: node.pile.pop(), pile: node.pile });
+    }
+  }
+}
+
+// JavaScript has no built-in priority queue, so here is a small binary min-heap
+class MinHeap {
+  constructor() {
+    this.items = [];
+  }
+
+  isEmpty() {
+    return this.items.length === 0;
+  }
+
+  add(node) {
+    const items = this.items;
+    items.push(node);
+    let i = items.length - 1;
+    while (i > 0) { // sift up
+      const parent = Math.floor((i - 1) / 2);
+      if (items[parent].value <= items[i].value) break;
+      [items[parent], items[i]] = [items[i], items[parent]];
+      i = parent;
+    }
+  }
+
+  poll() {
+    const items = this.items;
+    const root = items[0];
+    const last = items.pop();
+    if (items.length > 0) {
+      items[0] = last;
+      let i = 0;
+      while (true) { // sift down
+        const left = 2 * i + 1;
+        const right = left + 1;
+        let smallest = i;
+        if (left < items.length && items[left].value < items[smallest].value) smallest = left;
+        if (right < items.length && items[right].value < items[smallest].value) smallest = right;
+        if (smallest === i) break;
+        [items[smallest], items[i]] = [items[i], items[smallest]];
+        i = smallest;
+      }
+    }
+    return root;
+  }
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="patience_sort.rs"
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+fn patience_sort(array: &mut [i32]) {
+    let mut piles = form_piles(array);
+    let mut pq = merge_piles(&mut piles);
+    extract_piles(array, &mut pq, &mut piles);
+}
+
+fn form_piles(array: &[i32]) -> Vec<Vec<i32>> {
+    let mut piles: Vec<Vec<i32>> = Vec::new();
+    let mut last_elements: Vec<i32> = Vec::new(); // last_elements[i] is the top card of pile i
+    for &x in array {
+        let pos = last_elements.partition_point(|&top| top < x); // first index with top >= x
+        if pos < piles.len() {
+            piles[pos].push(x);
+            last_elements[pos] = x;
+        } else {
+            piles.push(vec![x]);
+            last_elements.push(x);
+        }
+    }
+    piles
+}
+
+// BinaryHeap is a max-heap, so Reverse turns it into a min-heap of (value, pile index)
+fn merge_piles(piles: &mut [Vec<i32>]) -> BinaryHeap<Reverse<(i32, usize)>> {
+    let mut pq = BinaryHeap::new();
+    for (p, pile) in piles.iter_mut().enumerate() {
+        pq.push(Reverse((pile.pop().unwrap(), p)));
+    }
+    pq
+}
+
+fn extract_piles(array: &mut [i32], pq: &mut BinaryHeap<Reverse<(i32, usize)>>, piles: &mut [Vec<i32>]) {
+    let mut index = 0;
+    while let Some(Reverse((value, p))) = pq.pop() {
+        array[index] = value;
+        index += 1;
+        if let Some(next) = piles[p].pop() {
+            pq.push(Reverse((next, p)));
+        }
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="PatienceSort.java"
+		description="The complete PatienceSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/PatienceSort.java"
+	/>
+	<LinkCard
+		title="PatienceSortTest.java"
+		description="The unit tests for the PatienceSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/PatienceSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Patience Sort is a **comparison sort** that deals values onto **piles** like the card game, then merges the piles with a **priority queue**.
+- This implementation finds each value's pile with `Collections.binarySearch` on the pile tops and performs a k-way merge with a `PriorityQueue` of `PileNode`s.
+- Every pile decreases towards its top and the tops increase across the piles, so the queue always holds each pile's smallest card; the number of piles equals the length of the longest increasing subsequence.
+- It runs in O(n log n) in general and O(n) when the input is decreasing, needs O(n) extra space, and is **not stable** and **not in place**.
+- Use it when you also need the longest increasing subsequence, or for data with long decreasing runs. To just sort, `Arrays.sort()` is simpler and usually faster. The class requires **Java 21** or later.

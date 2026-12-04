@@ -3,7 +3,15 @@ title: Introsort
 description: "Introspective sort, the algorithm behind C++ std::sort."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Introsort, short for **introspective sort**, is a **hybrid sort**. It starts as QuickSort, keeps an eye on how deep the recursion goes, and switches to heap sort when QuickSort is running into its worst case. Small ranges are finished with insertion sort.
+
+## The Mechanics
+
+Introsort looks at a range and first checks its size. A small range is sorted with insertion sort. A larger range is partitioned as in QuickSort: a random value becomes the pivot and is moved to the end, every value not larger than the pivot is swapped to the front, and the pivot is swapped into the slot right after them, its final place. Before partitioning, Introsort checks the depth budget. If the budget is used up, it doesn't partition at all, but sorts the whole range with heap sort.
+
+After a partition, the right part is sorted the same way, with a budget that is one smaller, and then the loop goes back to the start with the left part. Every range ends either in insertion sort or in heap sort, and every pivot is already in its final place, so the whole array ends up sorted.
 
 ## Performance Characteristics
 
@@ -29,11 +37,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="No" variant="caution" /> Equal elements can change order |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Introsort looks at a range and first checks its size. A small range is sorted with insertion sort. A larger range is partitioned as in QuickSort: a random value becomes the pivot and is moved to the end, every value not larger than the pivot is swapped to the front, and the pivot is swapped into the slot right after them, its final place. Before partitioning, Introsort checks the depth budget. If the budget is used up, it doesn't partition at all, but sorts the whole range with heap sort.
+### Programming Languages
 
-After a partition, the right part is sorted the same way, with a budget that is one smaller, and then the loop goes back to the start with the left part. Every range ends either in insertion sort or in heap sort, and every pivot is already in its final place, so the whole array ends up sorted.
+The Pseudo Code tab describes the steps of Introsort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Introsort (pseudo code)"
 sort(array):
@@ -64,3 +75,462 @@ After `partition`, the pivot is in its final place: every value to its left is s
 :::note
 The `while` loop is a hand-made tail call. Instead of a second recursive call for the left part, the loop sets `high = pivotIndex - 1` and goes round again. That keeps one recursive call per partition, but it is also where the depth gets lost: the loop runs with the same `depth` it started with.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="Introsort.java"
+import java.util.Random;
+
+public class Introsort {
+
+    private static final int INSERTION_SORT_THRESHOLD = 16;
+    private static final Random RANDOM = new Random();
+
+    public static int[] sort(int[] array) {
+        int n = array.length;
+        if (n < 2) {
+            return array;
+        }
+        int depth = 2 * (31 - Integer.numberOfLeadingZeros(n)); // 2 * floor(log2(n))
+        introspectiveSort(array, 0, n - 1, depth);
+        return array;
+    }
+
+    private static void introspectiveSort(int[] array, int low, int high, int depth) {
+        while (high - low > INSERTION_SORT_THRESHOLD) {
+            if (depth == 0) {
+                heapSort(array, low, high);
+                return;
+            }
+            int pivotIndex = partition(array, low, high);
+            introspectiveSort(array, pivotIndex + 1, high, depth - 1);
+            high = pivotIndex - 1;
+        }
+        insertionSort(array, low, high);
+    }
+
+    private static int partition(int[] array, int low, int high) {
+        swap(array, low + RANDOM.nextInt(high - low + 1), high);
+        int pivot = array[high];
+        int i = low - 1;
+        for (int j = low; j <= high - 1; j++) {
+            if (pivot >= array[j]) {
+                i++;
+                swap(array, i, j);
+            }
+        }
+        swap(array, i + 1, high);
+        return i + 1;
+    }
+
+    private static void insertionSort(int[] array, int low, int high) {
+        for (int i = low + 1; i <= high; i++) {
+            int key = array[i];
+            int j = i - 1;
+            while (j >= low && array[j] > key) {
+                array[j + 1] = array[j];
+                j--;
+            }
+            array[j + 1] = key;
+        }
+    }
+
+    private static void heapSort(int[] array, int low, int high) {
+        int n = high - low + 1;
+        for (int i = n / 2 - 1; i >= 0; i--) {
+            siftDown(array, low, i, n);
+        }
+        for (int end = n - 1; end > 0; end--) {
+            swap(array, low, low + end); // largest value to the end
+            siftDown(array, low, 0, end);
+        }
+    }
+
+    // i and n are relative to low
+    private static void siftDown(int[] array, int low, int i, int n) {
+        while (2 * i + 1 < n) {
+            int child = 2 * i + 1;
+            if (child + 1 < n && array[low + child] < array[low + child + 1]) {
+                child++;
+            }
+            if (array[low + i] >= array[low + child]) {
+                return;
+            }
+            swap(array, low + i, low + child);
+            i = child;
+        }
+    }
+
+    private static void swap(int[] array, int i, int j) {
+        int temp = array[i];
+        array[i] = array[j];
+        array[j] = temp;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="introsort.cpp"
+#include <cmath>
+#include <cstdlib>
+#include <utility>
+#include <vector>
+
+const int INSERTION_SORT_THRESHOLD = 16;
+
+int partition(std::vector<int>& array, int low, int high) {
+    std::swap(array[low + std::rand() % (high - low + 1)], array[high]);
+    int pivot = array[high];
+    int i = low - 1;
+    for (int j = low; j <= high - 1; j++) {
+        if (pivot >= array[j]) {
+            i++;
+            std::swap(array[i], array[j]);
+        }
+    }
+    std::swap(array[i + 1], array[high]);
+    return i + 1;
+}
+
+void insertionSort(std::vector<int>& array, int low, int high) {
+    for (int i = low + 1; i <= high; i++) {
+        int key = array[i];
+        int j = i - 1;
+        while (j >= low && array[j] > key) {
+            array[j + 1] = array[j];
+            j--;
+        }
+        array[j + 1] = key;
+    }
+}
+
+// i and n are relative to low
+void siftDown(std::vector<int>& array, int low, int i, int n) {
+    while (2 * i + 1 < n) {
+        int child = 2 * i + 1;
+        if (child + 1 < n && array[low + child] < array[low + child + 1]) {
+            child++;
+        }
+        if (array[low + i] >= array[low + child]) {
+            return;
+        }
+        std::swap(array[low + i], array[low + child]);
+        i = child;
+    }
+}
+
+void heapSort(std::vector<int>& array, int low, int high) {
+    int n = high - low + 1;
+    for (int i = n / 2 - 1; i >= 0; i--) {
+        siftDown(array, low, i, n);
+    }
+    for (int end = n - 1; end > 0; end--) {
+        std::swap(array[low], array[low + end]); // largest value to the end
+        siftDown(array, low, 0, end);
+    }
+}
+
+void introspectiveSort(std::vector<int>& array, int low, int high, int depth) {
+    while (high - low > INSERTION_SORT_THRESHOLD) {
+        if (depth == 0) {
+            heapSort(array, low, high);
+            return;
+        }
+        int pivotIndex = partition(array, low, high);
+        introspectiveSort(array, pivotIndex + 1, high, depth - 1);
+        high = pivotIndex - 1;
+    }
+    insertionSort(array, low, high);
+}
+
+void introsort(std::vector<int>& array) {
+    int n = array.size();
+    if (n < 2) {
+        return;
+    }
+    int depth = 2 * (int) std::floor(std::log2(n));
+    introspectiveSort(array, 0, n - 1, depth);
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="introsort.py"
+import math
+import random
+
+INSERTION_SORT_THRESHOLD = 16
+
+
+def introsort(array):
+    n = len(array)
+    if n < 2:
+        return array
+    depth = 2 * math.floor(math.log2(n))
+    introspective_sort(array, 0, n - 1, depth)
+    return array
+
+
+def introspective_sort(array, low, high, depth):
+    while high - low > INSERTION_SORT_THRESHOLD:
+        if depth == 0:
+            heap_sort(array, low, high)
+            return
+        pivot_index = partition(array, low, high)
+        introspective_sort(array, pivot_index + 1, high, depth - 1)
+        high = pivot_index - 1
+    insertion_sort(array, low, high)
+
+
+def partition(array, low, high):
+    swap(array, random.randint(low, high), high)
+    pivot = array[high]
+    i = low - 1
+    for j in range(low, high):
+        if pivot >= array[j]:
+            i += 1
+            swap(array, i, j)
+    swap(array, i + 1, high)
+    return i + 1
+
+
+def insertion_sort(array, low, high):
+    for i in range(low + 1, high + 1):
+        key = array[i]
+        j = i - 1
+        while j >= low and array[j] > key:
+            array[j + 1] = array[j]
+            j -= 1
+        array[j + 1] = key
+
+
+def heap_sort(array, low, high):
+    n = high - low + 1
+    for i in range(n // 2 - 1, -1, -1):
+        sift_down(array, low, i, n)
+    for end in range(n - 1, 0, -1):
+        swap(array, low, low + end)  # largest value to the end
+        sift_down(array, low, 0, end)
+
+
+def sift_down(array, low, i, n):  # i and n are relative to low
+    while 2 * i + 1 < n:
+        child = 2 * i + 1
+        if child + 1 < n and array[low + child] < array[low + child + 1]:
+            child += 1
+        if array[low + i] >= array[low + child]:
+            return
+        swap(array, low + i, low + child)
+        i = child
+
+
+def swap(array, i, j):
+    array[i], array[j] = array[j], array[i]
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="introsort.js"
+const INSERTION_SORT_THRESHOLD = 16;
+
+function introsort(array) {
+  const n = array.length;
+  if (n < 2) {
+    return array;
+  }
+  const depth = 2 * Math.floor(Math.log2(n));
+  introspectiveSort(array, 0, n - 1, depth);
+  return array;
+}
+
+function introspectiveSort(array, low, high, depth) {
+  while (high - low > INSERTION_SORT_THRESHOLD) {
+    if (depth === 0) {
+      heapSort(array, low, high);
+      return;
+    }
+    const pivotIndex = partition(array, low, high);
+    introspectiveSort(array, pivotIndex + 1, high, depth - 1);
+    high = pivotIndex - 1;
+  }
+  insertionSort(array, low, high);
+}
+
+function partition(array, low, high) {
+  swap(array, low + Math.floor(Math.random() * (high - low + 1)), high);
+  const pivot = array[high];
+  let i = low - 1;
+  for (let j = low; j <= high - 1; j++) {
+    if (pivot >= array[j]) {
+      i++;
+      swap(array, i, j);
+    }
+  }
+  swap(array, i + 1, high);
+  return i + 1;
+}
+
+function insertionSort(array, low, high) {
+  for (let i = low + 1; i <= high; i++) {
+    const key = array[i];
+    let j = i - 1;
+    while (j >= low && array[j] > key) {
+      array[j + 1] = array[j];
+      j--;
+    }
+    array[j + 1] = key;
+  }
+}
+
+function heapSort(array, low, high) {
+  const n = high - low + 1;
+  for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+    siftDown(array, low, i, n);
+  }
+  for (let end = n - 1; end > 0; end--) {
+    swap(array, low, low + end); // largest value to the end
+    siftDown(array, low, 0, end);
+  }
+}
+
+// i and n are relative to low
+function siftDown(array, low, i, n) {
+  while (2 * i + 1 < n) {
+    let child = 2 * i + 1;
+    if (child + 1 < n && array[low + child] < array[low + child + 1]) {
+      child++;
+    }
+    if (array[low + i] >= array[low + child]) {
+      return;
+    }
+    swap(array, low + i, low + child);
+    i = child;
+  }
+}
+
+function swap(array, i, j) {
+  [array[i], array[j]] = [array[j], array[i]];
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="introsort.rs"
+use std::time::{SystemTime, UNIX_EPOCH};
+
+const INSERTION_SORT_THRESHOLD: isize = 16;
+
+fn introsort(array: &mut [i32]) {
+    let n = array.len();
+    if n < 2 {
+        return;
+    }
+    let depth = 2 * n.ilog2(); // 2 * floor(log2(n))
+    introspective_sort(array, 0, n as isize - 1, depth);
+}
+
+fn introspective_sort(array: &mut [i32], low: isize, mut high: isize, depth: u32) {
+    while high - low > INSERTION_SORT_THRESHOLD {
+        if depth == 0 {
+            heap_sort(array, low as usize, high as usize);
+            return;
+        }
+        let pivot_index = partition(array, low as usize, high as usize) as isize;
+        introspective_sort(array, pivot_index + 1, high, depth - 1);
+        high = pivot_index - 1;
+    }
+    insertion_sort(array, low, high);
+}
+
+fn partition(array: &mut [i32], low: usize, high: usize) -> usize {
+    array.swap(random_index(low, high), high);
+    let pivot = array[high];
+    let mut i = low; // next slot for a value <= pivot
+    for j in low..high {
+        if pivot >= array[j] {
+            array.swap(i, j);
+            i += 1;
+        }
+    }
+    array.swap(i, high);
+    i
+}
+
+// Rust has no random numbers in the standard library, so use the clock
+fn random_index(low: usize, high: usize) -> usize {
+    let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().subsec_nanos() as usize;
+    low + nanos % (high - low + 1)
+}
+
+fn insertion_sort(array: &mut [i32], low: isize, high: isize) {
+    for i in low + 1..=high {
+        let key = array[i as usize];
+        let mut j = i - 1;
+        while j >= low && array[j as usize] > key {
+            array[(j + 1) as usize] = array[j as usize];
+            j -= 1;
+        }
+        array[(j + 1) as usize] = key;
+    }
+}
+
+fn heap_sort(array: &mut [i32], low: usize, high: usize) {
+    let n = high - low + 1;
+    for i in (0..n / 2).rev() {
+        sift_down(array, low, i, n);
+    }
+    for end in (1..n).rev() {
+        array.swap(low, low + end); // largest value to the end
+        sift_down(array, low, 0, end);
+    }
+}
+
+// i and n are relative to low
+fn sift_down(array: &mut [i32], low: usize, mut i: usize, n: usize) {
+    while 2 * i + 1 < n {
+        let mut child = 2 * i + 1;
+        if child + 1 < n && array[low + child] < array[low + child + 1] {
+            child += 1;
+        }
+        if array[low + i] >= array[low + child] {
+            return;
+        }
+        array.swap(low + i, low + child);
+        i = child;
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="IntrospectiveSort.java"
+		description="The complete IntrospectiveSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/IntrospectiveSort.java"
+	/>
+	<LinkCard
+		title="IntrospectiveSortTest.java"
+		description="The unit tests for the IntrospectiveSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/IntrospectiveSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Introsort is a **hybrid sort**: QuickSort by default, **heap sort** when the recursion gets too deep, and **insertion sort** for small ranges.
+- This implementation uses a **random Lomuto pivot**, sorts the right part recursively and loops on the left part, with a depth limit of 2⌊log₂ n⌋ and insertion sort for ranges of up to 17 values.
+- After each `partition`, the pivot is in its final place, and every range ends in either insertion sort or heap sort.
+- By design it runs in O(n log n) in every case, uses O(log n) stack space, and sorts **in place** but is **not stable**. In this code, the depth isn't reduced for the left part, so arrays with many equal values can still take O(n²).
+- In Java, use `Arrays.sort()`: primitive arrays get a Dual-Pivot QuickSort with a heap sort fallback, and object arrays get the stable TimSort.

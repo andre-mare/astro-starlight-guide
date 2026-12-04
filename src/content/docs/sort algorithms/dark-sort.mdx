@@ -3,7 +3,15 @@ title: Dark Sort
 description: "The version in TheAlgorithms/Java is essentially counting sort under another name."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Dark Sort is a **non-comparison sort** for non-negative integers, and in this implementation it is simply **counting sort** under another name. It counts how often each value occurs, in an array with one slot per value from 0 to the maximum, and then rewrites the input from those counts: every 0, then every 1, and so on.
+
+## The Mechanics
+
+Dark Sort starts by finding the largest value and creating a count array with one slot for every value from 0 up to it, all set to 0. Then it walks the input once and adds one to the slot of each value. After that pass, slot `v` says exactly how many times `v` occurs in the input.
+
+To rebuild the array, it walks the slots from 0 upwards and writes each value into the input array as many times as its slot says, starting at index 0. Empty slots are skipped. Because the slots are visited in increasing order, the values are written in increasing order, and the array is sorted.
 
 ## Performance Characteristics
 
@@ -29,11 +37,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="No" variant="caution" /> |
 | Stable   | <Badge text="No" variant="caution" /> Values are rewritten from counts, not moved |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Dark Sort starts by finding the largest value and creating a count array with one slot for every value from 0 up to it, all set to 0. Then it walks the input once and adds one to the slot of each value. After that pass, slot `v` says exactly how many times `v` occurs in the input.
+### Programming Languages
 
-To rebuild the array, it walks the slots from 0 upwards and writes each value into the input array as many times as its slot says, starting at index 0. Empty slots are skipped. Because the slots are visited in increasing order, the values are written in increasing order, and the array is sorted.
+The Pseudo Code tab describes the steps of Dark Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Dark Sort (pseudo code)"
 sort(unsorted):
@@ -55,3 +66,155 @@ After the counting pass, `temp[v]` holds the number of times `v` occurs, so writ
 :::note
 The array ends up sorted, but none of the original objects are moved: every slot writes the value `i` again, as a new `Integer`. For values above 127, those are different objects from the ones that went in, and anything attached to the original objects is lost. That's why this form only works for plain numbers; counting sort with running totals moves the original items instead.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="DarkSort.java"
+public class DarkSort {
+
+    public static int[] sort(int[] unsorted) {
+        if (unsorted.length < 2) {
+            return unsorted;
+        }
+        int max = unsorted[0];
+        for (int value : unsorted) {
+            max = Math.max(max, value);
+        }
+        int[] temp = new int[max + 1]; // one count per value 0 .. max
+        for (int value : unsorted) {
+            temp[value]++;
+        }
+        int index = 0;
+        for (int i = 0; i <= max; i++) {
+            while (temp[i] > 0) {
+                unsorted[index++] = i;
+                temp[i]--;
+            }
+        }
+        return unsorted;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="dark_sort.cpp"
+#include <algorithm>
+#include <vector>
+
+void darkSort(std::vector<int>& unsorted) {
+    if (unsorted.size() < 2) {
+        return;
+    }
+    int max = *std::max_element(unsorted.begin(), unsorted.end());
+    std::vector<int> temp(max + 1, 0); // one count per value 0 .. max
+    for (int value : unsorted) {
+        temp[value]++;
+    }
+    int index = 0;
+    for (int i = 0; i <= max; i++) {
+        while (temp[i] > 0) {
+            unsorted[index++] = i;
+            temp[i]--;
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="dark_sort.py"
+def dark_sort(unsorted):
+    if len(unsorted) < 2:
+        return unsorted
+    max_value = max(unsorted)
+    temp = [0] * (max_value + 1)  # one count per value 0 .. max
+    for value in unsorted:
+        temp[value] += 1
+    index = 0
+    for i in range(max_value + 1):
+        while temp[i] > 0:
+            unsorted[index] = i
+            index += 1
+            temp[i] -= 1
+    return unsorted
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="darkSort.js"
+function darkSort(unsorted) {
+  if (unsorted.length < 2) {
+    return unsorted;
+  }
+  const max = Math.max(...unsorted);
+  const temp = new Array(max + 1).fill(0); // one count per value 0 .. max
+  for (const value of unsorted) {
+    temp[value]++;
+  }
+  let index = 0;
+  for (let i = 0; i <= max; i++) {
+    while (temp[i] > 0) {
+      unsorted[index++] = i;
+      temp[i]--;
+    }
+  }
+  return unsorted;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="dark_sort.rs"
+fn dark_sort(unsorted: &mut [i32]) {
+    if unsorted.len() < 2 {
+        return;
+    }
+    let max = *unsorted.iter().max().unwrap() as usize;
+    let mut temp = vec![0; max + 1]; // one count per value 0 .. max
+    for &value in unsorted.iter() {
+        temp[value as usize] += 1;
+    }
+    let mut index = 0;
+    for i in 0..=max {
+        while temp[i] > 0 {
+            unsorted[index] = i as i32;
+            index += 1;
+            temp[i] -= 1;
+        }
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="DarkSort.java"
+		description="The complete DarkSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/DarkSort.java"
+	/>
+	<LinkCard
+		title="DarkSortTest.java"
+		description="The unit tests for the DarkSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/DarkSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Dark Sort is **counting sort** under another name: count how often each value occurs, then rewrite the array from the counts.
+- This implementation counts into a `temp` array with one slot for every value from **0 to the maximum** and overwrites the input in sorted order.
+- After the counting pass, every slot holds the number of times its value occurs, so emptying the slots in order writes the values from smallest to largest.
+- It runs in O(n + k) time with O(k) extra space, where k is the maximum plus one, and never compares two values apart from finding the maximum.
+- It only handles small, non-negative `Integer` values, without checking for them. The [Counting Sort guide](/astro-starlight-guide/sort-algorithms/counting-sort/) shows the full version, with a minimum shift and stable placement.

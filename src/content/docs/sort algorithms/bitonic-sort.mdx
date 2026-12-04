@@ -3,7 +3,15 @@ title: Bitonic Sort
 description: "A parallel sorting network used on GPUs and in hardware."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Bitonic Sort is a **divide-and-conquer** comparison sort designed for **parallel hardware**. It builds **bitonic sequences**, which first rise and then fall, and merges them with a fixed pattern of compare-and-swap steps. The pattern of comparisons never depends on the values, which is what makes it easy to run in parallel.
+
+## The Mechanics
+
+Bitonic Sort splits the range in half, sorts the first half in ascending order and the second half in descending order, the same way, recursively. Together, the two halves now form a bitonic sequence: up, then down. A single value counts as sorted, so the recursion stops there.
+
+Then the bitonic sequence is merged. Each value in the first half is compared with the value exactly half the length further on, and the pair is swapped if it is in the wrong order for the requested direction. After that, every value in one half is smaller than every value in the other, and both halves are bitonic again, so the same merge repeats on each half, until the halves are single values and the whole range is sorted.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="No" variant="caution" /> Compare-and-swap across distant positions can reorder equal elements |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Bitonic Sort splits the range in half, sorts the first half in ascending order and the second half in descending order, the same way, recursively. Together, the two halves now form a bitonic sequence: up, then down. A single value counts as sorted, so the recursion stops there.
+### Programming Languages
 
-Then the bitonic sequence is merged. Each value in the first half is compared with the value exactly half the length further on, and the pair is swapped if it is in the wrong order for the requested direction. After that, every value in one half is smaller than every value in the other, and both halves are bitonic again, so the same merge repeats on each half, until the halves are single values and the whole range is sorted.
+The Pseudo Code tab describes the steps of Bitonic Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Bitonic Sort (pseudo code)"
 sort(array):
@@ -67,3 +78,285 @@ After `bitonicMerge(array, low, cnt, direction)`, the range `array[low .. low + 
 :::note
 The split only works when every half has exactly the same length, which is why the length must be a power of two. The padding values are copies of the largest value, so in an ascending sort they all collect at the right end, past the original values, where they are cut off.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="BitonicSort.java"
+import java.util.Arrays;
+
+public class BitonicSort {
+
+    private static final boolean ASCENDING = true;
+    private static final boolean DESCENDING = false;
+
+    public static int[] sort(int[] array) {
+        int n = array.length;
+        if (n == 0) {
+            return array;
+        }
+        int paddedSize = nextPowerOfTwo(n);
+        int max = Arrays.stream(array).max().getAsInt();
+        int[] paddedArray = Arrays.copyOf(array, paddedSize);
+        Arrays.fill(paddedArray, n, paddedSize, max);
+        bitonicSort(paddedArray, 0, paddedSize, ASCENDING);
+        return Arrays.copyOf(paddedArray, n);
+    }
+
+    private static void bitonicSort(int[] array, int low, int cnt, boolean direction) {
+        if (cnt > 1) {
+            int k = cnt / 2;
+            bitonicSort(array, low, k, ASCENDING);
+            bitonicSort(array, low + k, cnt - k, DESCENDING);
+            bitonicMerge(array, low, cnt, direction);
+        }
+    }
+
+    private static void bitonicMerge(int[] array, int low, int cnt, boolean direction) {
+        if (cnt > 1) {
+            int k = cnt / 2;
+            for (int i = low; i <= low + k - 1; i++) {
+                if ((array[i] > array[i + k]) == direction) {
+                    int temp = array[i];
+                    array[i] = array[i + k];
+                    array[i + k] = temp;
+                }
+            }
+            bitonicMerge(array, low, k, direction);
+            bitonicMerge(array, low + k, cnt - k, direction);
+        }
+    }
+
+    private static int nextPowerOfTwo(int n) {
+        int power = 1;
+        while (power < n) {
+            power *= 2;
+        }
+        return power;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="bitonic_sort.cpp"
+#include <algorithm>
+#include <utility>
+#include <vector>
+
+const bool ASCENDING = true;
+const bool DESCENDING = false;
+
+void bitonicMerge(std::vector<int>& array, int low, int cnt, bool direction) {
+    if (cnt > 1) {
+        int k = cnt / 2;
+        for (int i = low; i <= low + k - 1; i++) {
+            if ((array[i] > array[i + k]) == direction) {
+                std::swap(array[i], array[i + k]);
+            }
+        }
+        bitonicMerge(array, low, k, direction);
+        bitonicMerge(array, low + k, cnt - k, direction);
+    }
+}
+
+void bitonicSort(std::vector<int>& array, int low, int cnt, bool direction) {
+    if (cnt > 1) {
+        int k = cnt / 2;
+        bitonicSort(array, low, k, ASCENDING);
+        bitonicSort(array, low + k, cnt - k, DESCENDING);
+        bitonicMerge(array, low, cnt, direction);
+    }
+}
+
+int nextPowerOfTwo(int n) {
+    int power = 1;
+    while (power < n) {
+        power *= 2;
+    }
+    return power;
+}
+
+std::vector<int> sort(const std::vector<int>& array) {
+    int n = array.size();
+    if (n == 0) {
+        return array;
+    }
+    int paddedSize = nextPowerOfTwo(n);
+    int max = *std::max_element(array.begin(), array.end());
+    std::vector<int> paddedArray = array;
+    paddedArray.resize(paddedSize, max);
+    bitonicSort(paddedArray, 0, paddedSize, ASCENDING);
+    paddedArray.resize(n);
+    return paddedArray;
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="bitonic_sort.py"
+ASCENDING = True
+DESCENDING = False
+
+
+def sort(array):
+    n = len(array)
+    if n == 0:
+        return array
+    padded_size = next_power_of_two(n)
+    padded_array = array + [max(array)] * (padded_size - n)
+    bitonic_sort(padded_array, 0, padded_size, ASCENDING)
+    return padded_array[:n]
+
+
+def bitonic_sort(array, low, cnt, direction):
+    if cnt > 1:
+        k = cnt // 2
+        bitonic_sort(array, low, k, ASCENDING)
+        bitonic_sort(array, low + k, cnt - k, DESCENDING)
+        bitonic_merge(array, low, cnt, direction)
+
+
+def bitonic_merge(array, low, cnt, direction):
+    if cnt > 1:
+        k = cnt // 2
+        for i in range(low, low + k):
+            if (array[i] > array[i + k]) == direction:
+                array[i], array[i + k] = array[i + k], array[i]
+        bitonic_merge(array, low, k, direction)
+        bitonic_merge(array, low + k, cnt - k, direction)
+
+
+def next_power_of_two(n):
+    power = 1
+    while power < n:
+        power *= 2
+    return power
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="bitonicSort.js"
+const ASCENDING = true;
+const DESCENDING = false;
+
+function sort(array) {
+  const n = array.length;
+  if (n === 0) {
+    return array;
+  }
+  const paddedSize = nextPowerOfTwo(n);
+  const max = Math.max(...array);
+  const paddedArray = [...array];
+  while (paddedArray.length < paddedSize) {
+    paddedArray.push(max);
+  }
+  bitonicSort(paddedArray, 0, paddedSize, ASCENDING);
+  return paddedArray.slice(0, n);
+}
+
+function bitonicSort(array, low, cnt, direction) {
+  if (cnt > 1) {
+    const k = Math.floor(cnt / 2);
+    bitonicSort(array, low, k, ASCENDING);
+    bitonicSort(array, low + k, cnt - k, DESCENDING);
+    bitonicMerge(array, low, cnt, direction);
+  }
+}
+
+function bitonicMerge(array, low, cnt, direction) {
+  if (cnt > 1) {
+    const k = Math.floor(cnt / 2);
+    for (let i = low; i <= low + k - 1; i++) {
+      if ((array[i] > array[i + k]) === direction) {
+        [array[i], array[i + k]] = [array[i + k], array[i]];
+      }
+    }
+    bitonicMerge(array, low, k, direction);
+    bitonicMerge(array, low + k, cnt - k, direction);
+  }
+}
+
+function nextPowerOfTwo(n) {
+  let power = 1;
+  while (power < n) {
+    power *= 2;
+  }
+  return power;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="bitonic_sort.rs"
+const ASCENDING: bool = true;
+const DESCENDING: bool = false;
+
+fn sort(array: &[i32]) -> Vec<i32> {
+    let n = array.len();
+    if n == 0 {
+        return Vec::new();
+    }
+    let padded_size = n.next_power_of_two();
+    let max = *array.iter().max().unwrap();
+    let mut padded_array = array.to_vec();
+    padded_array.resize(padded_size, max);
+    bitonic_sort(&mut padded_array, 0, padded_size, ASCENDING);
+    padded_array.truncate(n);
+    padded_array
+}
+
+fn bitonic_sort(array: &mut [i32], low: usize, cnt: usize, direction: bool) {
+    if cnt > 1 {
+        let k = cnt / 2;
+        bitonic_sort(array, low, k, ASCENDING);
+        bitonic_sort(array, low + k, cnt - k, DESCENDING);
+        bitonic_merge(array, low, cnt, direction);
+    }
+}
+
+fn bitonic_merge(array: &mut [i32], low: usize, cnt: usize, direction: bool) {
+    if cnt > 1 {
+        let k = cnt / 2;
+        for i in low..low + k {
+            if (array[i] > array[i + k]) == direction {
+                array.swap(i, i + k);
+            }
+        }
+        bitonic_merge(array, low, k, direction);
+        bitonic_merge(array, low + k, cnt - k, direction);
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="BitonicSort.java"
+		description="The complete BitonicSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/BitonicSort.java"
+	/>
+	<LinkCard
+		title="BitonicSortTest.java"
+		description="The unit tests for the BitonicSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/BitonicSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Bitonic Sort is a **parallel-friendly** divide-and-conquer sort: it builds **bitonic sequences** (up, then down) and merges them with a fixed network of compare-and-swap steps.
+- This implementation pads the array to a **power of two** with its largest value, sorts the halves in opposite directions, and merges recursively.
+- After each `bitonicMerge`, its range is sorted in the requested direction, and the final merge sorts the whole padded array.
+- It always makes O(n log² n) comparisons, needs O(n) extra space for the padded copy, and is **not stable** and **not in place**.
+- On one CPU core, merge sort, QuickSort or `Arrays.sort()` are faster. Bitonic Sort is the right choice on GPUs and other hardware that can compare many pairs at once.

@@ -3,12 +3,16 @@ title: Quick Sort
 description: "Learn how QuickSort works: its time and space complexity, the algorithm in pseudo code, and a step-by-step visualisation that follows the Java code line by line."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
 import QuickSortVisualizer from '../../../components/QuickSortVisualizer.astro';
 
-## Visualization
+QuickSort is a **divide-and-conquer** sorting algorithm. It picks one element as the **pivot**, rearranges the array so that smaller values end up on the left and larger values on the right, and then sorts both parts the same way, recursively.
 
-The visualization below runs QuickSort on the values 1 to 20, one step at a time. Each partition picks the **middle** value as the pivot, then the left pointer **L** and the right pointer **R** move toward each other and swap values that are on the wrong side.
+## The Mechanics
+
+QuickSort starts by picking the middle value of the array as the pivot. It then places a pointer at each end of the array. The left pointer moves right until it finds a value that is not smaller than the pivot, and the right pointer moves left until it finds a value that is not larger than the pivot. Both values are on the wrong side, so they swap places, and the pointers carry on.
+
+When the pointers cross, the array is split in two: every value on the left is smaller than or equal to the pivot, and every value on the right is larger than or equal to it. QuickSort then repeats the same steps on each part. Each part gets smaller every time, and a part with one value is already sorted, so in the end the whole array is in order.
 
 <QuickSortVisualizer />
 
@@ -40,11 +44,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="No" variant="caution" /> Equal elements can change order |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-QuickSort starts by picking the middle value of the array as the pivot. It then places a pointer at each end of the array. The left pointer moves right until it finds a value that is not smaller than the pivot, and the right pointer moves left until it finds a value that is not larger than the pivot. Both values are on the wrong side, so they swap places, and the pointers carry on.
+### Programming Languages
 
-When the pointers cross, the array is split in two: every value on the left is smaller than or equal to the pivot, and every value on the right is larger than or equal to it. QuickSort then repeats the same steps on each part. Each part gets smaller every time, and a part with one value is already sorted, so in the end the whole array is in order.
+The Pseudo Code tab describes the steps of Quick Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="QuickSort (pseudo code)" {4-5}
 quickSort(array, left, right):
@@ -70,3 +77,188 @@ After `partition` returns, everything in `[left .. split - 1]` is **≤ pivot** 
 :::note
 In this Hoare-style scheme the pivot is **not** guaranteed to be in its final position after a partition. That is why the second recursive call starts at `split`, not `split + 1`.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="QuickSort.java"
+public class QuickSort {
+
+    public static void quickSort(int[] array, int left, int right) {
+        if (left < right) {
+            int split = partition(array, left, right);
+            quickSort(array, left, split - 1);
+            quickSort(array, split, right);
+        }
+    }
+
+    private static int partition(int[] array, int left, int right) {
+        int pivot = array[(left + right) / 2];
+        while (left <= right) {
+            while (array[left] < pivot) {
+                left++;
+            }
+            while (array[right] > pivot) {
+                right--;
+            }
+            if (left <= right) {
+                int temp = array[left];
+                array[left] = array[right];
+                array[right] = temp;
+                left++;
+                right--;
+            }
+        }
+        return left;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="quick_sort.cpp"
+#include <utility>
+#include <vector>
+
+int partition(std::vector<int>& array, int left, int right) {
+    int pivot = array[(left + right) / 2];
+    while (left <= right) {
+        while (array[left] < pivot) {
+            left++;
+        }
+        while (array[right] > pivot) {
+            right--;
+        }
+        if (left <= right) {
+            std::swap(array[left], array[right]);
+            left++;
+            right--;
+        }
+    }
+    return left;
+}
+
+void quickSort(std::vector<int>& array, int left, int right) {
+    if (left < right) {
+        int split = partition(array, left, right);
+        quickSort(array, left, split - 1);
+        quickSort(array, split, right);
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="quick_sort.py"
+def quick_sort(array, left, right):
+    if left < right:
+        split = partition(array, left, right)
+        quick_sort(array, left, split - 1)
+        quick_sort(array, split, right)
+
+
+def partition(array, left, right):
+    pivot = array[(left + right) // 2]
+    while left <= right:
+        while array[left] < pivot:
+            left += 1
+        while array[right] > pivot:
+            right -= 1
+        if left <= right:
+            array[left], array[right] = array[right], array[left]
+            left += 1
+            right -= 1
+    return left
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="quickSort.js"
+function quickSort(array, left, right) {
+  if (left < right) {
+    const split = partition(array, left, right);
+    quickSort(array, left, split - 1);
+    quickSort(array, split, right);
+  }
+}
+
+function partition(array, left, right) {
+  const pivot = array[Math.floor((left + right) / 2)];
+  while (left <= right) {
+    while (array[left] < pivot) {
+      left++;
+    }
+    while (array[right] > pivot) {
+      right--;
+    }
+    if (left <= right) {
+      [array[left], array[right]] = [array[right], array[left]];
+      left++;
+      right--;
+    }
+  }
+  return left;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="quick_sort.rs"
+fn quick_sort(array: &mut [i32], left: isize, right: isize) {
+    if left < right {
+        let split = partition(array, left, right);
+        quick_sort(array, left, split - 1);
+        quick_sort(array, split, right);
+    }
+}
+
+fn partition(array: &mut [i32], mut left: isize, mut right: isize) -> isize {
+    let pivot = array[((left + right) / 2) as usize];
+    while left <= right {
+        while array[left as usize] < pivot {
+            left += 1;
+        }
+        while array[right as usize] > pivot {
+            right -= 1;
+        }
+        if left <= right {
+            array.swap(left as usize, right as usize);
+            left += 1;
+            right -= 1;
+        }
+    }
+    left
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="QuickSort.java"
+		description="The complete QuickSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/QuickSort.java"
+	/>
+	<LinkCard
+		title="QuickSortTest.java"
+		description="The unit tests for the QuickSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/QuickSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- QuickSort is a divide-and-conquer sort: pick a **pivot**, **partition** around it, then recurse on both parts.
+- This implementation uses a **middle pivot** and two **pointers** that move toward each other and **swap** misplaced elements until they cross.
+- The returned index is a **split point**, not the pivot's final position, so the recursion covers `[left .. split - 1]` and `[split .. right]`.
+- It runs in O(n log n) on average, O(n²) in the worst case, and needs only O(log n) extra space on average.
+- It sorts in place but is **not stable**. When you need stability (for example, when sorting objects by more than one key), use a merge sort instead; that's what Java's `Arrays.sort()` does for object arrays.

@@ -3,7 +3,15 @@ title: Bucket Sort
 description: "Distribution sorting for uniformly spread data."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Bucket Sort is a **distribution sort**. It divides the range of the values into equal-width **buckets**, drops every value into the bucket for its part of the range, sorts each bucket on its own, and then joins the buckets back together in order.
+
+## The Mechanics
+
+Bucket Sort starts by finding the smallest and largest value, which together set the range, and creating a number of empty buckets. Each value is then mapped to a bucket by where it lies in the range: a value close to the minimum goes into the first bucket, a value close to the maximum into the last. Because the buckets cover consecutive slices of the range, every value in one bucket is smaller than or equal to every value in the buckets after it.
+
+Next, the buckets are visited from first to last. Each bucket is sorted on its own, and its values are copied back into the array, one after the other. Since the buckets are already in order relative to each other, sorting the inside of each bucket is all that's needed, and when the last bucket has been copied, the whole array is sorted.
 
 ## Performance Characteristics
 
@@ -29,11 +37,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="No" variant="caution" /> |
 | Stable   | <Badge text="Yes" variant="success" /> When each bucket is sorted with a stable sort, such as Insertion Sort |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Bucket Sort starts by finding the smallest and largest value, which together set the range, and creating a number of empty buckets. Each value is then mapped to a bucket by where it lies in the range: a value close to the minimum goes into the first bucket, a value close to the maximum into the last. Because the buckets cover consecutive slices of the range, every value in one bucket is smaller than or equal to every value in the buckets after it.
+### Programming Languages
 
-Next, the buckets are visited from first to last. Each bucket is sorted on its own, and its values are copied back into the array, one after the other. Since the buckets are already in order relative to each other, sorting the inside of each bucket is all that's needed, and when the last bucket has been copied, the whole array is sorted.
+The Pseudo Code tab describes the steps of Bucket Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Bucket Sort (pseudo code)"
 sort(array):
@@ -57,3 +68,228 @@ After the distribution, every value in bucket `i` is smaller than or equal to ev
 :::note
 The Java code below doesn't compute `element - min`. It uses `element.compareTo(min)`, which for numbers only says **which** value is larger, not **by how much**. The warning in the `hash` section shows what that does to the buckets.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="BucketSort.java"
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class BucketSort {
+
+    public static int[] sort(int[] array) {
+        int n = array.length;
+        if (n == 0) {
+            return array;
+        }
+        int min = findMin(array);
+        int max = findMax(array);
+        if (min == max) {
+            return array; // all values are equal
+        }
+        int numberOfBuckets = Math.max(n / 10, 1);
+        List<List<Integer>> buckets = new ArrayList<>();
+        for (int b = 0; b < numberOfBuckets; b++) {
+            buckets.add(new ArrayList<>());
+        }
+        for (int element : array) {
+            buckets.get(hash(element, min, max, numberOfBuckets)).add(element);
+        }
+        int index = 0;
+        for (List<Integer> bucket : buckets) {
+            Collections.sort(bucket);
+            for (int element : bucket) {
+                array[index++] = element;
+            }
+        }
+        return array;
+    }
+
+    private static int hash(int element, int min, int max, int numberOfBuckets) {
+        double normalized = (double) (element - min) / (max - min); // 0.0 to 1.0
+        return (int) (normalized * (numberOfBuckets - 1));
+    }
+
+    private static int findMin(int[] array) {
+        int min = array[0];
+        for (int value : array) {
+            min = Math.min(min, value);
+        }
+        return min;
+    }
+
+    private static int findMax(int[] array) {
+        int max = array[0];
+        for (int value : array) {
+            max = Math.max(max, value);
+        }
+        return max;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="bucket_sort.cpp"
+#include <algorithm>
+#include <vector>
+
+int hash(int element, int min, int max, int numberOfBuckets) {
+    double normalized = (double) (element - min) / (max - min); // 0.0 to 1.0
+    return (int) (normalized * (numberOfBuckets - 1));
+}
+
+void bucketSort(std::vector<int>& array) {
+    int n = array.size();
+    if (n == 0) {
+        return;
+    }
+    int min = *std::min_element(array.begin(), array.end());
+    int max = *std::max_element(array.begin(), array.end());
+    if (min == max) {
+        return; // all values are equal
+    }
+    int numberOfBuckets = std::max(n / 10, 1);
+    std::vector<std::vector<int>> buckets(numberOfBuckets);
+    for (int element : array) {
+        buckets[hash(element, min, max, numberOfBuckets)].push_back(element);
+    }
+    int index = 0;
+    for (std::vector<int>& bucket : buckets) {
+        std::sort(bucket.begin(), bucket.end());
+        for (int element : bucket) {
+            array[index++] = element;
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="bucket_sort.py"
+def bucket_sort(array):
+    n = len(array)
+    if n == 0:
+        return array
+    min_value, max_value = min(array), max(array)
+    if min_value == max_value:
+        return array  # all values are equal
+    number_of_buckets = max(n // 10, 1)
+    buckets = [[] for _ in range(number_of_buckets)]
+    for element in array:
+        buckets[hash_value(element, min_value, max_value, number_of_buckets)].append(element)
+    index = 0
+    for bucket in buckets:
+        bucket.sort()
+        for element in bucket:
+            array[index] = element
+            index += 1
+    return array
+
+
+def hash_value(element, min_value, max_value, number_of_buckets):
+    normalized = (element - min_value) / (max_value - min_value)  # 0.0 to 1.0
+    return int(normalized * (number_of_buckets - 1))
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="bucketSort.js"
+function bucketSort(array) {
+  const n = array.length;
+  if (n === 0) {
+    return array;
+  }
+  const min = Math.min(...array);
+  const max = Math.max(...array);
+  if (min === max) {
+    return array; // all values are equal
+  }
+  const numberOfBuckets = Math.max(Math.floor(n / 10), 1);
+  const buckets = Array.from({ length: numberOfBuckets }, () => []);
+  for (const element of array) {
+    buckets[hash(element, min, max, numberOfBuckets)].push(element);
+  }
+  let index = 0;
+  for (const bucket of buckets) {
+    bucket.sort((x, y) => x - y);
+    for (const element of bucket) {
+      array[index++] = element;
+    }
+  }
+  return array;
+}
+
+function hash(element, min, max, numberOfBuckets) {
+  const normalized = (element - min) / (max - min); // 0.0 to 1.0
+  return Math.floor(normalized * (numberOfBuckets - 1));
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="bucket_sort.rs"
+fn bucket_sort(array: &mut [i32]) {
+    let n = array.len();
+    if n == 0 {
+        return;
+    }
+    let min = *array.iter().min().unwrap();
+    let max = *array.iter().max().unwrap();
+    if min == max {
+        return; // all values are equal
+    }
+    let number_of_buckets = (n / 10).max(1);
+    let mut buckets: Vec<Vec<i32>> = vec![Vec::new(); number_of_buckets];
+    for &element in array.iter() {
+        buckets[hash(element, min, max, number_of_buckets)].push(element);
+    }
+    let mut index = 0;
+    for bucket in buckets.iter_mut() {
+        bucket.sort();
+        for &element in bucket.iter() {
+            array[index] = element;
+            index += 1;
+        }
+    }
+}
+
+fn hash(element: i32, min: i32, max: i32, number_of_buckets: usize) -> usize {
+    let normalized = (element - min) as f64 / (max - min) as f64; // 0.0 to 1.0
+    (normalized * (number_of_buckets - 1) as f64) as usize
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="BucketSort.java"
+		description="The complete BucketSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/BucketSort.java"
+	/>
+	<LinkCard
+		title="BucketSortTest.java"
+		description="The unit tests for the BucketSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/BucketSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Bucket Sort is a **distribution sort**: it spreads the values over **buckets** by where they lie in the range, sorts each bucket, and joins the buckets in order.
+- This implementation uses one `ArrayList` bucket per ten values, a **hash** that maps each value to its bucket, and `Collections.sort` for each bucket.
+- After the distribution, every value in a bucket is smaller than or equal to every value in the next bucket, so sorting each bucket sorts the whole array.
+- It runs in O(n + k) on evenly spread data and O(n log n) when everything lands in one bucket, needs O(n + k) extra space, and is **stable** but **not in place**.
+- The Java `hash` uses `compareTo` as a distance, so the buckets don't spread the values. For integers in a small range, [Counting Sort](/astro-starlight-guide/sort-algorithms/counting-sort/) is the simpler linear-time choice; for general objects, use `Arrays.sort()`.

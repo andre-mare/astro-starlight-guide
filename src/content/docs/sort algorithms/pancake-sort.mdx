@@ -3,7 +3,15 @@ title: Pancake Sort
 description: "A famous puzzle, and the subject of Bill Gates' only research paper."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Pancake Sort is a **comparison sort** with an unusual rule: the only way to change the order is a **flip**, which reverses the top of the stack. Picture a stack of pancakes of different sizes and a spatula. You can slide the spatula under any pancake and flip everything above it over in one go, but you can't pull a pancake out of the middle.
+
+## The Mechanics
+
+Pancake Sort starts with the whole stack unsorted. It looks through the unsorted part for the largest pancake. If that pancake is already at the bottom of the unsorted part, it is in place. Otherwise, the spatula goes under it and the top of the stack is flipped, which brings the largest pancake to the top. Then the spatula goes under the last unsorted pancake and the whole unsorted part is flipped, which carries the largest pancake from the top to the bottom.
+
+The bottom of the unsorted part now holds its largest pancake, so the unsorted part shrinks by one, and the same steps repeat on the smaller stack. When only one pancake is left unsorted, it is the smallest, it is on top, and the whole stack is sorted.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="No" variant="caution" /> Flips reverse whole sections, including equal elements |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Pancake Sort starts with the whole stack unsorted. It looks through the unsorted part for the largest pancake. If that pancake is already at the bottom of the unsorted part, it is in place. Otherwise, the spatula goes under it and the top of the stack is flipped, which brings the largest pancake to the top. Then the spatula goes under the last unsorted pancake and the whole unsorted part is flipped, which carries the largest pancake from the top to the bottom.
+### Programming Languages
 
-The bottom of the unsorted part now holds its largest pancake, so the unsorted part shrinks by one, and the same steps repeat on the smaller stack. When only one pancake is left unsorted, it is the smallest, it is on top, and the whole stack is sorted.
+The Pseudo Code tab describes the steps of Pancake Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Pancake Sort (pseudo code)"
 pancakeSort(array):
@@ -58,3 +69,177 @@ After each round, `array[end .. n - 1]` holds the largest values in their final,
 :::note
 The Java code below calls `flip(array, maxIndex, end)`: it reverses the segment from the largest pancake to the end of the unsorted part in **one** reversal. That also moves the largest value to `end`, and the array still ends up sorted, but the segment doesn't start at the top of the stack, so it isn't a pancake flip. The warning in the `sort` section explains the difference.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="PancakeSort.java"
+public class PancakeSort {
+
+    public static int[] pancakeSort(int[] array) {
+        for (int end = array.length - 1; end >= 1; end--) {
+            int maxIndex = 0;
+            for (int i = 1; i <= end; i++) {
+                if (array[i] > array[maxIndex]) {
+                    maxIndex = i;
+                }
+            }
+            if (maxIndex != end) {
+                if (maxIndex != 0) {
+                    flip(array, 0, maxIndex); // largest to the top
+                }
+                flip(array, 0, end); // top to the bottom of the unsorted part
+            }
+        }
+        return array;
+    }
+
+    private static void flip(int[] array, int left, int right) {
+        while (left <= right) {
+            int temp = array[left];
+            array[left++] = array[right];
+            array[right--] = temp;
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="pancake_sort.cpp"
+#include <utility>
+#include <vector>
+
+void flip(std::vector<int>& array, int left, int right) {
+    while (left <= right) {
+        std::swap(array[left++], array[right--]);
+    }
+}
+
+void pancakeSort(std::vector<int>& array) {
+    for (int end = (int) array.size() - 1; end >= 1; end--) {
+        int maxIndex = 0;
+        for (int i = 1; i <= end; i++) {
+            if (array[i] > array[maxIndex]) {
+                maxIndex = i;
+            }
+        }
+        if (maxIndex != end) {
+            if (maxIndex != 0) {
+                flip(array, 0, maxIndex); // largest to the top
+            }
+            flip(array, 0, end); // top to the bottom of the unsorted part
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="pancake_sort.py"
+def pancake_sort(array):
+    for end in range(len(array) - 1, 0, -1):
+        max_index = 0
+        for i in range(1, end + 1):
+            if array[i] > array[max_index]:
+                max_index = i
+        if max_index != end:
+            if max_index != 0:
+                flip(array, 0, max_index)  # largest to the top
+            flip(array, 0, end)  # top to the bottom of the unsorted part
+    return array
+
+
+def flip(array, left, right):
+    while left <= right:
+        array[left], array[right] = array[right], array[left]
+        left += 1
+        right -= 1
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="pancakeSort.js"
+function pancakeSort(array) {
+  for (let end = array.length - 1; end >= 1; end--) {
+    let maxIndex = 0;
+    for (let i = 1; i <= end; i++) {
+      if (array[i] > array[maxIndex]) {
+        maxIndex = i;
+      }
+    }
+    if (maxIndex !== end) {
+      if (maxIndex !== 0) {
+        flip(array, 0, maxIndex); // largest to the top
+      }
+      flip(array, 0, end); // top to the bottom of the unsorted part
+    }
+  }
+  return array;
+}
+
+function flip(array, left, right) {
+  while (left <= right) {
+    [array[left], array[right]] = [array[right], array[left]];
+    left++;
+    right--;
+  }
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="pancake_sort.rs"
+fn pancake_sort(array: &mut [i32]) {
+    for end in (1..array.len()).rev() {
+        let mut max_index = 0;
+        for i in 1..=end {
+            if array[i] > array[max_index] {
+                max_index = i;
+            }
+        }
+        if max_index != end {
+            if max_index != 0 {
+                flip(array, 0, max_index); // largest to the top
+            }
+            flip(array, 0, end); // top to the bottom of the unsorted part
+        }
+    }
+}
+
+fn flip(array: &mut [i32], left: usize, right: usize) {
+    array[left..=right].reverse();
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="PancakeSort.java"
+		description="The complete PancakeSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/PancakeSort.java"
+	/>
+	<LinkCard
+		title="PancakeSortTest.java"
+		description="The unit tests for the PancakeSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/PancakeSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Pancake Sort sorts using only **prefix flips**: reversals of the top of the stack, like flipping pancakes with a spatula.
+- Each round flips the largest unsorted pancake to the top, then flips the whole unsorted part to carry it to the bottom, using at most 2n - 3 flips in total.
+- After each round, the largest remaining value is in its final place at the bottom, and the unsorted stack shrinks by one.
+- It needs O(n) flips but O(n²) comparisons and moves, uses O(1) extra space, and is **in place** but **not stable**.
+- The Java code reverses a middle segment instead of a prefix; it sorts correctly but isn't a true pancake sort. For real data, use an O(n log n) sort such as `Arrays.sort()`.

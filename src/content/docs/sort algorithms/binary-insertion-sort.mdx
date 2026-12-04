@@ -3,7 +3,15 @@ title: Binary Insertion Sort
 description: "Insertion sort that uses binary search to find each position."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Binary Insertion Sort is a **comparison sort** and a variant of insertion sort. Like insertion sort, it takes the values one by one and inserts each into the sorted part on the left. The difference is how it finds the place: instead of comparing backwards one value at a time, it uses a **binary search** on the sorted part.
+
+## The Mechanics
+
+Binary Insertion Sort starts with the second value. It takes the value out as `temp` and searches the sorted part to its left. The search looks at the middle value of the range: if `temp` is smaller, its place is in the left half; otherwise it is in the right half. The range halves with every comparison, until it is empty, and then `low` is the index where `temp` belongs.
+
+Every value from `low` up to the old position of `temp` then moves one place right, and `temp` is written into the free position. The sorted part has grown by one. The same steps repeat for every value up to the end of the array, and when the last value has been inserted, the whole array is sorted.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="Yes" variant="success" /> When the search places each element after equal ones |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Binary Insertion Sort starts with the second value. It takes the value out as `temp` and searches the sorted part to its left. The search looks at the middle value of the range: if `temp` is smaller, its place is in the left half; otherwise it is in the right half. The range halves with every comparison, until it is empty, and then `low` is the index where `temp` belongs.
+### Programming Languages
 
-Every value from `low` up to the old position of `temp` then moves one place right, and `temp` is written into the free position. The sorted part has grown by one. The same steps repeat for every value up to the end of the array, and when the last value has been inserted, the whole array is sorted.
+The Pseudo Code tab describes the steps of Binary Insertion Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Binary Insertion Sort (pseudo code)"
 sort(array):
@@ -59,3 +70,160 @@ After each round, `array[0 .. i]` holds the first `i + 1` values in sorted order
 :::note
 When the search ends, `low` is the first position whose value is **larger** than `temp`, or `i` if there is none. Values equal to `temp` send the search right, so `temp` lands after them, and equal values keep their original order.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="BinaryInsertionSort.java"
+public class BinaryInsertionSort {
+
+    public static int[] sort(int[] array) {
+        for (int i = 1; i <= array.length - 1; i++) {
+            int temp = array[i];
+            int low = 0;
+            int high = i - 1;
+            while (low <= high) {
+                int mid = (low + high) / 2;
+                if (temp < array[mid]) {
+                    high = mid - 1;
+                } else {
+                    low = mid + 1;
+                }
+            }
+            for (int j = i; j >= low + 1; j--) {
+                array[j] = array[j - 1];
+            }
+            array[low] = temp;
+        }
+        return array;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="binary_insertion_sort.cpp"
+#include <vector>
+
+void binaryInsertionSort(std::vector<int>& array) {
+    int n = array.size();
+    for (int i = 1; i <= n - 1; i++) {
+        int temp = array[i];
+        int low = 0;
+        int high = i - 1;
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            if (temp < array[mid]) {
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+        for (int j = i; j >= low + 1; j--) {
+            array[j] = array[j - 1];
+        }
+        array[low] = temp;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="binary_insertion_sort.py"
+def binary_insertion_sort(array):
+    for i in range(1, len(array)):
+        temp = array[i]
+        low, high = 0, i - 1
+        while low <= high:
+            mid = (low + high) // 2
+            if temp < array[mid]:
+                high = mid - 1
+            else:
+                low = mid + 1
+        for j in range(i, low, -1):
+            array[j] = array[j - 1]
+        array[low] = temp
+    return array
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="binaryInsertionSort.js"
+function binaryInsertionSort(array) {
+  for (let i = 1; i <= array.length - 1; i++) {
+    const temp = array[i];
+    let low = 0;
+    let high = i - 1;
+    while (low <= high) {
+      const mid = Math.floor((low + high) / 2);
+      if (temp < array[mid]) {
+        high = mid - 1;
+      } else {
+        low = mid + 1;
+      }
+    }
+    for (let j = i; j >= low + 1; j--) {
+      array[j] = array[j - 1];
+    }
+    array[low] = temp;
+  }
+  return array;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="binary_insertion_sort.rs"
+fn binary_insertion_sort(array: &mut [i32]) {
+    for i in 1..array.len() {
+        let temp = array[i];
+        let mut low: isize = 0;
+        let mut high: isize = i as isize - 1;
+        while low <= high {
+            let mid = (low + high) / 2;
+            if temp < array[mid as usize] {
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+        let low = low as usize;
+        for j in (low + 1..=i).rev() {
+            array[j] = array[j - 1];
+        }
+        array[low] = temp;
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="BinaryInsertionSort.java"
+		description="The complete BinaryInsertionSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/BinaryInsertionSort.java"
+	/>
+	<LinkCard
+		title="BinaryInsertionSortTest.java"
+		description="The unit tests for the BinaryInsertionSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/BinaryInsertionSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Binary Insertion Sort is an **insertion sort** that finds each insertion point with a **binary search** on the sorted part.
+- This implementation searches with `low`, `high` and `mid`, **shifts** the larger values one place right, and inserts `temp` at `low`.
+- After each round, `array[0 .. i]` is sorted, and equal values keep their order because ties send the search to the right.
+- It makes only O(n log n) comparisons, but still O(n²) moves, so it runs in O(n²) time with O(1) extra space, and is **stable** and **in place**.
+- Choose it over plain insertion sort when comparisons are expensive. For large arrays, use an O(n log n) sort such as merge sort, or `Arrays.sort()`, whose TimSort for object arrays uses binary insertion sort for its small runs.

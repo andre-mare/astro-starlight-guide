@@ -3,7 +3,15 @@ title: Strand Sort
 description: "Pulls out sorted sublists and merges them."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Strand Sort is a **comparison sort** that pulls sorted **strands** out of a list and merges them. Each pass walks through the values that are left, keeps every value that is not smaller than the last one it kept, and so pulls out one increasing sequence. That strand is merged into the result, and the passes repeat until the list is empty.
+
+## The Mechanics
+
+Strand Sort starts with a copy of the array as a list and an empty result. Each pass starts a new strand with the first value left in the list and removes it. Then it walks through the rest of the list: a value that is not smaller than the strand's current end is removed and added to the strand, and a smaller value is skipped and stays for a later pass. At the end of the pass, the strand is an increasing sequence.
+
+The strand is merged into the result: at every step the smaller of the two front values is taken, so the result stays sorted. The passes repeat until the list is empty. Every value has then been in exactly one strand and merged into the result, so the result is the sorted array.
 
 ## Performance Characteristics
 
@@ -29,11 +37,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="No" variant="caution" /> |
 | Stable   | <Badge text="Yes" variant="success" /> Strands and merges keep equal elements in order |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Strand Sort starts with a copy of the array as a list and an empty result. Each pass starts a new strand with the first value left in the list and removes it. Then it walks through the rest of the list: a value that is not smaller than the strand's current end is removed and added to the strand, and a smaller value is skipped and stays for a later pass. At the end of the pass, the strand is an increasing sequence.
+### Programming Languages
 
-The strand is merged into the result: at every step the smaller of the two front values is taken, so the result stays sorted. The passes repeat until the list is empty. Every value has then been in exactly one strand and merged into the result, so the result is the sorted array.
+The Pseudo Code tab describes the steps of Strand Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Strand Sort (pseudo code)"
 sort(array):
@@ -58,3 +69,260 @@ After each pass, the result holds every value removed so far, in sorted order.
 :::note
 When a value is removed from the list, `i` is **not** increased: the next value has just moved into position `i`. Only skipping a value moves `i` forward. Getting this wrong skips every value right after a removed one.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="StrandSort.java"
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+
+public class StrandSort {
+
+    public static int[] sort(int[] array) {
+        LinkedList<Integer> list = new LinkedList<>();
+        for (int value : array) {
+            list.add(value);
+        }
+        List<Integer> result = new ArrayList<>();
+        while (!list.isEmpty()) {
+            List<Integer> strand = new ArrayList<>();
+            strand.add(list.removeFirst());
+            int i = 0;
+            while (i < list.size()) {
+                if (strand.get(strand.size() - 1) <= list.get(i)) {
+                    strand.add(list.remove(i));
+                } else {
+                    i++;
+                }
+            }
+            result = merge(result, strand);
+        }
+        for (int k = 0; k < array.length; k++) {
+            array[k] = result.get(k);
+        }
+        return array;
+    }
+
+    private static List<Integer> merge(List<Integer> left, List<Integer> right) {
+        List<Integer> merged = new ArrayList<>();
+        int i = 0;
+        int j = 0;
+        while (i < left.size() && j < right.size()) {
+            if (left.get(i) <= right.get(j)) { // left first on ties
+                merged.add(left.get(i++));
+            } else {
+                merged.add(right.get(j++));
+            }
+        }
+        while (i < left.size()) {
+            merged.add(left.get(i++));
+        }
+        while (j < right.size()) {
+            merged.add(right.get(j++));
+        }
+        return merged;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="strand_sort.cpp"
+#include <list>
+#include <vector>
+
+std::vector<int> merge(const std::vector<int>& left, const std::vector<int>& right) {
+    std::vector<int> merged;
+    size_t i = 0;
+    size_t j = 0;
+    while (i < left.size() && j < right.size()) {
+        if (left[i] <= right[j]) { // left first on ties
+            merged.push_back(left[i++]);
+        } else {
+            merged.push_back(right[j++]);
+        }
+    }
+    while (i < left.size()) {
+        merged.push_back(left[i++]);
+    }
+    while (j < right.size()) {
+        merged.push_back(right[j++]);
+    }
+    return merged;
+}
+
+void strandSort(std::vector<int>& array) {
+    std::list<int> list(array.begin(), array.end());
+    std::vector<int> result;
+    while (!list.empty()) {
+        std::vector<int> strand = {list.front()};
+        list.pop_front();
+        auto it = list.begin();
+        while (it != list.end()) {
+            if (strand.back() <= *it) {
+                strand.push_back(*it);
+                it = list.erase(it);
+            } else {
+                ++it;
+            }
+        }
+        result = merge(result, strand);
+    }
+    array = result;
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="strand_sort.py"
+def strand_sort(array):
+    lst = list(array)
+    result = []
+    while lst:
+        strand = [lst.pop(0)]
+        i = 0
+        while i < len(lst):
+            if strand[-1] <= lst[i]:
+                strand.append(lst.pop(i))
+            else:
+                i += 1
+        result = merge(result, strand)
+    array[:] = result
+    return array
+
+
+def merge(left, right):
+    merged = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:  # left first on ties
+            merged.append(left[i])
+            i += 1
+        else:
+            merged.append(right[j])
+            j += 1
+    merged.extend(left[i:])
+    merged.extend(right[j:])
+    return merged
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="strandSort.js"
+function strandSort(array) {
+  const list = [...array];
+  let result = [];
+  while (list.length > 0) {
+    const strand = [list.shift()];
+    let i = 0;
+    while (i < list.length) {
+      if (strand[strand.length - 1] <= list[i]) {
+        strand.push(list.splice(i, 1)[0]);
+      } else {
+        i++;
+      }
+    }
+    result = merge(result, strand);
+  }
+  for (let k = 0; k < array.length; k++) {
+    array[k] = result[k];
+  }
+  return array;
+}
+
+function merge(left, right) {
+  const merged = [];
+  let i = 0;
+  let j = 0;
+  while (i < left.length && j < right.length) {
+    if (left[i] <= right[j]) { // left first on ties
+      merged.push(left[i++]);
+    } else {
+      merged.push(right[j++]);
+    }
+  }
+  while (i < left.length) {
+    merged.push(left[i++]);
+  }
+  while (j < right.length) {
+    merged.push(right[j++]);
+  }
+  return merged;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="strand_sort.rs"
+use std::collections::VecDeque;
+
+fn strand_sort(array: &mut [i32]) {
+    let mut list: VecDeque<i32> = array.iter().copied().collect();
+    let mut result: Vec<i32> = Vec::new();
+    while let Some(first) = list.pop_front() {
+        let mut strand = vec![first];
+        let mut i = 0;
+        while i < list.len() {
+            if *strand.last().unwrap() <= list[i] {
+                strand.push(list.remove(i).unwrap());
+            } else {
+                i += 1;
+            }
+        }
+        result = merge(&result, &strand);
+    }
+    array.copy_from_slice(&result);
+}
+
+fn merge(left: &[i32], right: &[i32]) -> Vec<i32> {
+    let mut merged = Vec::with_capacity(left.len() + right.len());
+    let (mut i, mut j) = (0, 0);
+    while i < left.len() && j < right.len() {
+        if left[i] <= right[j] {
+            // left first on ties
+            merged.push(left[i]);
+            i += 1;
+        } else {
+            merged.push(right[j]);
+            j += 1;
+        }
+    }
+    merged.extend_from_slice(&left[i..]);
+    merged.extend_from_slice(&right[j..]);
+    merged
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="StrandSort.java"
+		description="The complete StrandSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/StrandSort.java"
+	/>
+	<LinkCard
+		title="StrandSortTest.java"
+		description="The unit tests for the StrandSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/StrandSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Strand Sort is a **comparison sort** that repeatedly pulls an increasing **strand** out of the list and **merges** it into the sorted result.
+- This implementation builds each strand greedily in one pass over an `ArrayList`, removing the values it takes, and merges with a stable, left-first merge.
+- After each pass, the result holds every value taken so far, in sorted order; when the list is empty, it holds them all.
+- It runs in O(n) on sorted input with a linked list but O(n²) in general, needs O(n) extra space, and is **stable** but **not in place**. This class requires Java 21.
+- Use it on linked lists with long sorted runs. For general data, [Merge Sort](/astro-starlight-guide/sort-algorithms/merge-sort/) uses the same merge with a guaranteed O(n log n), and `Arrays.sort()` is faster still.

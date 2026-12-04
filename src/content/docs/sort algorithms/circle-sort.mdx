@@ -3,7 +3,15 @@ title: Circle Sort
 description: "Recursively swaps elements in a circle pattern."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Circle Sort is a recursive **comparison sort** that compares values in **circles**. It takes a range, compares its first value with its last, the second with the second-to-last, and so on towards the middle, swapping any pair that is out of order, like folding the range in half. Then it does the same for both halves, recursively. Whole passes repeat until one pass makes no swap.
+
+## The Mechanics
+
+Circle Sort looks at the whole array. It compares the first value with the last, the second with the second-to-last, and so on, moving both ends towards the middle, and swaps each pair whose left value is larger. If the range has an odd length, the pointers meet on the middle value, which is compared with its right neighbour. Then the range is split in half, and both halves are handled the same way, recursively, until the ranges hold a single value.
+
+That is one pass. Each pass moves large values to the right and small values to the left over long distances, but it doesn't guarantee a sorted array. So the pass is repeated, and every pass reports whether it swapped anything. When a whole pass makes no swap, every compared pair is in order, and the array is sorted.
 
 ## Performance Characteristics
 
@@ -29,11 +37,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="No" variant="caution" /> Swapping across the circle can reorder equal elements |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Circle Sort looks at the whole array. It compares the first value with the last, the second with the second-to-last, and so on, moving both ends towards the middle, and swaps each pair whose left value is larger. If the range has an odd length, the pointers meet on the middle value, which is compared with its right neighbour. Then the range is split in half, and both halves are handled the same way, recursively, until the ranges hold a single value.
+### Programming Languages
 
-That is one pass. Each pass moves large values to the right and small values to the left over long distances, but it doesn't guarantee a sorted array. So the pass is repeated, and every pass reports whether it swapped anything. When a whole pass makes no swap, every compared pair is in order, and the array is sorted.
+The Pseudo Code tab describes the steps of Circle Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Circle Sort (pseudo code)"
 sort(array):
@@ -60,3 +71,234 @@ When a pass makes no swap, every pair it compares is in order, including every p
 :::note
 The extra comparison `array[low] > array[high + 1]` only happens when the range has an odd length. The two pointers then meet on the middle value, which has no partner of its own, so it is compared with its right neighbour instead.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="CircleSort.java"
+public class CircleSort {
+
+    public static int[] sort(int[] array) {
+        if (array.length == 0) {
+            return array;
+        }
+        while (doSort(array, 0, array.length - 1)) {
+            // repeat until a pass makes no swap
+        }
+        return array;
+    }
+
+    private static boolean doSort(int[] array, int left, int right) {
+        if (left == right) {
+            return false;
+        }
+        boolean swapped = false;
+        int low = left;
+        int high = right;
+        while (low < high) {
+            if (array[low] > array[high]) {
+                swap(array, low, high);
+                swapped = true;
+            }
+            low++;
+            high--;
+        }
+        if (low == high && array[low] > array[high + 1]) {
+            swap(array, low, high + 1);
+            swapped = true;
+        }
+        int mid = left + (right - left) / 2;
+        boolean leftSwapped = doSort(array, left, mid);
+        boolean rightSwapped = doSort(array, mid + 1, right);
+        return swapped || leftSwapped || rightSwapped;
+    }
+
+    private static void swap(int[] array, int i, int j) {
+        int temp = array[i];
+        array[i] = array[j];
+        array[j] = temp;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="circle_sort.cpp"
+#include <utility>
+#include <vector>
+
+bool doSort(std::vector<int>& array, int left, int right) {
+    if (left == right) {
+        return false;
+    }
+    bool swapped = false;
+    int low = left;
+    int high = right;
+    while (low < high) {
+        if (array[low] > array[high]) {
+            std::swap(array[low], array[high]);
+            swapped = true;
+        }
+        low++;
+        high--;
+    }
+    if (low == high && array[low] > array[high + 1]) {
+        std::swap(array[low], array[high + 1]);
+        swapped = true;
+    }
+    int mid = left + (right - left) / 2;
+    bool leftSwapped = doSort(array, left, mid);
+    bool rightSwapped = doSort(array, mid + 1, right);
+    return swapped || leftSwapped || rightSwapped;
+}
+
+void circleSort(std::vector<int>& array) {
+    if (array.empty()) {
+        return;
+    }
+    while (doSort(array, 0, (int) array.size() - 1)) {
+        // repeat until a pass makes no swap
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="circle_sort.py"
+def circle_sort(array):
+    if not array:
+        return array
+    while do_sort(array, 0, len(array) - 1):
+        pass  # repeat until a pass makes no swap
+    return array
+
+
+def do_sort(array, left, right):
+    if left == right:
+        return False
+    swapped = False
+    low, high = left, right
+    while low < high:
+        if array[low] > array[high]:
+            array[low], array[high] = array[high], array[low]
+            swapped = True
+        low += 1
+        high -= 1
+    if low == high and array[low] > array[high + 1]:
+        array[low], array[high + 1] = array[high + 1], array[low]
+        swapped = True
+    mid = left + (right - left) // 2
+    left_swapped = do_sort(array, left, mid)
+    right_swapped = do_sort(array, mid + 1, right)
+    return swapped or left_swapped or right_swapped
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="circleSort.js"
+function circleSort(array) {
+  if (array.length === 0) {
+    return array;
+  }
+  while (doSort(array, 0, array.length - 1)) {
+    // repeat until a pass makes no swap
+  }
+  return array;
+}
+
+function doSort(array, left, right) {
+  if (left === right) {
+    return false;
+  }
+  let swapped = false;
+  let low = left;
+  let high = right;
+  while (low < high) {
+    if (array[low] > array[high]) {
+      [array[low], array[high]] = [array[high], array[low]];
+      swapped = true;
+    }
+    low++;
+    high--;
+  }
+  if (low === high && array[low] > array[high + 1]) {
+    [array[low], array[high + 1]] = [array[high + 1], array[low]];
+    swapped = true;
+  }
+  const mid = left + Math.floor((right - left) / 2);
+  const leftSwapped = doSort(array, left, mid);
+  const rightSwapped = doSort(array, mid + 1, right);
+  return swapped || leftSwapped || rightSwapped;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="circle_sort.rs"
+fn circle_sort(array: &mut [i32]) {
+    if array.is_empty() {
+        return;
+    }
+    let right = array.len() - 1;
+    while do_sort(array, 0, right) {
+        // repeat until a pass makes no swap
+    }
+}
+
+fn do_sort(array: &mut [i32], left: usize, right: usize) -> bool {
+    if left == right {
+        return false;
+    }
+    let mut swapped = false;
+    let mut low = left;
+    let mut high = right;
+    while low < high {
+        if array[low] > array[high] {
+            array.swap(low, high);
+            swapped = true;
+        }
+        low += 1;
+        high -= 1;
+    }
+    if low == high && array[low] > array[high + 1] {
+        array.swap(low, high + 1);
+        swapped = true;
+    }
+    let mid = left + (right - left) / 2;
+    let left_swapped = do_sort(array, left, mid);
+    let right_swapped = do_sort(array, mid + 1, right);
+    swapped || left_swapped || right_swapped
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="CircleSort.java"
+		description="The complete CircleSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/CircleSort.java"
+	/>
+	<LinkCard
+		title="CircleSortTest.java"
+		description="The unit tests for the CircleSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/CircleSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Circle Sort compares the **ends of a range inwards**, swapping out-of-order pairs, then does the same for **both halves**, recursively.
+- This implementation repeats full passes until one reports **no swap**, and compares the middle value of an odd-length range with its right neighbour.
+- A pass without any swap proves every compared pair is in order, including all neighbouring pairs, so the array is sorted.
+- It costs O(n log n) per pass, runs in one pass on sorted input and about O(n log² n) on random input, needs O(log n) stack space, and is **in place** but **not stable**.
+- It is a neat recursive puzzle more than a practical sort; for real data, use `Arrays.sort()`.

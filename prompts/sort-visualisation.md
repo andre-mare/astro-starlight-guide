@@ -59,32 +59,31 @@ Use the same values in light and dark mode. The **Show Code** button keeps its h
 
 ## What to adapt to {{ALGORITHM}}
 
-1. **The trace.** Write `trace(values)` so it follows the pseudo code in the page's "Algorithm (Pseudo Code)" section step by step, not a textbook variant. Record a snapshot for every comparison, swap or move, and every structural step the pseudo code has (a pass, a merge, a gap change, a recursive call).
+1. **The trace.** Write `trace(values)` so it follows the pseudo code in the page's "Source Code" section step by step, not a textbook variant. Record a snapshot for every comparison, swap or move, and every structural step the pseudo code has (a pass, a merge, a gap change, a recursive call).
 2. **The highlighted states.** Map the algorithm's roles onto the five states above. For example, Merge Sort has no pivot, so use orange for the element being placed or leave it unused. Drop states the algorithm doesn't have, and keep the legend in sync with the states actually used.
 3. **The pointer markers.** Replace L/R with the algorithm's own indices (such as `i`/`j`, `gap` or `lo`/`hi`), or remove them if there are none.
 4. **The counters.** Keep `comparisons · swaps` when they make sense. Use the algorithm's natural measures otherwise, for example `comparisons · writes` for Merge Sort, Insertion Sort or Cycle Sort.
 5. **The status captions.** Make them short, lowercase and specific, in the same style as Quick Sort: `left: 14 ≥ 11, stop`, `swap 14 and 3`, `sort the left part 0–8`, `sorted · 92 comparisons · 41 swaps`.
-6. **The code panel.** Copy the pseudo code exactly from the page's "Algorithm (Pseudo Code)" section into `CODE`, with a key on each line. Every snapshot sets `keys`, and every step except the final one must highlight at least one existing line. Title the panel `{{ALGORITHM}} (pseudo code)` and show the variables that matter for this algorithm in its header.
+6. **The code panel.** Copy the pseudo code exactly from the page's "Source Code" section into `CODE`, with a key on each line. Every snapshot sets `keys`, and every step except the final one must highlight at least one existing line. Title the panel `{{ALGORITHM}} (pseudo code)` and show the variables that matter for this algorithm in its header.
 7. **The subtitle.** Write one sentence describing what the algorithm does.
 8. **The presets.** Keep shuffled / reversed / nearly sorted with values 1..n. If the algorithm only works on special input (such as unique values, non-negative integers, a power-of-two length or three distinct values), make the generator produce valid input and mention the limit in the subtitle.
 
 ## The page section
 
-Add a `## Visualization` section as the **first** section of the page, before "Performance Characteristics":
+Place the visualiser at the end of the "The Mechanics" section, directly below its text and before "Performance Characteristics". It gets no heading of its own and no introductory sentence:
 
 ```mdx
 import {{PASCAL}}Visualizer from '../../../components/{{PASCAL}}Visualizer.astro';
 
-## Visualization
+## The Mechanics
 
-One or two sentences: what the visualisation runs (the values 1 to 20, one step at a time) and the key idea to watch for in this algorithm.
+…the existing paragraphs…
 
 <{{PASCAL}}Visualizer />
 ```
 
 - Put the import directly under the existing `@astrojs/starlight/components` import.
 - Don't add a bullet list explaining the controls.
-- Don't add a Java Code section.
 - Don't change the other sections of the page.
 
 ## Verify before reporting back
@@ -95,6 +94,6 @@ One or two sentences: what the visualisation runs (the values 1 to 20, one step 
    - Every step except the final one highlights at least one key that exists in `CODE`.
    - The step count stays reasonable. Report the maximum. If it goes far over about 1,500 at size 40, say so and suggest a smaller default size.
 3. Run `npx astro build` from the project root and confirm it builds without errors.
-4. Check `npx astro dev status`, and start the dev server with `astro dev --background` if it isn't running. Then give me the link: `http://localhost:4321/astro-starlight-guide/sort-algorithms/{{SLUG}}/#visualization`.
+4. Check `npx astro dev status`, and start the dev server with `astro dev --background` if it isn't running. Then give me the link: `http://localhost:4321/astro-starlight-guide/sort-algorithms/{{SLUG}}/#the-mechanics`.
 
 In your summary, say how the algorithm's roles map to the colours, and name any input limits you added.

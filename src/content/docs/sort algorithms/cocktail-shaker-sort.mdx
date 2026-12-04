@@ -3,7 +3,15 @@ title: Cocktail Shaker Sort
 description: "Bubble sort that passes in both directions."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Cocktail Shaker Sort is a **comparison sort** and a two-way variant of bubble sort. Bubble sort only walks the array from left to right. Cocktail Shaker Sort alternates: a **forward pass** carries the largest value to the right end, then a **backward pass** carries the smallest value to the left end, like a cocktail shaker going back and forth.
+
+## The Mechanics
+
+Cocktail Shaker Sort starts with the whole array as the unsorted range. The forward pass walks from `left` to `right`, compares each pair of neighbours, and swaps them when the right one is smaller. The largest value is carried along to the end of the range. The position of the last swap becomes the new `right`: everything after it was not touched, so it is already in its final place.
+
+The backward pass then walks from `right` down to `left` and does the same in the other direction, carrying the smallest value to the front; the position of its last swap becomes the new `left`. The passes keep alternating, and the unsorted range shrinks from both sides. When a pass makes no swaps, `right` or `left` jumps all the way to the other boundary, the range is empty, and the array is sorted.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="Yes" variant="success" /> Only adjacent elements that are out of order are swapped |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Cocktail Shaker Sort starts with the whole array as the unsorted range. The forward pass walks from `left` to `right`, compares each pair of neighbours, and swaps them when the right one is smaller. The largest value is carried along to the end of the range. The position of the last swap becomes the new `right`: everything after it was not touched, so it is already in its final place.
+### Programming Languages
 
-The backward pass then walks from `right` down to `left` and does the same in the other direction, carrying the smallest value to the front; the position of its last swap becomes the new `left`. The passes keep alternating, and the unsorted range shrinks from both sides. When a pass makes no swaps, `right` or `left` jumps all the way to the other boundary, the range is empty, and the array is sorted.
+The Pseudo Code tab describes the steps of Cocktail Shaker Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Cocktail Shaker Sort (pseudo code)"
 sort(array):
@@ -64,3 +75,222 @@ After each round, every value before `left` and after `right` is in its final pl
 :::note
 The two passes return different ends of their last swapped pair. The forward pass returns `i`, the **left** index of the pair, because the value at `i + 1` is final. The backward pass returns `i`, the **right** index of the pair, because the value at `i - 1` is final. Mixing them up would either skip an unsorted value or recheck a sorted one.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="CocktailShakerSort.java"
+public class CocktailShakerSort {
+
+    public static int[] sort(int[] array) {
+        int left = 0;
+        int right = array.length - 1;
+        while (left < right) {
+            right = performForwardPass(array, left, right);
+            left = performBackwardPass(array, left, right);
+        }
+        return array;
+    }
+
+    private static int performForwardPass(int[] array, int left, int right) {
+        int last = left;
+        for (int i = left; i <= right - 1; i++) {
+            if (array[i + 1] < array[i]) {
+                swap(array, i, i + 1);
+                last = i;
+            }
+        }
+        return last;
+    }
+
+    private static int performBackwardPass(int[] array, int left, int right) {
+        int last = right;
+        for (int i = right; i >= left + 1; i--) {
+            if (array[i] < array[i - 1]) {
+                swap(array, i - 1, i);
+                last = i;
+            }
+        }
+        return last;
+    }
+
+    private static void swap(int[] array, int i, int j) {
+        int temp = array[i];
+        array[i] = array[j];
+        array[j] = temp;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="cocktail_shaker_sort.cpp"
+#include <utility>
+#include <vector>
+
+int performForwardPass(std::vector<int>& array, int left, int right) {
+    int last = left;
+    for (int i = left; i <= right - 1; i++) {
+        if (array[i + 1] < array[i]) {
+            std::swap(array[i], array[i + 1]);
+            last = i;
+        }
+    }
+    return last;
+}
+
+int performBackwardPass(std::vector<int>& array, int left, int right) {
+    int last = right;
+    for (int i = right; i >= left + 1; i--) {
+        if (array[i] < array[i - 1]) {
+            std::swap(array[i - 1], array[i]);
+            last = i;
+        }
+    }
+    return last;
+}
+
+void cocktailShakerSort(std::vector<int>& array) {
+    int left = 0;
+    int right = (int) array.size() - 1;
+    while (left < right) {
+        right = performForwardPass(array, left, right);
+        left = performBackwardPass(array, left, right);
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="cocktail_shaker_sort.py"
+def cocktail_shaker_sort(array):
+    left, right = 0, len(array) - 1
+    while left < right:
+        right = perform_forward_pass(array, left, right)
+        left = perform_backward_pass(array, left, right)
+    return array
+
+
+def perform_forward_pass(array, left, right):
+    last = left
+    for i in range(left, right):
+        if array[i + 1] < array[i]:
+            array[i], array[i + 1] = array[i + 1], array[i]
+            last = i
+    return last
+
+
+def perform_backward_pass(array, left, right):
+    last = right
+    for i in range(right, left, -1):
+        if array[i] < array[i - 1]:
+            array[i - 1], array[i] = array[i], array[i - 1]
+            last = i
+    return last
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="cocktailShakerSort.js"
+function cocktailShakerSort(array) {
+  let left = 0;
+  let right = array.length - 1;
+  while (left < right) {
+    right = performForwardPass(array, left, right);
+    left = performBackwardPass(array, left, right);
+  }
+  return array;
+}
+
+function performForwardPass(array, left, right) {
+  let last = left;
+  for (let i = left; i <= right - 1; i++) {
+    if (array[i + 1] < array[i]) {
+      [array[i], array[i + 1]] = [array[i + 1], array[i]];
+      last = i;
+    }
+  }
+  return last;
+}
+
+function performBackwardPass(array, left, right) {
+  let last = right;
+  for (let i = right; i >= left + 1; i--) {
+    if (array[i] < array[i - 1]) {
+      [array[i - 1], array[i]] = [array[i], array[i - 1]];
+      last = i;
+    }
+  }
+  return last;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="cocktail_shaker_sort.rs"
+fn cocktail_shaker_sort(array: &mut [i32]) {
+    if array.len() < 2 {
+        return;
+    }
+    let mut left = 0;
+    let mut right = array.len() - 1;
+    while left < right {
+        right = perform_forward_pass(array, left, right);
+        left = perform_backward_pass(array, left, right);
+    }
+}
+
+fn perform_forward_pass(array: &mut [i32], left: usize, right: usize) -> usize {
+    let mut last = left;
+    for i in left..right {
+        if array[i + 1] < array[i] {
+            array.swap(i, i + 1);
+            last = i;
+        }
+    }
+    last
+}
+
+fn perform_backward_pass(array: &mut [i32], left: usize, right: usize) -> usize {
+    let mut last = right;
+    for i in (left + 1..=right).rev() {
+        if array[i] < array[i - 1] {
+            array.swap(i - 1, i);
+            last = i;
+        }
+    }
+    last
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="CocktailShakerSort.java"
+		description="The complete CocktailShakerSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/CocktailShakerSort.java"
+	/>
+	<LinkCard
+		title="CocktailShakerSortTest.java"
+		description="The unit tests for the CocktailShakerSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/CocktailShakerSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Cocktail Shaker Sort is a **two-way bubble sort**: forward passes carry the largest value right, and backward passes carry the smallest value left.
+- This implementation uses **last-swap boundaries**: each pass returns where it last swapped, and `right` and `left` jump there, skipping any stretch that is already in order.
+- After each round, the values outside `[left .. right]` are in their final places, and a pass without a swap closes the range.
+- It runs in O(n) on sorted input and O(n²) otherwise, needs O(1) extra space, and is **stable** and **in place**.
+- It moves turtles much faster than [Bubble Sort](/astro-starlight-guide/sort-algorithms/bubble-sort/), but for real data an O(n log n) sort, or insertion sort for tiny arrays, is the better choice.

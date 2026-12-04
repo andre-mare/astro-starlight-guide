@@ -3,7 +3,15 @@ title: Tree Sort
 description: "Sorting by inserting into a binary search tree."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Tree Sort is a **comparison sort** built on a data structure. It inserts every value into a **binary search tree** (BST), and then reads the tree back with an **in-order traversal**, which visits the values in sorted order.
+
+## The Mechanics
+
+Tree Sort starts with an empty tree and inserts the values one by one, in their original order. Each value starts at the root and walks down: at every node, it goes left if it is smaller than the node and right if it is larger. When the walk reaches an empty spot, the value becomes a new node there. Two equal values are told apart by their position in the input, so the later one always goes to the right of the earlier one.
+
+When every value is in the tree, an in-order traversal reads it back: for each node, first everything in its left subtree, then the node, then everything in its right subtree. Because smaller values are always on the left, this visits all values from smallest to largest, and the sorted list is copied back into the array.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="No" variant="caution" /> |
 | Stable   | <Badge text="Yes" variant="success" /> When equal values are inserted into the right subtree |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Tree Sort starts with an empty tree and inserts the values one by one, in their original order. Each value starts at the root and walks down: at every node, it goes left if it is smaller than the node and right if it is larger. When the walk reaches an empty spot, the value becomes a new node there. Two equal values are told apart by their position in the input, so the later one always goes to the right of the earlier one.
+### Programming Languages
 
-When every value is in the tree, an in-order traversal reads it back: for each node, first everything in its left subtree, then the node, then everything in its right subtree. Because smaller values are always on the left, this visits all values from smallest to largest, and the sorted list is copied back into the array.
+The Pseudo Code tab describes the steps of Tree Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Tree Sort (pseudo code)"
 sort(array):
@@ -65,3 +76,286 @@ At every node of the tree, all values in the left subtree are smaller and all va
 :::note
 `insert` does nothing when `data` equals `node.data`: a plain BST silently drops duplicates. That is why the values are wrapped with their position first. Without it, sorting `[2, 1, 2]` would return `[1, 2]`.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="TreeSort.java"
+import java.util.ArrayList;
+import java.util.List;
+
+public class TreeSort {
+
+    // the position makes equal values distinct, so duplicates are kept
+    private record Data(int value, int position) implements Comparable<Data> {
+        public int compareTo(Data other) {
+            if (value != other.value) {
+                return Integer.compare(value, other.value);
+            }
+            return Integer.compare(position, other.position);
+        }
+    }
+
+    private static class Node {
+        Data data;
+        Node left;
+        Node right;
+
+        Node(Data data) {
+            this.data = data;
+        }
+    }
+
+    public static int[] sort(int[] array) {
+        Node root = null;
+        for (int position = 0; position < array.length; position++) {
+            root = insert(root, new Data(array[position], position));
+        }
+        List<Data> sortedList = new ArrayList<>();
+        inOrderSort(root, sortedList);
+        for (int i = 0; i < array.length; i++) {
+            array[i] = sortedList.get(i).value();
+        }
+        return array;
+    }
+
+    private static Node insert(Node node, Data data) {
+        if (node == null) {
+            return new Node(data);
+        }
+        if (data.compareTo(node.data) < 0) {
+            node.left = insert(node.left, data);
+        } else if (data.compareTo(node.data) > 0) {
+            node.right = insert(node.right, data);
+        }
+        return node;
+    }
+
+    private static void inOrderSort(Node node, List<Data> list) {
+        if (node == null) {
+            return;
+        }
+        inOrderSort(node.left, list);
+        list.add(node.data);
+        inOrderSort(node.right, list);
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="tree_sort.cpp"
+#include <memory>
+#include <utility>
+#include <vector>
+
+// (value, position): the position makes equal values distinct, so duplicates are kept
+using Data = std::pair<int, int>;
+
+struct Node {
+    Data data;
+    std::unique_ptr<Node> left;
+    std::unique_ptr<Node> right;
+    explicit Node(Data d) : data(d) {}
+};
+
+std::unique_ptr<Node> insert(std::unique_ptr<Node> node, Data data) {
+    if (!node) {
+        return std::make_unique<Node>(data);
+    }
+    if (data < node->data) {
+        node->left = insert(std::move(node->left), data);
+    } else if (data > node->data) {
+        node->right = insert(std::move(node->right), data);
+    }
+    return node;
+}
+
+void inOrderSort(const Node* node, std::vector<Data>& list) {
+    if (node == nullptr) {
+        return;
+    }
+    inOrderSort(node->left.get(), list);
+    list.push_back(node->data);
+    inOrderSort(node->right.get(), list);
+}
+
+void treeSort(std::vector<int>& array) {
+    std::unique_ptr<Node> root;
+    for (int position = 0; position < (int) array.size(); position++) {
+        root = insert(std::move(root), {array[position], position});
+    }
+    std::vector<Data> sortedList;
+    inOrderSort(root.get(), sortedList);
+    for (size_t i = 0; i < array.size(); i++) {
+        array[i] = sortedList[i].first;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="tree_sort.py"
+class Node:
+    def __init__(self, data):
+        self.data = data  # (value, position): the position keeps duplicates apart
+        self.left = None
+        self.right = None
+
+
+def tree_sort(array):
+    root = None
+    for position, value in enumerate(array):
+        root = insert(root, (value, position))
+    sorted_list = []
+    in_order_sort(root, sorted_list)
+    array[:] = [value for value, _ in sorted_list]
+    return array
+
+
+def insert(node, data):
+    if node is None:
+        return Node(data)
+    if data < node.data:
+        node.left = insert(node.left, data)
+    elif data > node.data:
+        node.right = insert(node.right, data)
+    return node
+
+
+def in_order_sort(node, lst):
+    if node is None:
+        return
+    in_order_sort(node.left, lst)
+    lst.append(node.data)
+    in_order_sort(node.right, lst)
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="treeSort.js"
+class Node {
+  constructor(data) {
+    this.data = data; // { value, position }: the position keeps duplicates apart
+    this.left = null;
+    this.right = null;
+  }
+}
+
+function treeSort(array) {
+  let root = null;
+  for (let position = 0; position < array.length; position++) {
+    root = insert(root, { value: array[position], position });
+  }
+  const sortedList = [];
+  inOrderSort(root, sortedList);
+  for (let i = 0; i < array.length; i++) {
+    array[i] = sortedList[i].value;
+  }
+  return array;
+}
+
+function compare(a, b) {
+  return a.value !== b.value ? a.value - b.value : a.position - b.position;
+}
+
+function insert(node, data) {
+  if (node === null) {
+    return new Node(data);
+  }
+  if (compare(data, node.data) < 0) {
+    node.left = insert(node.left, data);
+  } else if (compare(data, node.data) > 0) {
+    node.right = insert(node.right, data);
+  }
+  return node;
+}
+
+function inOrderSort(node, list) {
+  if (node === null) {
+    return;
+  }
+  inOrderSort(node.left, list);
+  list.push(node.data);
+  inOrderSort(node.right, list);
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="tree_sort.rs"
+// (value, position): the position makes equal values distinct, so duplicates are kept
+type Data = (i32, usize);
+
+struct Node {
+    data: Data,
+    left: Option<Box<Node>>,
+    right: Option<Box<Node>>,
+}
+
+fn tree_sort(array: &mut [i32]) {
+    let mut root: Option<Box<Node>> = None;
+    for position in 0..array.len() {
+        root = insert(root, (array[position], position));
+    }
+    let mut sorted_list = Vec::new();
+    in_order_sort(&root, &mut sorted_list);
+    for (i, &(value, _)) in sorted_list.iter().enumerate() {
+        array[i] = value;
+    }
+}
+
+fn insert(node: Option<Box<Node>>, data: Data) -> Option<Box<Node>> {
+    match node {
+        None => Some(Box::new(Node { data, left: None, right: None })),
+        Some(mut n) => {
+            if data < n.data {
+                n.left = insert(n.left.take(), data);
+            } else if data > n.data {
+                n.right = insert(n.right.take(), data);
+            }
+            Some(n)
+        }
+    }
+}
+
+fn in_order_sort(node: &Option<Box<Node>>, list: &mut Vec<Data>) {
+    if let Some(n) = node {
+        in_order_sort(&n.left, list);
+        list.push(n.data);
+        in_order_sort(&n.right, list);
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="TreeSort.java"
+		description="The complete TreeSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/TreeSort.java"
+	/>
+	<LinkCard
+		title="TreeSortTest.java"
+		description="The unit tests for the TreeSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/TreeSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Tree Sort is a **comparison sort** that inserts every value into a **binary search tree** and reads it back with an **in-order traversal**.
+- This implementation wraps each value with its **position** in a `Keyed` record, so duplicates are kept and equal values stay in order, and uses an unbalanced recursive BST.
+- At every node, smaller values are on the left and larger ones on the right, so the in-order traversal lists them from smallest to largest.
+- It runs in O(n log n) on average but O(n²) on sorted input, needs O(n) extra space, and is **stable** but **not in place**.
+- To keep the guarantee, use a balanced tree: a `TreeMap` or `TreeSet` in Java. To just sort an array, `Arrays.sort()` is faster and needs no tree.

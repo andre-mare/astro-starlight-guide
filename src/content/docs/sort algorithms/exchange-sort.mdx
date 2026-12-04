@@ -3,7 +3,15 @@ title: Exchange Sort
 description: "A simple compare-and-swap sort, often confused with bubble sort."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Exchange Sort is one of the simplest **comparison sorts**. It takes the first position and compares it with every later position, swapping whenever the later value is smaller. After that, the first position holds the smallest value. Then it does the same for the second position, the third, and so on.
+
+## The Mechanics
+
+Exchange Sort starts with position 0. It compares the value there with the value at position 1, then position 2, and so on to the end of the array. Every time it finds a smaller value, the two swap, so position 0 always holds the smallest value seen so far. When the inner loop reaches the end, position 0 holds the smallest value of the whole array.
+
+The outer loop then moves on to position 1 and repeats the same comparisons with every position after it. Each round fills one more position with the smallest of the remaining values, and when the second-to-last position is done, the last value must be the largest, so the array is sorted.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="No" variant="caution" /> Swapping distant elements can reorder equal ones |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Exchange Sort starts with position 0. It compares the value there with the value at position 1, then position 2, and so on to the end of the array. Every time it finds a smaller value, the two swap, so position 0 always holds the smallest value seen so far. When the inner loop reaches the end, position 0 holds the smallest value of the whole array.
+### Programming Languages
 
-The outer loop then moves on to position 1 and repeats the same comparisons with every position after it. Each round fills one more position with the smallest of the remaining values, and when the second-to-last position is done, the last value must be the largest, so the array is sorted.
+The Pseudo Code tab describes the steps of Exchange Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Exchange Sort (pseudo code)"
 sort(array):
@@ -53,3 +64,118 @@ After round `i`, the positions `0 .. i` hold the `i + 1` smallest values in sort
 :::note
 A value that is swapped out of position `i` lands at position `j`, which may be after other values equal to it. With the values `[2a, 2b, 1]`, `2a` and `1` swap, giving `[1, 2b, 2a]`: the two 2s have changed order, so the sort is **not stable**.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="ExchangeSort.java"
+public class ExchangeSort {
+
+    public static int[] sort(int[] array) {
+        int n = array.length;
+        for (int i = 0; i <= n - 2; i++) {
+            for (int j = i + 1; j <= n - 1; j++) {
+                if (array[i] > array[j]) {
+                    int temp = array[i];
+                    array[i] = array[j];
+                    array[j] = temp;
+                }
+            }
+        }
+        return array;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="exchange_sort.cpp"
+#include <utility>
+#include <vector>
+
+void exchangeSort(std::vector<int>& array) {
+    int n = array.size();
+    for (int i = 0; i <= n - 2; i++) {
+        for (int j = i + 1; j <= n - 1; j++) {
+            if (array[i] > array[j]) {
+                std::swap(array[i], array[j]);
+            }
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="exchange_sort.py"
+def exchange_sort(array):
+    n = len(array)
+    for i in range(0, n - 1):
+        for j in range(i + 1, n):
+            if array[i] > array[j]:
+                array[i], array[j] = array[j], array[i]
+    return array
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="exchangeSort.js"
+function exchangeSort(array) {
+  const n = array.length;
+  for (let i = 0; i <= n - 2; i++) {
+    for (let j = i + 1; j <= n - 1; j++) {
+      if (array[i] > array[j]) {
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+  }
+  return array;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="exchange_sort.rs"
+fn exchange_sort(array: &mut [i32]) {
+    let n = array.len();
+    for i in 0..n.saturating_sub(1) {
+        for j in i + 1..n {
+            if array[i] > array[j] {
+                array.swap(i, j);
+            }
+        }
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="ExchangeSort.java"
+		description="The complete ExchangeSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/ExchangeSort.java"
+	/>
+	<LinkCard
+		title="ExchangeSortTest.java"
+		description="The unit tests for the ExchangeSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/ExchangeSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Exchange Sort fills each position in turn by comparing it with **every later position** and **swapping** whenever a later value is smaller.
+- This implementation uses two nested loops and the `greater` and `swap` helpers.
+- After round `i`, positions `0 .. i` hold the smallest values in sorted order.
+- It always makes n(n − 1) / 2 comparisons, O(n²) in every case, needs O(1) extra space, and is **in place** but **not stable**.
+- It is a good first sorting algorithm to read. In practice, selection sort does the same with fewer swaps, insertion sort adapts to sorted data, and `Arrays.sort()` is much faster.

@@ -3,7 +3,15 @@ title: Flash Sort
 description: "Distribution sorting by classifying elements into buckets."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Flash Sort is a **distribution sort** that works almost entirely in place. It estimates where each value belongs from where it lies between the minimum and the maximum, moves every value into its **class**, a block of the array for one slice of that range, and then finishes with a quick insertion sort, because by then every value is already close to its place.
+
+## The Mechanics
+
+Flash Sort starts by finding the smallest and largest value and choosing the number of classes. A **class** is an equal slice of the range between them: values near the minimum fall into the first class, values near the maximum into the last. In one pass it computes each value's class and counts how many values fall into each class. Turning the counts into running totals gives, for every class, the position just after the last slot it will occupy.
+
+The permutation then walks the array. It picks up a value that is not yet in its class, the flash, and drops it into the last free slot of its class, which lowers that class's free position by one. The value that was in that slot becomes the new flash, and the process repeats until a value lands back in the slot where the cycle started. When every value has been moved, the classes are in order from left to right. A final insertion sort sorts the values inside each class, and the array is sorted.
 
 ## Performance Characteristics
 
@@ -29,11 +37,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="No" variant="caution" /> The in-place permutation can reorder equal elements |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Flash Sort starts by finding the smallest and largest value and choosing the number of classes. In one pass it computes each value's class and counts how many values fall into each class. Turning the counts into running totals gives, for every class, the position just after the last slot it will occupy.
+### Programming Languages
 
-The permutation then walks the array. It picks up a value that is not yet in its class, the flash, and drops it into the last free slot of its class, which lowers that class's free position by one. The value that was in that slot becomes the new flash, and the process repeats until a value lands back in the slot where the cycle started. When every value has been moved, the classes are in order from left to right. A final insertion sort sorts the values inside each class, and the array is sorted.
+The Pseudo Code tab describes the steps of Flash Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Flash Sort (pseudo code)"
 flashSort(arr):
@@ -60,3 +71,322 @@ After the permutation, every value of class `k` lies before every value of class
 :::note
 The test `j > L[k] - 1` checks whether position `j` is already in the filled part of its class. `L[k]` always points just past the free slots of class `k`, so once `j` has passed `L[k] - 1`, the value at `j` was put there by the permutation and must be skipped.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="FlashSort.java"
+public class FlashSort {
+
+    public static int[] flashSort(int[] arr) {
+        int n = arr.length;
+        if (n == 0) {
+            return arr;
+        }
+        int min = arr[0];
+        int max = arr[0];
+        for (int value : arr) {
+            min = Math.min(min, value);
+            max = Math.max(max, value);
+        }
+        if (max == min) {
+            return arr;
+        }
+        int m = Math.max(1, (int) (0.45 * n));
+        double c1 = (double) (m - 1) / (max - min);
+
+        int[] L = new int[m];
+        for (int value : arr) { // classify
+            L[(int) (c1 * (value - min))]++;
+        }
+        for (int k = 1; k <= m - 1; k++) { // transform: end of each class
+            L[k] += L[k - 1];
+        }
+
+        int move = 0; // permute
+        int j = 0;
+        int k = m - 1;
+        while (move < n - 1) {
+            while (j > L[k] - 1) { // find a value not yet in its class
+                j++;
+                k = (int) (c1 * (arr[j] - min));
+            }
+            int flash = arr[j];
+            while (j != L[k]) {
+                k = (int) (c1 * (flash - min));
+                int hold = arr[L[k] - 1];
+                arr[L[k] - 1] = flash;
+                flash = hold;
+                L[k]--;
+                move++;
+            }
+        }
+        insertionSort(arr);
+        return arr;
+    }
+
+    private static void insertionSort(int[] arr) {
+        for (int i = 1; i < arr.length; i++) {
+            int key = arr[i];
+            int j = i - 1;
+            while (j >= 0 && arr[j] > key) {
+                arr[j + 1] = arr[j];
+                j--;
+            }
+            arr[j + 1] = key;
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="flash_sort.cpp"
+#include <algorithm>
+#include <vector>
+
+void insertionSort(std::vector<int>& arr) {
+    for (int i = 1; i < (int) arr.size(); i++) {
+        int key = arr[i];
+        int j = i - 1;
+        while (j >= 0 && arr[j] > key) {
+            arr[j + 1] = arr[j];
+            j--;
+        }
+        arr[j + 1] = key;
+    }
+}
+
+void flashSort(std::vector<int>& arr) {
+    int n = arr.size();
+    if (n == 0) {
+        return;
+    }
+    int min = *std::min_element(arr.begin(), arr.end());
+    int max = *std::max_element(arr.begin(), arr.end());
+    if (max == min) {
+        return;
+    }
+    int m = std::max(1, (int) (0.45 * n));
+    double c1 = (double) (m - 1) / (max - min);
+
+    std::vector<int> L(m, 0);
+    for (int value : arr) { // classify
+        L[(int) (c1 * (value - min))]++;
+    }
+    for (int k = 1; k <= m - 1; k++) { // transform: end of each class
+        L[k] += L[k - 1];
+    }
+
+    int move = 0; // permute
+    int j = 0;
+    int k = m - 1;
+    while (move < n - 1) {
+        while (j > L[k] - 1) { // find a value not yet in its class
+            j++;
+            k = (int) (c1 * (arr[j] - min));
+        }
+        int flash = arr[j];
+        while (j != L[k]) {
+            k = (int) (c1 * (flash - min));
+            std::swap(flash, arr[L[k] - 1]);
+            L[k]--;
+            move++;
+        }
+    }
+    insertionSort(arr);
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="flash_sort.py"
+def flash_sort(arr):
+    n = len(arr)
+    if n == 0:
+        return arr
+    min_value, max_value = min(arr), max(arr)
+    if max_value == min_value:
+        return arr
+    m = max(1, int(0.45 * n))
+    c1 = (m - 1) / (max_value - min_value)
+
+    L = [0] * m
+    for value in arr:  # classify
+        L[int(c1 * (value - min_value))] += 1
+    for k in range(1, m):  # transform: end of each class
+        L[k] += L[k - 1]
+
+    move, j, k = 0, 0, m - 1  # permute
+    while move < n - 1:
+        while j > L[k] - 1:  # find a value not yet in its class
+            j += 1
+            k = int(c1 * (arr[j] - min_value))
+        flash = arr[j]
+        while j != L[k]:
+            k = int(c1 * (flash - min_value))
+            flash, arr[L[k] - 1] = arr[L[k] - 1], flash
+            L[k] -= 1
+            move += 1
+    insertion_sort(arr)
+    return arr
+
+
+def insertion_sort(arr):
+    for i in range(1, len(arr)):
+        key = arr[i]
+        j = i - 1
+        while j >= 0 and arr[j] > key:
+            arr[j + 1] = arr[j]
+            j -= 1
+        arr[j + 1] = key
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="flashSort.js"
+function flashSort(arr) {
+  const n = arr.length;
+  if (n === 0) {
+    return arr;
+  }
+  const min = Math.min(...arr);
+  const max = Math.max(...arr);
+  if (max === min) {
+    return arr;
+  }
+  const m = Math.max(1, Math.floor(0.45 * n));
+  const c1 = (m - 1) / (max - min);
+
+  const L = new Array(m).fill(0);
+  for (const value of arr) { // classify
+    L[Math.floor(c1 * (value - min))]++;
+  }
+  for (let k = 1; k <= m - 1; k++) { // transform: end of each class
+    L[k] += L[k - 1];
+  }
+
+  let move = 0; // permute
+  let j = 0;
+  let k = m - 1;
+  while (move < n - 1) {
+    while (j > L[k] - 1) { // find a value not yet in its class
+      j++;
+      k = Math.floor(c1 * (arr[j] - min));
+    }
+    let flash = arr[j];
+    while (j !== L[k]) {
+      k = Math.floor(c1 * (flash - min));
+      [flash, arr[L[k] - 1]] = [arr[L[k] - 1], flash];
+      L[k]--;
+      move++;
+    }
+  }
+  insertionSort(arr);
+  return arr;
+}
+
+function insertionSort(arr) {
+  for (let i = 1; i < arr.length; i++) {
+    const key = arr[i];
+    let j = i - 1;
+    while (j >= 0 && arr[j] > key) {
+      arr[j + 1] = arr[j];
+      j--;
+    }
+    arr[j + 1] = key;
+  }
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="flash_sort.rs"
+fn flash_sort(arr: &mut [i32]) {
+    let n = arr.len();
+    if n == 0 {
+        return;
+    }
+    let min = *arr.iter().min().unwrap();
+    let max = *arr.iter().max().unwrap();
+    if max == min {
+        return;
+    }
+    let m = ((0.45 * n as f64) as usize).max(1);
+    let c1 = (m - 1) as f64 / (max - min) as f64;
+    let class = |value: i32| (c1 * (value - min) as f64) as usize;
+
+    let mut l = vec![0usize; m];
+    for &value in arr.iter() {
+        // classify
+        l[class(value)] += 1;
+    }
+    for k in 1..m {
+        // transform: end of each class
+        l[k] += l[k - 1];
+    }
+
+    let mut moves = 0; // permute
+    let mut j = 0;
+    let mut k = m - 1;
+    while moves < n - 1 {
+        while j + 1 > l[k] {
+            // find a value not yet in its class
+            j += 1;
+            k = class(arr[j]);
+        }
+        let mut flash = arr[j];
+        while j != l[k] {
+            k = class(flash);
+            std::mem::swap(&mut flash, &mut arr[l[k] - 1]);
+            l[k] -= 1;
+            moves += 1;
+        }
+    }
+    insertion_sort(arr);
+}
+
+fn insertion_sort(arr: &mut [i32]) {
+    for i in 1..arr.len() {
+        let key = arr[i];
+        let mut j = i;
+        while j > 0 && arr[j - 1] > key {
+            arr[j] = arr[j - 1];
+            j -= 1;
+        }
+        arr[j] = key;
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="FlashSort.java"
+		description="The complete FlashSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/FlashSort.java"
+	/>
+	<LinkCard
+		title="FlashSortTest.java"
+		description="The unit tests for the FlashSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/FlashSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Flash Sort is an **in-place distribution sort**: it **classifies** values by where they lie in the range, **permutes** them into their classes in cycles, and finishes with **insertion sort**.
+- This implementation uses about 0.45n classes, turns the class counts into end positions, and moves each value once, carrying the displaced value along as the **flash**.
+- After the permutation, the classes are in order, so insertion sort only has to sort within each class.
+- With value-based classes it runs in O(n) on uniform data and O(n²) on badly skewed data, needs O(m) extra space, and is **not stable**.
+- The Java code's `compareTo`-based classes put nearly every value in one class, which leaves all the work to insertion sort. For real data, use `Arrays.sort()`, or a correctly keyed Flash Sort when the values are numeric and evenly spread.

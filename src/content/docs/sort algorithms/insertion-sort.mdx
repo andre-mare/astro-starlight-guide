@@ -3,7 +3,15 @@ title: Insertion Sort
 description: "The best choice for small or nearly sorted inputs, and used inside hybrid sorts."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Insertion Sort is a simple **comparison sort** that builds the sorted result one element at a time. It takes the next value from the unsorted part, and inserts it into its place in the sorted part on the left, the way most people sort a hand of playing cards.
+
+## The Mechanics
+
+Insertion Sort starts with the second value, because a single value on its own is already sorted. It takes that value out of the array and holds it as the key. Then it looks at the sorted values to the left, from right to left: every value larger than the key moves one position to the right. As soon as it finds a value that is not larger, or reaches the start of the array, it stops and puts the key in the gap.
+
+Now the first two values are sorted, and the next value becomes the key. Each round adds one more value to the sorted part on the left, and the unsorted part on the right gets one shorter. When the last value has been inserted, the whole array is sorted.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="Yes" variant="success" /> Equal elements keep their original order |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Insertion Sort starts with the second value, because a single value on its own is already sorted. It takes that value out of the array and holds it as the key. Then it looks at the sorted values to the left, from right to left: every value larger than the key moves one position to the right. As soon as it finds a value that is not larger, or reaches the start of the array, it stops and puts the key in the gap.
+### Programming Languages
 
-Now the first two values are sorted, and the next value becomes the key. Each round adds one more value to the sorted part on the left, and the unsorted part on the right gets one shorter. When the last value has been inserted, the whole array is sorted.
+The Pseudo Code tab describes the steps of Insertion Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Insertion Sort (pseudo code)"
 sort(items, start, end):                // end is exclusive
@@ -56,3 +67,125 @@ After each round of the outer loop, `items[start .. i]` holds the values that we
 :::note
 Insertion Sort doesn't swap: it shifts. Each larger value is copied one position to the right, and the key is written only once, at the end. A swap-based version does the same moves but writes the key on every step, which is about three times as many writes.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="InsertionSort.java"
+public class InsertionSort {
+
+    // end is exclusive
+    public static int[] sort(int[] items, int start, int end) {
+        for (int i = start + 1; i <= end - 1; i++) {
+            int key = items[i];
+            int j = i - 1;
+            while (j >= start && key < items[j]) {
+                items[j + 1] = items[j]; // shift right
+                j = j - 1;
+            }
+            items[j + 1] = key; // insert into the gap
+        }
+        return items;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="insertion_sort.cpp"
+#include <vector>
+
+// end is exclusive
+void insertionSort(std::vector<int>& items, int start, int end) {
+    for (int i = start + 1; i <= end - 1; i++) {
+        int key = items[i];
+        int j = i - 1;
+        while (j >= start && key < items[j]) {
+            items[j + 1] = items[j]; // shift right
+            j = j - 1;
+        }
+        items[j + 1] = key; // insert into the gap
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="insertion_sort.py"
+def insertion_sort(items, start, end):  # end is exclusive
+    for i in range(start + 1, end):
+        key = items[i]
+        j = i - 1
+        while j >= start and key < items[j]:
+            items[j + 1] = items[j]  # shift right
+            j = j - 1
+        items[j + 1] = key  # insert into the gap
+    return items
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="insertionSort.js"
+// end is exclusive
+function insertionSort(items, start, end) {
+  for (let i = start + 1; i <= end - 1; i++) {
+    const key = items[i];
+    let j = i - 1;
+    while (j >= start && key < items[j]) {
+      items[j + 1] = items[j]; // shift right
+      j = j - 1;
+    }
+    items[j + 1] = key; // insert into the gap
+  }
+  return items;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="insertion_sort.rs"
+// end is exclusive
+fn insertion_sort(items: &mut [i32], start: usize, end: usize) {
+    for i in start + 1..end {
+        let key = items[i];
+        let mut j = i;
+        while j > start && key < items[j - 1] {
+            items[j] = items[j - 1]; // shift right
+            j -= 1;
+        }
+        items[j] = key; // insert into the gap
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="InsertionSort.java"
+		description="The complete InsertionSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/InsertionSort.java"
+	/>
+	<LinkCard
+		title="InsertionSortTest.java"
+		description="The unit tests for the InsertionSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/InsertionSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Insertion Sort is a simple comparison sort that grows a **sorted part** on the left by inserting one **key** at a time.
+- This implementation **shifts** larger values one position right and writes the key into the gap once, and it can sort any **range** of an array.
+- After each round, `items[start .. i]` is sorted; after the last round, the whole range is.
+- It runs in O(n) on sorted input and O(n²) on average and in the worst case, with only O(1) extra space.
+- It is **stable** and sorts **in place**, and it is the best simple sort for small or nearly sorted inputs. For larger inputs, use an O(n log n) sort such as Merge Sort or QuickSort; their library versions often hand their smallest ranges to insertion sort.

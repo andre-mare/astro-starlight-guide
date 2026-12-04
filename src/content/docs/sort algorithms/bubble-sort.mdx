@@ -3,7 +3,15 @@ title: Bubble Sort
 description: "The classic first sorting algorithm. Variant: recursive."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Bubble Sort is a simple **comparison sort**. It walks through the array again and again, compares each pair of neighbours, and swaps them when they are in the wrong order. After each walk, the largest value that is not yet in place has "bubbled up" to the end of the array.
+
+## The Mechanics
+
+Bubble Sort starts at the beginning of the array and compares the first two values. If the left one is larger, they swap places. Then it moves one step to the right and compares the next pair, and so on until the end of the array. The largest value is picked up by every comparison along the way, so at the end of this first pass it sits in the last position, where it belongs.
+
+The next pass does the same, but stops one position earlier, because the last value is already in place. Each pass settles one more value at the end, so the sorted part grows from the right while the unsorted part shrinks. If a pass gets all the way through without a single swap, every pair of neighbours is already in order, and the array is sorted.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="Yes" variant="success" /> Only adjacent elements that are out of order are swapped |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Bubble Sort starts at the beginning of the array and compares the first two values. If the left one is larger, they swap places. Then it moves one step to the right and compares the next pair, and so on until the end of the array. The largest value is picked up by every comparison along the way, so at the end of this first pass it sits in the last position, where it belongs.
+### Programming Languages
 
-The next pass does the same, but stops one position earlier, because the last value is already in place. Each pass settles one more value at the end, so the sorted part grows from the right while the unsorted part shrinks. If a pass gets all the way through without a single swap, every value is already next to the right neighbours, and the array is sorted.
+The Pseudo Code tab describes the steps of Bubble Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Bubble Sort (pseudo code)"
 sort(array):
@@ -57,3 +68,142 @@ After pass `i`, the last `i` positions hold the `i` largest values, in their **f
 :::note
 The comparison is strict: neighbours are swapped only when the left value is **greater**, never when they are equal. Equal values therefore never pass each other, which is what makes Bubble Sort stable.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="BubbleSort.java"
+public class BubbleSort {
+
+    public static int[] sort(int[] array) {
+        int n = array.length;
+        for (int i = 1; i <= n - 1; i++) {
+            boolean swapped = false;
+            for (int j = 0; j <= n - i - 1; j++) {
+                if (array[j] > array[j + 1]) {
+                    int temp = array[j];
+                    array[j] = array[j + 1];
+                    array[j + 1] = temp;
+                    swapped = true;
+                }
+            }
+            if (!swapped) {
+                break; // no swaps: already sorted
+            }
+        }
+        return array;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="bubble_sort.cpp"
+#include <utility>
+#include <vector>
+
+void bubbleSort(std::vector<int>& array) {
+    int n = array.size();
+    for (int i = 1; i <= n - 1; i++) {
+        bool swapped = false;
+        for (int j = 0; j <= n - i - 1; j++) {
+            if (array[j] > array[j + 1]) {
+                std::swap(array[j], array[j + 1]);
+                swapped = true;
+            }
+        }
+        if (!swapped) {
+            break; // no swaps: already sorted
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="bubble_sort.py"
+def bubble_sort(array):
+    n = len(array)
+    for i in range(1, n):
+        swapped = False
+        for j in range(0, n - i):
+            if array[j] > array[j + 1]:
+                array[j], array[j + 1] = array[j + 1], array[j]
+                swapped = True
+        if not swapped:
+            break  # no swaps: already sorted
+    return array
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="bubbleSort.js"
+function bubbleSort(array) {
+  const n = array.length;
+  for (let i = 1; i <= n - 1; i++) {
+    let swapped = false;
+    for (let j = 0; j <= n - i - 1; j++) {
+      if (array[j] > array[j + 1]) {
+        [array[j], array[j + 1]] = [array[j + 1], array[j]];
+        swapped = true;
+      }
+    }
+    if (!swapped) {
+      break; // no swaps: already sorted
+    }
+  }
+  return array;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="bubble_sort.rs"
+fn bubble_sort(array: &mut [i32]) {
+    let n = array.len();
+    for i in 1..n {
+        let mut swapped = false;
+        for j in 0..n - i {
+            if array[j] > array[j + 1] {
+                array.swap(j, j + 1);
+                swapped = true;
+            }
+        }
+        if !swapped {
+            break; // no swaps: already sorted
+        }
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="BubbleSort.java"
+		description="The complete BubbleSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/BubbleSort.java"
+	/>
+	<LinkCard
+		title="BubbleSortTest.java"
+		description="The unit tests for the BubbleSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/BubbleSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Bubble Sort is a simple comparison sort: it compares **neighbours** and swaps them when they are in the wrong order, one **pass** at a time.
+- This implementation is the **optimised** version: each pass stops one position earlier, and a `swapped` flag gives an **early exit** when a pass makes no swaps.
+- After pass `i`, the last `i` positions hold the `i` largest values in their final order.
+- It runs in O(n) on an already sorted array and O(n²) on average and in the worst case, with only O(1) extra space.
+- It is **stable** and sorts **in place**, but it is slow. For small or nearly sorted arrays, insertion sort is a better simple choice; for anything larger, use an O(n log n) sort such as QuickSort or Merge Sort.

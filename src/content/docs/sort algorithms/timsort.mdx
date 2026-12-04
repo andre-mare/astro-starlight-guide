@@ -3,7 +3,15 @@ title: TimSort
 description: "The sort behind Java's Arrays.sort(Object[]) and Python's built-in sort."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+TimSort is a **hybrid sort**. It cuts the array into short **runs**, sorts each run with insertion sort, and then merges the runs together with merge sort until one sorted run is left.
+
+## The Mechanics
+
+TimSort starts by cutting the array into runs of 32 values; the last run may be shorter. Each run is sorted on its own with insertion sort: every value is taken out in turn and slid left past the larger values before it, until it reaches its place. After this first phase, the array is a row of short sorted runs.
+
+Then the merging starts. In the first pass, the runs are merged in pairs: the first with the second, the third with the fourth, and so on. Each merge looks at the front value of both runs and keeps taking the smaller one, exactly as in merge sort. If a run is left without a partner at the end, it waits for the next pass. Every pass doubles the length of the sorted runs, until one run covers the whole array.
 
 ## Performance Characteristics
 
@@ -29,11 +37,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="No" variant="caution" /> |
 | Stable   | <Badge text="Yes" variant="success" /> Equal elements keep their original order |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-TimSort starts by cutting the array into runs of 32 values; the last run may be shorter. Each run is sorted on its own with insertion sort: every value is taken out in turn and slid left past the larger values before it, until it reaches its place. After this first phase, the array is a row of short sorted runs.
+### Programming Languages
 
-Then the merging starts. In the first pass, the runs are merged in pairs: the first with the second, the third with the fourth, and so on. Each merge looks at the front value of both runs and keeps taking the smaller one, exactly as in merge sort. If a run is left without a partner at the end, it waits for the next pass. Every pass doubles the length of the sorted runs, until one run covers the whole array.
+The Pseudo Code tab describes the steps of TimSort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="TimSort (pseudo code)"
 sort(array):
@@ -60,3 +71,299 @@ After the pass for size `sz`, every block of `2 * sz` values, starting at index 
 :::note
 The loop condition `lo < n - sz` only starts a merge when the right run has at least one value. A final run without a partner is not lost: it is already sorted, and a later pass, with a larger `sz`, merges it in.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="TimSort.java"
+public class TimSort {
+
+    private static final int SUB_ARRAY_SIZE = 32;
+
+    public static int[] sort(int[] array) {
+        int n = array.length;
+        for (int i = 0; i < n; i += SUB_ARRAY_SIZE) {
+            insertionSort(array, i, Math.min(i + SUB_ARRAY_SIZE, n));
+        }
+        int[] aux = new int[n];
+        for (int sz = SUB_ARRAY_SIZE; sz < n; sz = sz + sz) {
+            for (int lo = 0; lo < n - sz; lo += sz + sz) {
+                merge(array, aux, lo, lo + sz - 1, Math.min(lo + sz + sz - 1, n - 1));
+            }
+        }
+        return array;
+    }
+
+    // sorts array[lo .. hi - 1]
+    private static void insertionSort(int[] array, int lo, int hi) {
+        for (int i = lo + 1; i < hi; i++) {
+            int key = array[i];
+            int j = i - 1;
+            while (j >= lo && array[j] > key) {
+                array[j + 1] = array[j];
+                j--;
+            }
+            array[j + 1] = key;
+        }
+    }
+
+    private static void merge(int[] a, int[] aux, int lo, int mid, int hi) {
+        for (int k = lo; k <= hi; k++) {
+            aux[k] = a[k];
+        }
+        int i = lo;
+        int j = mid + 1;
+        for (int k = lo; k <= hi; k++) {
+            if (j > hi) {
+                a[k] = aux[i++]; // right run used up
+            } else if (i > mid) {
+                a[k] = aux[j++]; // left run used up
+            } else if (aux[j] < aux[i]) {
+                a[k] = aux[j++];
+            } else {
+                a[k] = aux[i++];
+            }
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="timsort.cpp"
+#include <algorithm>
+#include <vector>
+
+const int SUB_ARRAY_SIZE = 32;
+
+// sorts array[lo .. hi - 1]
+void insertionSort(std::vector<int>& array, int lo, int hi) {
+    for (int i = lo + 1; i < hi; i++) {
+        int key = array[i];
+        int j = i - 1;
+        while (j >= lo && array[j] > key) {
+            array[j + 1] = array[j];
+            j--;
+        }
+        array[j + 1] = key;
+    }
+}
+
+void merge(std::vector<int>& a, std::vector<int>& aux, int lo, int mid, int hi) {
+    for (int k = lo; k <= hi; k++) {
+        aux[k] = a[k];
+    }
+    int i = lo;
+    int j = mid + 1;
+    for (int k = lo; k <= hi; k++) {
+        if (j > hi) {
+            a[k] = aux[i++]; // right run used up
+        } else if (i > mid) {
+            a[k] = aux[j++]; // left run used up
+        } else if (aux[j] < aux[i]) {
+            a[k] = aux[j++];
+        } else {
+            a[k] = aux[i++];
+        }
+    }
+}
+
+void timSort(std::vector<int>& array) {
+    int n = array.size();
+    for (int i = 0; i < n; i += SUB_ARRAY_SIZE) {
+        insertionSort(array, i, std::min(i + SUB_ARRAY_SIZE, n));
+    }
+    std::vector<int> aux(n);
+    for (int sz = SUB_ARRAY_SIZE; sz < n; sz = sz + sz) {
+        for (int lo = 0; lo < n - sz; lo += sz + sz) {
+            merge(array, aux, lo, lo + sz - 1, std::min(lo + sz + sz - 1, n - 1));
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="timsort.py"
+SUB_ARRAY_SIZE = 32
+
+
+def tim_sort(array):
+    n = len(array)
+    for i in range(0, n, SUB_ARRAY_SIZE):
+        insertion_sort(array, i, min(i + SUB_ARRAY_SIZE, n))
+    aux = [0] * n
+    sz = SUB_ARRAY_SIZE
+    while sz < n:
+        for lo in range(0, n - sz, 2 * sz):
+            merge(array, aux, lo, lo + sz - 1, min(lo + 2 * sz - 1, n - 1))
+        sz *= 2
+    return array
+
+
+def insertion_sort(array, lo, hi):  # sorts array[lo .. hi - 1]
+    for i in range(lo + 1, hi):
+        key = array[i]
+        j = i - 1
+        while j >= lo and array[j] > key:
+            array[j + 1] = array[j]
+            j -= 1
+        array[j + 1] = key
+
+
+def merge(a, aux, lo, mid, hi):
+    aux[lo:hi + 1] = a[lo:hi + 1]
+    i, j = lo, mid + 1
+    for k in range(lo, hi + 1):
+        if j > hi:  # right run used up
+            a[k] = aux[i]
+            i += 1
+        elif i > mid:  # left run used up
+            a[k] = aux[j]
+            j += 1
+        elif aux[j] < aux[i]:
+            a[k] = aux[j]
+            j += 1
+        else:
+            a[k] = aux[i]
+            i += 1
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="timSort.js"
+const SUB_ARRAY_SIZE = 32;
+
+function timSort(array) {
+  const n = array.length;
+  for (let i = 0; i < n; i += SUB_ARRAY_SIZE) {
+    insertionSort(array, i, Math.min(i + SUB_ARRAY_SIZE, n));
+  }
+  const aux = new Array(n);
+  for (let sz = SUB_ARRAY_SIZE; sz < n; sz = sz + sz) {
+    for (let lo = 0; lo < n - sz; lo += sz + sz) {
+      merge(array, aux, lo, lo + sz - 1, Math.min(lo + sz + sz - 1, n - 1));
+    }
+  }
+  return array;
+}
+
+// sorts array[lo .. hi - 1]
+function insertionSort(array, lo, hi) {
+  for (let i = lo + 1; i < hi; i++) {
+    const key = array[i];
+    let j = i - 1;
+    while (j >= lo && array[j] > key) {
+      array[j + 1] = array[j];
+      j--;
+    }
+    array[j + 1] = key;
+  }
+}
+
+function merge(a, aux, lo, mid, hi) {
+  for (let k = lo; k <= hi; k++) {
+    aux[k] = a[k];
+  }
+  let i = lo;
+  let j = mid + 1;
+  for (let k = lo; k <= hi; k++) {
+    if (j > hi) {
+      a[k] = aux[i++]; // right run used up
+    } else if (i > mid) {
+      a[k] = aux[j++]; // left run used up
+    } else if (aux[j] < aux[i]) {
+      a[k] = aux[j++];
+    } else {
+      a[k] = aux[i++];
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="timsort.rs"
+const SUB_ARRAY_SIZE: usize = 32;
+
+fn tim_sort(array: &mut [i32]) {
+    let n = array.len();
+    for i in (0..n).step_by(SUB_ARRAY_SIZE) {
+        insertion_sort(array, i, (i + SUB_ARRAY_SIZE).min(n));
+    }
+    let mut aux = vec![0; n];
+    let mut sz = SUB_ARRAY_SIZE;
+    while sz < n {
+        for lo in (0..n - sz).step_by(2 * sz) {
+            merge(array, &mut aux, lo, lo + sz - 1, (lo + 2 * sz - 1).min(n - 1));
+        }
+        sz *= 2;
+    }
+}
+
+// sorts array[lo .. hi - 1]
+fn insertion_sort(array: &mut [i32], lo: usize, hi: usize) {
+    for i in lo + 1..hi {
+        let key = array[i];
+        let mut j = i;
+        while j > lo && array[j - 1] > key {
+            array[j] = array[j - 1];
+            j -= 1;
+        }
+        array[j] = key;
+    }
+}
+
+fn merge(a: &mut [i32], aux: &mut [i32], lo: usize, mid: usize, hi: usize) {
+    aux[lo..=hi].copy_from_slice(&a[lo..=hi]);
+    let mut i = lo;
+    let mut j = mid + 1;
+    for k in lo..=hi {
+        if j > hi {
+            a[k] = aux[i]; // right run used up
+            i += 1;
+        } else if i > mid {
+            a[k] = aux[j]; // left run used up
+            j += 1;
+        } else if aux[j] < aux[i] {
+            a[k] = aux[j];
+            j += 1;
+        } else {
+            a[k] = aux[i];
+            i += 1;
+        }
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="TimSort.java"
+		description="The complete TimSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/TimSort.java"
+	/>
+	<LinkCard
+		title="TimSortTest.java"
+		description="The unit tests for the TimSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/TimSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- TimSort is a **hybrid sort**: it sorts short **runs** with insertion sort, then merges the runs with merge sort.
+- This implementation is **simplified**: fixed runs of 32 values, sorted with insertion sort, then merged **bottom-up** through one shared auxiliary array, with the run length doubling on every pass.
+- After the pass for size `sz`, every block of `2 * sz` values is sorted, and the last pass sorts the whole array.
+- It runs in O(n log n) in the best, average and worst case, needs O(n) extra space, and is **stable** but **not in place**.
+- For production code, use the JDK: `Arrays.sort()` on an object array and `Collections.sort()` run the full TimSort, which is O(n) on sorted input. For primitive arrays, where stability doesn't matter, `Arrays.sort()` uses a dual-pivot QuickSort.

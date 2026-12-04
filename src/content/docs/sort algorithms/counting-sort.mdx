@@ -3,7 +3,15 @@ title: Counting Sort
 description: "The main non-comparison sort, with linear time."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Counting Sort is a **non-comparison sort** for integers. It never compares two values with each other. Instead, it counts how often each value occurs, and uses those counts to work out where every value belongs in the sorted output.
+
+## The Mechanics
+
+Counting Sort starts by finding the smallest and largest value, and creates a count array with one slot for every value in between. One pass over the input adds one to the slot of each value, so afterwards each slot says how often its value occurs. Then the slots are added up from left to right: each slot gets the sum of itself and every slot before it. Now a slot says how many values are less than or equal to its value, which is the position just past the last copy of that value in the sorted output.
+
+The last pass walks the input from the back to the front. For each value, it looks up its slot, places the value at the slot's count minus one, and lowers the count by one, so the next copy of the same value lands just to its left. When the pass reaches the front, every value has been placed and the output is sorted.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="No" variant="caution" /> |
 | Stable   | <Badge text="Yes" variant="success" /> Placing values from the end keeps equal elements in order |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Counting Sort starts by finding the smallest and largest value, and creates a count array with one slot for every value in between. One pass over the input adds one to the slot of each value, so afterwards each slot says how often its value occurs. Then the slots are added up from left to right: each slot gets the sum of itself and every slot before it. Now a slot says how many values are less than or equal to its value, which is the position just past the last copy of that value in the sorted output.
+### Programming Languages
 
-The last pass walks the input from the back to the front. For each value, it looks up its slot, places the value at the slot's count minus one, and lowers the count by one, so the next copy of the same value lands just to its left. When the pass reaches the front, every value has been placed and the output is sorted.
+The Pseudo Code tab describes the steps of Counting Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Counting Sort (pseudo code)"
 sort(array):
@@ -68,3 +79,231 @@ After `toCumulative`, slot `i` holds the number of values that are less than or 
 :::note
 Walking backwards is what makes the sort stable. The last copy of a value is placed first, at the end of that value's run, and each earlier copy lands to its left, so equal values keep their original order. A forward walk would reverse them.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="CountingSort.java"
+public class CountingSort {
+
+    public static int[] sort(int[] array) {
+        if (array.length == 0) {
+            return array;
+        }
+        int min = array[0];
+        int max = array[0];
+        for (int value : array) {
+            min = Math.min(min, value);
+            max = Math.max(max, value);
+        }
+        int[] count = computeHistogram(array, min, max - min + 1);
+        toCumulative(count);
+        return reconstructSorted(count, min, array);
+    }
+
+    private static int[] computeHistogram(int[] array, int shift, int spread) {
+        int[] res = new int[spread];
+        for (int value : array) {
+            res[value - shift]++;
+        }
+        return res;
+    }
+
+    private static void toCumulative(int[] count) {
+        for (int i = 1; i <= count.length - 1; i++) {
+            count[i] += count[i - 1];
+        }
+    }
+
+    private static int[] reconstructSorted(int[] count, int shift, int[] array) {
+        int[] res = new int[array.length];
+        for (int i = array.length - 1; i >= 0; i--) {
+            res[count[array[i] - shift] - 1] = array[i];
+            count[array[i] - shift]--;
+        }
+        return res;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="counting_sort.cpp"
+#include <algorithm>
+#include <vector>
+
+std::vector<int> computeHistogram(const std::vector<int>& array, int shift, int spread) {
+    std::vector<int> res(spread, 0);
+    for (int value : array) {
+        res[value - shift]++;
+    }
+    return res;
+}
+
+void toCumulative(std::vector<int>& count) {
+    for (int i = 1; i <= (int) count.size() - 1; i++) {
+        count[i] += count[i - 1];
+    }
+}
+
+std::vector<int> reconstructSorted(std::vector<int>& count, int shift, const std::vector<int>& array) {
+    std::vector<int> res(array.size());
+    for (int i = (int) array.size() - 1; i >= 0; i--) {
+        res[count[array[i] - shift] - 1] = array[i];
+        count[array[i] - shift]--;
+    }
+    return res;
+}
+
+std::vector<int> countingSort(const std::vector<int>& array) {
+    if (array.empty()) {
+        return array;
+    }
+    int min = *std::min_element(array.begin(), array.end());
+    int max = *std::max_element(array.begin(), array.end());
+    std::vector<int> count = computeHistogram(array, min, max - min + 1);
+    toCumulative(count);
+    return reconstructSorted(count, min, array);
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="counting_sort.py"
+def counting_sort(array):
+    if not array:
+        return array
+    min_value, max_value = min(array), max(array)
+    count = compute_histogram(array, min_value, max_value - min_value + 1)
+    to_cumulative(count)
+    return reconstruct_sorted(count, min_value, array)
+
+
+def compute_histogram(array, shift, spread):
+    res = [0] * spread
+    for value in array:
+        res[value - shift] += 1
+    return res
+
+
+def to_cumulative(count):
+    for i in range(1, len(count)):
+        count[i] += count[i - 1]
+
+
+def reconstruct_sorted(count, shift, array):
+    res = [0] * len(array)
+    for i in range(len(array) - 1, -1, -1):
+        res[count[array[i] - shift] - 1] = array[i]
+        count[array[i] - shift] -= 1
+    return res
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="countingSort.js"
+function countingSort(array) {
+  if (array.length === 0) {
+    return array;
+  }
+  const min = Math.min(...array);
+  const max = Math.max(...array);
+  const count = computeHistogram(array, min, max - min + 1);
+  toCumulative(count);
+  return reconstructSorted(count, min, array);
+}
+
+function computeHistogram(array, shift, spread) {
+  const res = new Array(spread).fill(0);
+  for (const value of array) {
+    res[value - shift]++;
+  }
+  return res;
+}
+
+function toCumulative(count) {
+  for (let i = 1; i <= count.length - 1; i++) {
+    count[i] += count[i - 1];
+  }
+}
+
+function reconstructSorted(count, shift, array) {
+  const res = new Array(array.length);
+  for (let i = array.length - 1; i >= 0; i--) {
+    res[count[array[i] - shift] - 1] = array[i];
+    count[array[i] - shift]--;
+  }
+  return res;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="counting_sort.rs"
+fn counting_sort(array: &[i32]) -> Vec<i32> {
+    if array.is_empty() {
+        return Vec::new();
+    }
+    let min = *array.iter().min().unwrap();
+    let max = *array.iter().max().unwrap();
+    let mut count = compute_histogram(array, min, (max - min + 1) as usize);
+    to_cumulative(&mut count);
+    reconstruct_sorted(&mut count, min, array)
+}
+
+fn compute_histogram(array: &[i32], shift: i32, spread: usize) -> Vec<usize> {
+    let mut res = vec![0; spread];
+    for &value in array {
+        res[(value - shift) as usize] += 1;
+    }
+    res
+}
+
+fn to_cumulative(count: &mut [usize]) {
+    for i in 1..count.len() {
+        count[i] += count[i - 1];
+    }
+}
+
+fn reconstruct_sorted(count: &mut [usize], shift: i32, array: &[i32]) -> Vec<i32> {
+    let mut res = vec![0; array.len()];
+    for i in (0..array.len()).rev() {
+        let c = (array[i] - shift) as usize;
+        res[count[c] - 1] = array[i];
+        count[c] -= 1;
+    }
+    res
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="CountingSort.java"
+		description="The complete CountingSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/CountingSort.java"
+	/>
+	<LinkCard
+		title="CountingSortTest.java"
+		description="The unit tests for the CountingSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/CountingSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Counting Sort is a **non-comparison sort** for integers: it counts how often each value occurs and computes every value's position from those counts.
+- This implementation shifts the values by the **minimum**, builds a **histogram**, turns it into **cumulative counts**, and places the values into a new array, walking the input **backwards**.
+- After `toCumulative`, each slot holds how many values are less than or equal to its value, which is where the last copy of that value belongs.
+- It runs in O(n + k) time and needs O(n + k) extra space, where k is the spread of the values. It is **stable** but **not in place**.
+- Use it when the values are integers in a small range. When the range is wide, choose radix sort, which applies counting sort one digit at a time, or a comparison sort such as `Arrays.sort()`.

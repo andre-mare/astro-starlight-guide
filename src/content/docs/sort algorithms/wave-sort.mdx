@@ -3,7 +3,15 @@ title: Wave Sort
 description: "An interview problem that produces alternating high and low values rather than a true sorted order."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Wave Sort doesn't put an array in ascending order. It arranges the values so that they **go down and up in turn**, like a wave:
+
+## The Mechanics
+
+Wave Sort visits the even indexes from left to right. At each one, it first looks left: if the value is smaller than its left neighbour, the two swap. Then it looks right: if the value is smaller than its right neighbour, those two swap. The value at the even index is now at least as large as both neighbours.
+
+A swap on the left can only bring a larger value to the even index, and the neighbour that moves left is still smaller than the value now at the even index, so the even index just before it stays a peak. A swap on the right does not touch any earlier index at all. So after one pass from left to right, every even index is a peak and every odd index is a valley: the array goes down, up, down, up, which is the wave. The array is not sorted; there are usually many waves for the same values, and Wave Sort settles for the first one it finds.
 
 ## Performance Characteristics
 
@@ -29,9 +37,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="N/A" variant="note" /> The result is not sorted, so stability does not apply |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Wave Sort visits the even indexes from left to right. At each one, it first looks left: if the value is smaller than its left neighbour, the two swap. Then it looks right: if the value is smaller than its right neighbour, those two swap. The value at the even index is now at least as large as both neighbours.
+### Programming Languages
+
+The Pseudo Code tab describes the steps of Wave Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Wave Sort (pseudo code)"
 sort(array):
@@ -53,3 +66,132 @@ After index `i` is handled, nothing touches indexes `0` to `i` again, so they ar
 :::tip
 The left check matters. For 5, 4, 3, index 0 is already a peak, but at index 2 the 3 is smaller than its left neighbour 4. The left swap gives 5, 3, 4, which is a wave. Without it, the loop would stop at 5, 4, 3, where the last value isn't a peak.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="WaveSort.java"
+public class WaveSort {
+
+    // result: array[0] >= array[1] <= array[2] >= array[3] ...
+    public static int[] sort(int[] array) {
+        int n = array.length;
+        for (int i = 0; i < n; i += 2) { // even positions are the peaks
+            if (i > 0 && array[i] < array[i - 1]) {
+                swap(array, i, i - 1);
+            }
+            if (i < n - 1 && array[i] < array[i + 1]) {
+                swap(array, i, i + 1);
+            }
+        }
+        return array;
+    }
+
+    private static void swap(int[] array, int i, int j) {
+        int temp = array[i];
+        array[i] = array[j];
+        array[j] = temp;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="wave_sort.cpp"
+#include <utility>
+#include <vector>
+
+// result: array[0] >= array[1] <= array[2] >= array[3] ...
+void waveSort(std::vector<int>& array) {
+    int n = array.size();
+    for (int i = 0; i < n; i += 2) { // even positions are the peaks
+        if (i > 0 && array[i] < array[i - 1]) {
+            std::swap(array[i], array[i - 1]);
+        }
+        if (i < n - 1 && array[i] < array[i + 1]) {
+            std::swap(array[i], array[i + 1]);
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="wave_sort.py"
+def wave_sort(array):
+    """Result: array[0] >= array[1] <= array[2] >= array[3] ..."""
+    n = len(array)
+    for i in range(0, n, 2):  # even positions are the peaks
+        if i > 0 and array[i] < array[i - 1]:
+            array[i], array[i - 1] = array[i - 1], array[i]
+        if i < n - 1 and array[i] < array[i + 1]:
+            array[i], array[i + 1] = array[i + 1], array[i]
+    return array
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="waveSort.js"
+// result: array[0] >= array[1] <= array[2] >= array[3] ...
+function waveSort(array) {
+  const n = array.length;
+  for (let i = 0; i < n; i += 2) { // even positions are the peaks
+    if (i > 0 && array[i] < array[i - 1]) {
+      [array[i], array[i - 1]] = [array[i - 1], array[i]];
+    }
+    if (i < n - 1 && array[i] < array[i + 1]) {
+      [array[i], array[i + 1]] = [array[i + 1], array[i]];
+    }
+  }
+  return array;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="wave_sort.rs"
+// result: array[0] >= array[1] <= array[2] >= array[3] ...
+fn wave_sort(array: &mut [i32]) {
+    let n = array.len();
+    for i in (0..n).step_by(2) {
+        // even positions are the peaks
+        if i > 0 && array[i] < array[i - 1] {
+            array.swap(i, i - 1);
+        }
+        if i + 1 < n && array[i] < array[i + 1] {
+            array.swap(i, i + 1);
+        }
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="WaveSort.java"
+		description="The complete WaveSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/WaveSort.java"
+	/>
+	<LinkCard
+		title="WaveSortTest.java"
+		description="The unit tests for the WaveSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/WaveSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Wave Sort arranges an array so that it goes **down and up in turn**: a₀ ≥ a₁ ≤ a₂ ≥ … It does not sort the array.
+- It visits the even indexes and **swaps with a smaller neighbour** on the left, then on the right, which makes each even index a peak without breaking the earlier ones.
+- It makes exactly n - 1 comparisons, runs in O(n) time with O(1) extra space, and is **in place** and **stable**.
+- It never fails, because equal neighbours are allowed. When they aren't, use [Wiggle Sort](/astro-starlight-guide/sort-algorithms/wiggle-sort/), which needs the median and can't wiggle every array.

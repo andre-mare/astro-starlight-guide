@@ -3,7 +3,15 @@ title: Selection Sort
 description: "The other basic O(n²) sort. Variant: recursive."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Selection Sort is a simple **comparison sort**. It repeatedly selects the smallest value from the unsorted part of the array and swaps it to the front of that part, so the sorted part on the left grows by one value each round.
+
+## The Mechanics
+
+Selection Sort starts by looking at every value in the array to find the smallest one. It remembers where that value is, and when the scan is complete, it swaps the smallest value with the first value of the array. The smallest value is now at the front, which is exactly where it belongs, and it never moves again.
+
+Then it does the same for the rest of the array: it finds the smallest value from the second position onwards and swaps it into the second position, and so on. Each round adds one more value to the sorted part on the left. When only one value is left in the unsorted part, it must be the largest, so the array is sorted.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="No" variant="caution" /> A long-distance swap can move an element past an equal one |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Selection Sort starts by looking at every value in the array to find the smallest one. It remembers where that value is, and when the scan is complete, it swaps the smallest value with the first value of the array. The smallest value is now at the front, which is exactly where it belongs, and it never moves again.
+### Programming Languages
 
-Then it does the same for the rest of the array: it finds the smallest value from the second position onwards and swaps it into the second position, and so on. Each round adds one more value to the sorted part on the left. When only one value is left in the unsorted part, it must be the largest, so the array is sorted.
+The Pseudo Code tab describes the steps of Selection Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Selection Sort (pseudo code)"
 sort(array):
@@ -59,3 +70,154 @@ After round `i`, `array[0 .. i]` holds the `i + 1` smallest values of the array,
 :::note
 Selection Sort is not stable, even though the comparison is strict. With `[2a, 2b, 1]`, the first round swaps `1` with `2a`, giving `[1, 2b, 2a]`: the two equal values have changed order. The comparison only decides which value is selected; it is the long-distance swap that breaks stability.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="SelectionSort.java"
+public class SelectionSort {
+
+    public static int[] sort(int[] array) {
+        int n = array.length;
+        for (int i = 0; i <= n - 2; i++) {
+            int minIndex = findIndexOfMin(array, i);
+            int temp = array[i];
+            array[i] = array[minIndex];
+            array[minIndex] = temp;
+        }
+        return array;
+    }
+
+    private static int findIndexOfMin(int[] array, int start) {
+        int minIndex = start;
+        for (int j = start + 1; j <= array.length - 1; j++) {
+            if (array[j] < array[minIndex]) {
+                minIndex = j;
+            }
+        }
+        return minIndex;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="selection_sort.cpp"
+#include <utility>
+#include <vector>
+
+int findIndexOfMin(const std::vector<int>& array, int start) {
+    int n = array.size();
+    int minIndex = start;
+    for (int j = start + 1; j <= n - 1; j++) {
+        if (array[j] < array[minIndex]) {
+            minIndex = j;
+        }
+    }
+    return minIndex;
+}
+
+void selectionSort(std::vector<int>& array) {
+    int n = array.size();
+    for (int i = 0; i <= n - 2; i++) {
+        int minIndex = findIndexOfMin(array, i);
+        std::swap(array[i], array[minIndex]);
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="selection_sort.py"
+def selection_sort(array):
+    n = len(array)
+    for i in range(0, n - 1):
+        min_index = find_index_of_min(array, i)
+        array[i], array[min_index] = array[min_index], array[i]
+    return array
+
+
+def find_index_of_min(array, start):
+    min_index = start
+    for j in range(start + 1, len(array)):
+        if array[j] < array[min_index]:
+            min_index = j
+    return min_index
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="selectionSort.js"
+function selectionSort(array) {
+  const n = array.length;
+  for (let i = 0; i <= n - 2; i++) {
+    const minIndex = findIndexOfMin(array, i);
+    [array[i], array[minIndex]] = [array[minIndex], array[i]];
+  }
+  return array;
+}
+
+function findIndexOfMin(array, start) {
+  let minIndex = start;
+  for (let j = start + 1; j <= array.length - 1; j++) {
+    if (array[j] < array[minIndex]) {
+      minIndex = j;
+    }
+  }
+  return minIndex;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="selection_sort.rs"
+fn selection_sort(array: &mut [i32]) {
+    let n = array.len();
+    for i in 0..n.saturating_sub(1) {
+        let min_index = find_index_of_min(array, i);
+        array.swap(i, min_index);
+    }
+}
+
+fn find_index_of_min(array: &[i32], start: usize) -> usize {
+    let mut min_index = start;
+    for j in start + 1..array.len() {
+        if array[j] < array[min_index] {
+            min_index = j;
+        }
+    }
+    min_index
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="SelectionSort.java"
+		description="The complete SelectionSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/SelectionSort.java"
+	/>
+	<LinkCard
+		title="SelectionSortTest.java"
+		description="The unit tests for the SelectionSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/SelectionSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Selection Sort is a simple comparison sort: each round **selects the smallest** remaining value and **swaps** it to the front of the unsorted part.
+- This implementation finds the **index of the minimum** with `findIndexOfMin` first, and then makes exactly **one swap per round**.
+- After round `i`, `array[0 .. i]` holds the smallest values in their final order.
+- It always runs in O(n²), even on sorted input, with only O(1) extra space and at most n - 1 swaps.
+- It sorts **in place** but is **not stable**. Insertion sort is usually the better simple sort; Heap Sort keeps the same idea of selecting the extreme value, but finds it in O(log n) with a heap.

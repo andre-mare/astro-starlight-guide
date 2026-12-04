@@ -3,7 +3,15 @@ title: Heap Sort
 description: "An in-place O(n log n) sort that also teaches the heap data structure."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Heap Sort is a **comparison sort** built on a data structure called a **binary heap**. It first rearranges the array into a heap, so that the largest value sits at the front, and then repeatedly moves that largest value to the end of the array and repairs the heap for the values that are left.
+
+## The Mechanics
+
+Heap Sort treats the array as a binary tree: the first value is the root, and the value at position `k` has its children at positions `2k` and `2k + 1`. To turn the array into a max-heap, it visits every parent from the last one back to the root, and sifts each one down: if the parent is smaller than its larger child, the two swap, and the value keeps moving down until it is no smaller than its children. When the root has been sifted down, every parent is at least as large as its children, so the largest value is at the root.
+
+Now the sorting starts. The root holds the largest value, so it is swapped with the last value of the heap, which is exactly where the largest value belongs. The heap shrinks by one, so that the sorted value at the end is left alone, and the new root is sifted down to repair the heap. The next largest value then sits at the root, and the same steps repeat until only one value is left in the heap.
 
 ## Performance Characteristics
 
@@ -29,11 +37,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="No" variant="caution" /> Sifting moves elements past equal values |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Heap Sort treats the array as a binary tree: the first value is the root, and the value at position `k` has its children at positions `2k` and `2k + 1`. To turn the array into a max-heap, it visits every parent from the last one back to the root, and sifts each one down: if the parent is smaller than its larger child, the two swap, and the value keeps moving down until it is no smaller than its children. When the root has been sifted down, every parent is at least as large as its children, so the largest value is at the root.
+### Programming Languages
 
-Now the sorting starts. The root holds the largest value, so it is swapped with the last value of the heap, which is exactly where the largest value belongs. The heap shrinks by one, so that the sorted value at the end is left alone, and the new root is sifted down to repair the heap. The next largest value then sits at the root, and the same steps repeat until only one value is left in the heap.
+The Pseudo Code tab describes the steps of Heap Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Heap Sort (pseudo code)"
 sort(array):
@@ -65,3 +76,262 @@ After every sift down in the sorting loop, `array[1 .. n]` is a valid **max-heap
 :::note
 The positions in the pseudo code start at `1`, because that makes the children of `k` simply `2k` and `2k + 1`. The Java code keeps that numbering and subtracts one whenever it reads or swaps an array element, so position `k` is `array[k - 1]`.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="HeapSort.java"
+public class HeapSort {
+
+    public static int[] sort(int[] array) {
+        int n = array.length;
+        heapify(array, n);
+        while (n > 1) {
+            swap(array, 1, n); // largest value to the end
+            n = n - 1;
+            siftDown(array, 1, n);
+        }
+        return array;
+    }
+
+    private static void heapify(int[] array, int n) {
+        for (int k = n / 2; k >= 1; k--) { // every parent, last one first
+            siftDown(array, k, n);
+        }
+    }
+
+    // positions are 1-based
+    private static void siftDown(int[] array, int k, int n) {
+        while (2 * k <= n) { // k has at least one child
+            int j = 2 * k; // left child
+            if (j < n && less(array, j, j + 1)) {
+                j = j + 1; // right child is larger
+            }
+            if (!less(array, k, j)) {
+                break; // heap property holds
+            }
+            swap(array, k, j);
+            k = j;
+        }
+    }
+
+    // 1-based helpers: position k is array[k - 1]
+    private static boolean less(int[] array, int i, int j) {
+        return array[i - 1] < array[j - 1];
+    }
+
+    private static void swap(int[] array, int i, int j) {
+        int temp = array[i - 1];
+        array[i - 1] = array[j - 1];
+        array[j - 1] = temp;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="heap_sort.cpp"
+#include <utility>
+#include <vector>
+
+// 1-based helpers: position k is array[k - 1]
+bool less(const std::vector<int>& array, int i, int j) {
+    return array[i - 1] < array[j - 1];
+}
+
+void swapAt(std::vector<int>& array, int i, int j) {
+    std::swap(array[i - 1], array[j - 1]);
+}
+
+// positions are 1-based
+void siftDown(std::vector<int>& array, int k, int n) {
+    while (2 * k <= n) { // k has at least one child
+        int j = 2 * k; // left child
+        if (j < n && less(array, j, j + 1)) {
+            j = j + 1; // right child is larger
+        }
+        if (!less(array, k, j)) {
+            break; // heap property holds
+        }
+        swapAt(array, k, j);
+        k = j;
+    }
+}
+
+void heapify(std::vector<int>& array, int n) {
+    for (int k = n / 2; k >= 1; k--) { // every parent, last one first
+        siftDown(array, k, n);
+    }
+}
+
+void heapSort(std::vector<int>& array) {
+    int n = array.size();
+    heapify(array, n);
+    while (n > 1) {
+        swapAt(array, 1, n); // largest value to the end
+        n = n - 1;
+        siftDown(array, 1, n);
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="heap_sort.py"
+def heap_sort(array):
+    n = len(array)
+    heapify(array, n)
+    while n > 1:
+        swap(array, 1, n)  # largest value to the end
+        n = n - 1
+        sift_down(array, 1, n)
+    return array
+
+
+def heapify(array, n):
+    for k in range(n // 2, 0, -1):  # every parent, last one first
+        sift_down(array, k, n)
+
+
+def sift_down(array, k, n):  # positions are 1-based
+    while 2 * k <= n:  # k has at least one child
+        j = 2 * k  # left child
+        if j < n and less(array, j, j + 1):
+            j = j + 1  # right child is larger
+        if not less(array, k, j):
+            break  # heap property holds
+        swap(array, k, j)
+        k = j
+
+
+# 1-based helpers: position k is array[k - 1]
+def less(array, i, j):
+    return array[i - 1] < array[j - 1]
+
+
+def swap(array, i, j):
+    array[i - 1], array[j - 1] = array[j - 1], array[i - 1]
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="heapSort.js"
+function heapSort(array) {
+  let n = array.length;
+  heapify(array, n);
+  while (n > 1) {
+    swap(array, 1, n); // largest value to the end
+    n = n - 1;
+    siftDown(array, 1, n);
+  }
+  return array;
+}
+
+function heapify(array, n) {
+  for (let k = Math.floor(n / 2); k >= 1; k--) { // every parent, last one first
+    siftDown(array, k, n);
+  }
+}
+
+// positions are 1-based
+function siftDown(array, k, n) {
+  while (2 * k <= n) { // k has at least one child
+    let j = 2 * k; // left child
+    if (j < n && less(array, j, j + 1)) {
+      j = j + 1; // right child is larger
+    }
+    if (!less(array, k, j)) {
+      break; // heap property holds
+    }
+    swap(array, k, j);
+    k = j;
+  }
+}
+
+// 1-based helpers: position k is array[k - 1]
+function less(array, i, j) {
+  return array[i - 1] < array[j - 1];
+}
+
+function swap(array, i, j) {
+  [array[i - 1], array[j - 1]] = [array[j - 1], array[i - 1]];
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="heap_sort.rs"
+fn heap_sort(array: &mut [i32]) {
+    let mut n = array.len();
+    heapify(array, n);
+    while n > 1 {
+        swap(array, 1, n); // largest value to the end
+        n -= 1;
+        sift_down(array, 1, n);
+    }
+}
+
+fn heapify(array: &mut [i32], n: usize) {
+    for k in (1..=n / 2).rev() {
+        // every parent, last one first
+        sift_down(array, k, n);
+    }
+}
+
+// positions are 1-based
+fn sift_down(array: &mut [i32], mut k: usize, n: usize) {
+    while 2 * k <= n {
+        // k has at least one child
+        let mut j = 2 * k; // left child
+        if j < n && less(array, j, j + 1) {
+            j += 1; // right child is larger
+        }
+        if !less(array, k, j) {
+            break; // heap property holds
+        }
+        swap(array, k, j);
+        k = j;
+    }
+}
+
+// 1-based helpers: position k is array[k - 1]
+fn less(array: &[i32], i: usize, j: usize) -> bool {
+    array[i - 1] < array[j - 1]
+}
+
+fn swap(array: &mut [i32], i: usize, j: usize) {
+    array.swap(i - 1, j - 1);
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="HeapSort.java"
+		description="The complete HeapSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/HeapSort.java"
+	/>
+	<LinkCard
+		title="HeapSortTest.java"
+		description="The unit tests for the HeapSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/HeapSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Heap Sort is a comparison sort built on a **binary max-heap**, stored inside the array itself.
+- This implementation **builds the heap bottom-up** with `heapify`, then repeatedly **swaps the root to the end** and **sifts the new root down**, using a 1-based heap position `k` for `array[k - 1]`.
+- After each extraction, `array[0 .. n - 1]` is a max-heap and everything after it holds the largest values in sorted order.
+- It runs in O(n log n) in the best, average and worst case, and needs only O(1) extra space.
+- It sorts **in place** but is **not stable**, and it is usually slower than QuickSort in practice. Choose it when you need a guaranteed O(n log n) without extra memory; choose Merge Sort when you need stability.

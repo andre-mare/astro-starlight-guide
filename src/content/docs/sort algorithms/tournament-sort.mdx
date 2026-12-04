@@ -3,7 +3,15 @@ title: Tournament Sort
 description: "Sorting with a winner tree, used in external sorting."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Tournament Sort is a **comparison sort** that works like a knockout tournament. All values enter a bracket; in every match the smaller value goes through to the next round, and the winner of the final is the smallest value. That champion goes to the output, its place in the bracket is emptied, and only the matches it played are replayed to find the next champion.
+
+## The Mechanics
+
+Tournament Sort first sets up the bracket. The number of leaf slots is rounded up to a power of two, the values go into the first slots, and the rest stay empty. Then the matches are played bottom-up: every internal node compares the winners of its two children and keeps the smaller one. A value facing an empty slot goes through without a match. After the last round, the root holds the smallest value.
+
+Then the sorting begins. The champion at the root is written to the next position of the output, and its leaf is emptied. Only the nodes on the path from that leaf to the root depended on it, so only those matches are replayed, from the bottom up, and the root now holds the next smallest value. This repeats until every value has been written out, smallest first.
 
 ## Performance Characteristics
 
@@ -33,11 +41,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="No" variant="caution" /> |
 | Stable   | <Badge text="Depends" variant="caution" /> Stable only if ties are always won by the earlier element |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Tournament Sort first sets up the bracket. The number of leaf slots is rounded up to a power of two, the values go into the first slots, and the rest stay empty. Then the matches are played bottom-up: every internal node compares the winners of its two children and keeps the smaller one. A value facing an empty slot goes through without a match. After the last round, the root holds the smallest value.
+### Programming Languages
 
-Then the sorting begins. The champion at the root is written to the next position of the output, and its leaf is emptied. Only the nodes on the path from that leaf to the root depended on it, so only those matches are replayed, from the bottom up, and the root now holds the next smallest value. This repeats until every value has been written out, smallest first.
+The Pseudo Code tab describes the steps of Tournament Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Tournament Sort (pseudo code)"
 sort(array):
@@ -66,3 +77,262 @@ Every internal node holds the index of the smallest value among the non-empty le
 :::note
 The tree is stored like a binary heap: node `k` has its children at `2k` and `2k + 1`, its parent at `k / 2`, and the root is node 1. The leaves start at index `leafCount`, so the leaf of value `i` is at `leafCount + i`, which is how the code finds the path to replay.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="TournamentSort.java"
+public class TournamentSort {
+
+    private static final int EMPTY = -1;
+
+    public static int[] sort(int[] array) {
+        int n = array.length;
+        if (n == 0) {
+            return array;
+        }
+        int leafCount = 1;
+        while (leafCount < n) { // next power of two >= n
+            leafCount *= 2;
+        }
+        int[] tree = new int[2 * leafCount]; // each slot holds an index into array
+        java.util.Arrays.fill(tree, EMPTY);
+        for (int i = 0; i < n; i++) {
+            tree[leafCount + i] = i;
+        }
+        for (int node = leafCount - 1; node >= 1; node--) {
+            tree[node] = winnerIndex(array, tree[2 * node], tree[2 * node + 1]);
+        }
+        int[] result = new int[n];
+        for (int out = 0; out < n; out++) {
+            int winner = tree[1];
+            result[out] = array[winner];
+            int node = leafCount + winner;
+            tree[node] = EMPTY; // the winner leaves the tournament
+            for (node = node / 2; node >= 1; node = node / 2) { // replay its path to the root
+                tree[node] = winnerIndex(array, tree[2 * node], tree[2 * node + 1]);
+            }
+        }
+        System.arraycopy(result, 0, array, 0, n);
+        return array;
+    }
+
+    private static int winnerIndex(int[] array, int left, int right) {
+        if (left == EMPTY) {
+            return right;
+        }
+        if (right == EMPTY) {
+            return left;
+        }
+        return array[right] < array[left] ? right : left;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="tournament_sort.cpp"
+#include <vector>
+
+const int EMPTY = -1;
+
+int winnerIndex(const std::vector<int>& array, int left, int right) {
+    if (left == EMPTY) {
+        return right;
+    }
+    if (right == EMPTY) {
+        return left;
+    }
+    return array[right] < array[left] ? right : left;
+}
+
+void tournamentSort(std::vector<int>& array) {
+    int n = array.size();
+    if (n == 0) {
+        return;
+    }
+    int leafCount = 1;
+    while (leafCount < n) { // next power of two >= n
+        leafCount *= 2;
+    }
+    std::vector<int> tree(2 * leafCount, EMPTY); // each slot holds an index into array
+    for (int i = 0; i < n; i++) {
+        tree[leafCount + i] = i;
+    }
+    for (int node = leafCount - 1; node >= 1; node--) {
+        tree[node] = winnerIndex(array, tree[2 * node], tree[2 * node + 1]);
+    }
+    std::vector<int> result(n);
+    for (int out = 0; out < n; out++) {
+        int winner = tree[1];
+        result[out] = array[winner];
+        int node = leafCount + winner;
+        tree[node] = EMPTY; // the winner leaves the tournament
+        for (node = node / 2; node >= 1; node = node / 2) { // replay its path to the root
+            tree[node] = winnerIndex(array, tree[2 * node], tree[2 * node + 1]);
+        }
+    }
+    array = result;
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="tournament_sort.py"
+EMPTY = -1
+
+
+def tournament_sort(array):
+    n = len(array)
+    if n == 0:
+        return array
+    leaf_count = 1
+    while leaf_count < n:  # next power of two >= n
+        leaf_count *= 2
+    tree = [EMPTY] * (2 * leaf_count)  # each slot holds an index into array
+    for i in range(n):
+        tree[leaf_count + i] = i
+    for node in range(leaf_count - 1, 0, -1):
+        tree[node] = winner_index(array, tree[2 * node], tree[2 * node + 1])
+    result = [0] * n
+    for out in range(n):
+        winner = tree[1]
+        result[out] = array[winner]
+        node = leaf_count + winner
+        tree[node] = EMPTY  # the winner leaves the tournament
+        node //= 2
+        while node >= 1:  # replay its path to the root
+            tree[node] = winner_index(array, tree[2 * node], tree[2 * node + 1])
+            node //= 2
+    array[:] = result
+    return array
+
+
+def winner_index(array, left, right):
+    if left == EMPTY:
+        return right
+    if right == EMPTY:
+        return left
+    return right if array[right] < array[left] else left
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="tournamentSort.js"
+const EMPTY = -1;
+
+function tournamentSort(array) {
+  const n = array.length;
+  if (n === 0) {
+    return array;
+  }
+  let leafCount = 1;
+  while (leafCount < n) { // next power of two >= n
+    leafCount *= 2;
+  }
+  const tree = new Array(2 * leafCount).fill(EMPTY); // each slot holds an index into array
+  for (let i = 0; i < n; i++) {
+    tree[leafCount + i] = i;
+  }
+  for (let node = leafCount - 1; node >= 1; node--) {
+    tree[node] = winnerIndex(array, tree[2 * node], tree[2 * node + 1]);
+  }
+  const result = new Array(n);
+  for (let out = 0; out < n; out++) {
+    const winner = tree[1];
+    result[out] = array[winner];
+    let node = leafCount + winner;
+    tree[node] = EMPTY; // the winner leaves the tournament
+    for (node = Math.floor(node / 2); node >= 1; node = Math.floor(node / 2)) { // replay its path to the root
+      tree[node] = winnerIndex(array, tree[2 * node], tree[2 * node + 1]);
+    }
+  }
+  for (let i = 0; i < n; i++) {
+    array[i] = result[i];
+  }
+  return array;
+}
+
+function winnerIndex(array, left, right) {
+  if (left === EMPTY) {
+    return right;
+  }
+  if (right === EMPTY) {
+    return left;
+  }
+  return array[right] < array[left] ? right : left;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="tournament_sort.rs"
+fn tournament_sort(array: &mut [i32]) {
+    let n = array.len();
+    if n == 0 {
+        return;
+    }
+    let leaf_count = n.next_power_of_two();
+    let mut tree: Vec<Option<usize>> = vec![None; 2 * leaf_count]; // None = empty, Some(i) = index into array
+    for i in 0..n {
+        tree[leaf_count + i] = Some(i);
+    }
+    for node in (1..leaf_count).rev() {
+        tree[node] = winner_index(array, tree[2 * node], tree[2 * node + 1]);
+    }
+    let mut result = vec![0; n];
+    for out in 0..n {
+        let winner = tree[1].unwrap();
+        result[out] = array[winner];
+        let mut node = leaf_count + winner;
+        tree[node] = None; // the winner leaves the tournament
+        node /= 2;
+        while node >= 1 {
+            // replay its path to the root
+            tree[node] = winner_index(array, tree[2 * node], tree[2 * node + 1]);
+            node /= 2;
+        }
+    }
+    array.copy_from_slice(&result);
+}
+
+fn winner_index(array: &[i32], left: Option<usize>, right: Option<usize>) -> Option<usize> {
+    match (left, right) {
+        (None, _) => right,
+        (_, None) => left,
+        (Some(l), Some(r)) => Some(if array[r] < array[l] { r } else { l }),
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="TournamentSort.java"
+		description="The complete TournamentSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/TournamentSort.java"
+	/>
+	<LinkCard
+		title="TournamentSortTest.java"
+		description="The unit tests for the TournamentSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/TournamentSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Tournament Sort is a **knockout tournament** between the values: a **winner tree** finds the smallest value, which is output and removed, and only its path is replayed.
+- This implementation stores the tree as an `int[]` of **indices**, padded to a power of two with empty slots, and collects the champions in a result array.
+- Every internal node holds the index of the smallest value below it, so the root is always the next value of the sorted output.
+- It runs in O(n log n) in every case with fewer comparisons than heap sort, needs O(n) extra space, and is **stable** but **not in place**.
+- It shines in external sorting, where tournament trees build long sorted runs. In memory, `Arrays.sort()` is faster, and [Heap Sort](/astro-starlight-guide/sort-algorithms/heap-sort/) does the same job in place.

@@ -3,7 +3,15 @@ title: Priority Queue Sort
 description: "Heap sort written with Java's PriorityQueue."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Priority Queue Sort is a **comparison sort** that lets a data structure do the work. It puts every value into a **priority queue**, a queue that always hands out its smallest value first, and then takes the values back out one by one. They come out in sorted order.
+
+## The Mechanics
+
+Priority Queue Sort starts with an empty priority queue and offers it every value of the array. Inside the queue, each new value is put at the end of the heap and then moves up: as long as it is smaller than its parent, the two trade places. When all values are in, the smallest one is at the root.
+
+Then the values are taken out again. Each `poll` removes the root, the smallest value left, and writes it to the next position of the array. The last value of the heap moves to the empty root and moves down, trading places with its smaller child, until the heap is in order again. When the queue is empty, every value has been written back, smallest first, and the array is sorted.
 
 ## Performance Characteristics
 
@@ -29,11 +37,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="No" variant="caution" /> |
 | Stable   | <Badge text="No" variant="caution" /> Java's `PriorityQueue` does not preserve the order of equal elements |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Priority Queue Sort starts with an empty priority queue and offers it every value of the array. Inside the queue, each new value is put at the end of the heap and then moves up: as long as it is smaller than its parent, the two trade places. When all values are in, the smallest one is at the root.
+### Programming Languages
 
-Then the values are taken out again. Each `poll` removes the root, the smallest value left, and writes it to the next position of the array. The last value of the heap moves to the empty root and moves down, trading places with its smaller child, until the heap is in order again. When the queue is empty, every value has been written back, smallest first, and the array is sorted.
+The Pseudo Code tab describes the steps of Priority Queue Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Priority Queue Sort (pseudo code)"
 sort(arr):
@@ -51,3 +62,175 @@ After every `offer` and every `poll`, each parent in the heap is smaller than or
 :::note
 A min-heap is **not** a sorted array. Only the root is guaranteed to be the smallest; the rest of the heap is only partly ordered. That partial order is cheap to keep, which is the whole point: the sorting happens one `poll` at a time.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="PriorityQueueSort.java"
+import java.util.PriorityQueue;
+
+public class PriorityQueueSort {
+
+    public static int[] sort(int[] arr) {
+        PriorityQueue<Integer> pq = new PriorityQueue<>();
+        for (int num : arr) {
+            pq.offer(num); // add at the end, sift up
+        }
+        int i = 0;
+        while (!pq.isEmpty()) {
+            arr[i++] = pq.poll(); // take the root, move the last value to the root, sift down
+        }
+        return arr;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="priority_queue_sort.cpp"
+#include <functional>
+#include <queue>
+#include <vector>
+
+void priorityQueueSort(std::vector<int>& arr) {
+    // std::priority_queue is a max-heap; std::greater makes it a min-heap
+    std::priority_queue<int, std::vector<int>, std::greater<int>> pq;
+    for (int num : arr) {
+        pq.push(num); // add at the end, sift up
+    }
+    int i = 0;
+    while (!pq.empty()) {
+        arr[i++] = pq.top(); // take the root, move the last value to the root, sift down
+        pq.pop();
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="priority_queue_sort.py"
+import heapq
+
+
+def priority_queue_sort(arr):
+    pq = []
+    for num in arr:
+        heapq.heappush(pq, num)  # add at the end, sift up
+    i = 0
+    while pq:
+        arr[i] = heapq.heappop(pq)  # take the root, move the last value to the root, sift down
+        i += 1
+    return arr
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="priorityQueueSort.js"
+function priorityQueueSort(arr) {
+  const pq = new PriorityQueue();
+  for (const num of arr) {
+    pq.offer(num); // add at the end, sift up
+  }
+  let i = 0;
+  while (!pq.isEmpty()) {
+    arr[i++] = pq.poll(); // take the root, move the last value to the root, sift down
+  }
+  return arr;
+}
+
+// JavaScript has no built-in priority queue, so here is a small binary min-heap
+class PriorityQueue {
+  constructor() {
+    this.heap = [];
+  }
+
+  isEmpty() {
+    return this.heap.length === 0;
+  }
+
+  offer(value) {
+    const heap = this.heap;
+    heap.push(value);
+    let i = heap.length - 1;
+    while (i > 0) { // sift up
+      const parent = Math.floor((i - 1) / 2);
+      if (heap[parent] <= heap[i]) break;
+      [heap[parent], heap[i]] = [heap[i], heap[parent]];
+      i = parent;
+    }
+  }
+
+  poll() {
+    const heap = this.heap;
+    const root = heap[0];
+    const last = heap.pop();
+    if (heap.length > 0) {
+      heap[0] = last;
+      let i = 0;
+      while (true) { // sift down
+        const left = 2 * i + 1;
+        const right = left + 1;
+        let smallest = i;
+        if (left < heap.length && heap[left] < heap[smallest]) smallest = left;
+        if (right < heap.length && heap[right] < heap[smallest]) smallest = right;
+        if (smallest === i) break;
+        [heap[smallest], heap[i]] = [heap[i], heap[smallest]];
+        i = smallest;
+      }
+    }
+    return root;
+  }
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="priority_queue_sort.rs"
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+fn priority_queue_sort(arr: &mut [i32]) {
+    // BinaryHeap is a max-heap; Reverse makes it a min-heap
+    let mut pq = BinaryHeap::new();
+    for &num in arr.iter() {
+        pq.push(Reverse(num)); // add at the end, sift up
+    }
+    let mut i = 0;
+    while let Some(Reverse(value)) = pq.pop() {
+        arr[i] = value; // take the root, move the last value to the root, sift down
+        i += 1;
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="PriorityQueueSort.java"
+		description="The complete PriorityQueueSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/PriorityQueueSort.java"
+	/>
+	<LinkCard
+		title="PriorityQueueSortTest.java"
+		description="The unit tests for the PriorityQueueSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/PriorityQueueSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Priority Queue Sort is a **comparison sort** that offers every value to a **priority queue** and polls them back out, smallest first.
+- This implementation uses `java.util.PriorityQueue`, a **binary min-heap**: `offer` sifts each new value up, and `poll` removes the root and sifts the last value down.
+- After every operation, each parent in the heap is smaller than or equal to its children, so `poll` always returns the smallest value left.
+- It runs in O(n log n) in every case, needs O(n) extra space for the queue, and is **not stable**.
+- It is the shortest way to write heap sort in Java. For real code, `Arrays.sort()` is faster and needs no boxing; when memory matters, the [Heap Sort](/astro-starlight-guide/sort-algorithms/heap-sort/) guide shows the same idea in place.

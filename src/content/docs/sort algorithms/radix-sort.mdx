@@ -3,7 +3,15 @@ title: Radix Sort
 description: "Digit-by-digit sorting built on counting sort."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Radix Sort is a **non-comparison sort** for integers. Instead of comparing whole values, it sorts them one **digit** at a time, starting with the ones digit, then the tens, then the hundreds, until it has used every digit of the largest value.
+
+## The Mechanics
+
+Radix Sort starts with the ones digit. It counts how many values end in 0, in 1, and so on up to 9, and turns those counts into running totals, so each digit knows where its group ends in the output. It then walks the values from the back to the front and places each one at the end of its digit's group. After this pass, the values are grouped by their ones digit, and within a group they keep their earlier order.
+
+The next pass does the same with the tens digit, then the hundreds digit, and so on, until every digit of the largest value has had a pass. Shorter values simply have a digit of 0 in the higher positions. Because each pass is stable, values with the same tens digit stay sorted by their ones digit, values with the same hundreds digit stay sorted by their last two digits, and after the last pass the whole array is in order.
 
 ## Performance Characteristics
 
@@ -29,11 +37,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="No" variant="caution" /> |
 | Stable   | <Badge text="Yes" variant="success" /> Each digit pass is a stable counting sort |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-Radix Sort starts with the ones digit. It counts how many values end in 0, in 1, and so on up to 9, and turns those counts into running totals, so each digit knows where its group ends in the output. It then walks the values from the back to the front and places each one at the end of its digit's group. After this pass, the values are grouped by their ones digit, and within a group they keep their earlier order.
+### Programming Languages
 
-The next pass does the same with the tens digit, then the hundreds digit, and so on, until every digit of the largest value has had a pass. Shorter values simply have a digit of 0 in the higher positions. Because each pass is stable, values with the same tens digit stay sorted by their ones digit, values with the same hundreds digit stay sorted by their last two digits, and after the last pass the whole array is in order.
+The Pseudo Code tab describes the steps of Radix Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Radix Sort (pseudo code)"
 sort(array):
@@ -59,3 +70,271 @@ After the pass for `exp`, the array is sorted by its last `log10(exp) + 1` digit
 :::note
 Sorting from the **least** significant digit first sounds backwards, but it is what makes the simple version work. Each pass only has to be stable, not aware of the previous digits. An MSD (most significant digit first) radix sort exists too, but it has to split the values into groups and sort each group separately.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="RadixSort.java"
+public class RadixSort {
+
+    public static int[] sort(int[] array) {
+        if (array.length == 0) {
+            return array;
+        }
+        checkForNegativeInput(array);
+        int max = array[0];
+        for (int value : array) {
+            max = Math.max(max, value);
+        }
+        for (int i = 0, exp = 1; i < numberOfDigits(max); i++, exp *= 10) {
+            countingSortByDigit(array, exp);
+        }
+        return array;
+    }
+
+    private static void countingSortByDigit(int[] array, int exp) {
+        int n = array.length;
+        int[] count = new int[10];
+        for (int value : array) {
+            count[(value / exp) % 10]++;
+        }
+        for (int i = 1; i <= 9; i++) {
+            count[i] += count[i - 1];
+        }
+        int[] output = new int[n];
+        for (int i = n - 1; i >= 0; i--) {
+            int digit = (array[i] / exp) % 10;
+            output[count[digit] - 1] = array[i];
+            count[digit]--;
+        }
+        System.arraycopy(output, 0, array, 0, n);
+    }
+
+    private static int numberOfDigits(int value) {
+        return String.valueOf(value).length();
+    }
+
+    private static void checkForNegativeInput(int[] array) {
+        for (int value : array) {
+            if (value < 0) {
+                throw new IllegalArgumentException("Radix sort only supports non-negative numbers");
+            }
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="radix_sort.cpp"
+#include <algorithm>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+void checkForNegativeInput(const std::vector<int>& array) {
+    for (int value : array) {
+        if (value < 0) {
+            throw std::invalid_argument("Radix sort only supports non-negative numbers");
+        }
+    }
+}
+
+int numberOfDigits(int value) {
+    return std::to_string(value).length();
+}
+
+void countingSortByDigit(std::vector<int>& array, int exp) {
+    int n = array.size();
+    std::vector<int> count(10, 0);
+    for (int value : array) {
+        count[(value / exp) % 10]++;
+    }
+    for (int i = 1; i <= 9; i++) {
+        count[i] += count[i - 1];
+    }
+    std::vector<int> output(n);
+    for (int i = n - 1; i >= 0; i--) {
+        int digit = (array[i] / exp) % 10;
+        output[count[digit] - 1] = array[i];
+        count[digit]--;
+    }
+    array = output;
+}
+
+void radixSort(std::vector<int>& array) {
+    if (array.empty()) {
+        return;
+    }
+    checkForNegativeInput(array);
+    int max = *std::max_element(array.begin(), array.end());
+    for (int i = 0, exp = 1; i < numberOfDigits(max); i++, exp *= 10) {
+        countingSortByDigit(array, exp);
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="radix_sort.py"
+def radix_sort(array):
+    if not array:
+        return array
+    check_for_negative_input(array)
+    max_value = max(array)
+    exp = 1
+    for _ in range(number_of_digits(max_value)):
+        counting_sort_by_digit(array, exp)
+        exp *= 10
+    return array
+
+
+def counting_sort_by_digit(array, exp):
+    n = len(array)
+    count = [0] * 10
+    for value in array:
+        count[(value // exp) % 10] += 1
+    for i in range(1, 10):
+        count[i] += count[i - 1]
+    output = [0] * n
+    for i in range(n - 1, -1, -1):
+        digit = (array[i] // exp) % 10
+        output[count[digit] - 1] = array[i]
+        count[digit] -= 1
+    array[:] = output
+
+
+def number_of_digits(value):
+    return len(str(value))
+
+
+def check_for_negative_input(array):
+    for value in array:
+        if value < 0:
+            raise ValueError("Radix sort only supports non-negative numbers")
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="radixSort.js"
+function radixSort(array) {
+  if (array.length === 0) {
+    return array;
+  }
+  checkForNegativeInput(array);
+  const max = Math.max(...array);
+  for (let i = 0, exp = 1; i < numberOfDigits(max); i++, exp *= 10) {
+    countingSortByDigit(array, exp);
+  }
+  return array;
+}
+
+function countingSortByDigit(array, exp) {
+  const n = array.length;
+  const count = new Array(10).fill(0);
+  for (const value of array) {
+    count[Math.floor(value / exp) % 10]++;
+  }
+  for (let i = 1; i <= 9; i++) {
+    count[i] += count[i - 1];
+  }
+  const output = new Array(n);
+  for (let i = n - 1; i >= 0; i--) {
+    const digit = Math.floor(array[i] / exp) % 10;
+    output[count[digit] - 1] = array[i];
+    count[digit]--;
+  }
+  for (let i = 0; i < n; i++) {
+    array[i] = output[i];
+  }
+}
+
+function numberOfDigits(value) {
+  return String(value).length;
+}
+
+function checkForNegativeInput(array) {
+  for (const value of array) {
+    if (value < 0) {
+      throw new Error('Radix sort only supports non-negative numbers');
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="radix_sort.rs"
+fn radix_sort(array: &mut [i32]) {
+    if array.is_empty() {
+        return;
+    }
+    check_for_negative_input(array);
+    let max = *array.iter().max().unwrap();
+    let mut exp = 1;
+    for _ in 0..number_of_digits(max) {
+        counting_sort_by_digit(array, exp);
+        exp *= 10;
+    }
+}
+
+fn counting_sort_by_digit(array: &mut [i32], exp: i32) {
+    let n = array.len();
+    let mut count = [0usize; 10];
+    for &value in array.iter() {
+        count[((value / exp) % 10) as usize] += 1;
+    }
+    for i in 1..10 {
+        count[i] += count[i - 1];
+    }
+    let mut output = vec![0; n];
+    for i in (0..n).rev() {
+        let digit = ((array[i] / exp) % 10) as usize;
+        output[count[digit] - 1] = array[i];
+        count[digit] -= 1;
+    }
+    array.copy_from_slice(&output);
+}
+
+fn number_of_digits(value: i32) -> usize {
+    value.to_string().len()
+}
+
+fn check_for_negative_input(array: &[i32]) {
+    if array.iter().any(|&value| value < 0) {
+        panic!("Radix sort only supports non-negative numbers");
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="RadixSort.java"
+		description="The complete RadixSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/RadixSort.java"
+	/>
+	<LinkCard
+		title="RadixSortTest.java"
+		description="The unit tests for the RadixSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/RadixSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Radix Sort is a **non-comparison sort** for integers: it sorts the values one **digit** at a time, from the ones digit up.
+- This implementation is an **LSD radix sort in base 10**: each pass is a stable counting sort on one digit, written to an output array and copied back.
+- After the pass for a digit, the array is sorted by that digit and all the digits to its right, so the last pass leaves the whole array sorted.
+- It runs in O(d(n + b)) time and needs O(n + b) extra space, is **stable** but **not in place**, and only accepts non-negative values.
+- Use it for many integers or fixed-width keys. When there are only a few values, or the keys aren't integers, a comparison sort such as `Arrays.sort()` is simpler and often just as fast.

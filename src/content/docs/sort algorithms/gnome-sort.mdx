@@ -3,7 +3,15 @@ title: Gnome Sort
 description: "A simple teaching variant of insertion sort."
 ---
 
-import { Badge } from '@astrojs/starlight/components';
+import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+
+Gnome Sort is a simple **comparison sort**, usually explained with a garden gnome sorting a row of flower pots. The gnome looks at the pot in front of it and the one before it. If they are in order, it steps forward; if not, it swaps them and steps back. When it walks off the end of the row, the pots are sorted.
+
+## The Mechanics
+
+The gnome starts at index 1, looking at the first two values. If the value before it is smaller, the pair is in order, and the gnome moves on. If not, the two values swap and the gnome steps back one position, so it now looks at the value that was just moved and the one before it. It keeps swapping and stepping back until that value meets a smaller one, or reaches the front of the array.
+
+At that point the value is in its place, and everything up to the furthest position the gnome had reached is sorted. Instead of walking forward over those values again, the gnome jumps straight to the next position it hasn't visited, which it remembered in `j`. When the gnome steps past the last index, the whole array is sorted.
 
 ## Performance Characteristics
 
@@ -29,11 +37,14 @@ Space complexity describes how much extra memory an algorithm needs, beyond the 
 | In place | <Badge text="Yes" variant="success" /> |
 | Stable   | <Badge text="Yes" variant="success" /> Only adjacent elements that are out of order are swapped |
 
-## Algorithm (Pseudo Code)
+## Source Code
 
-The gnome starts at index 1, looking at the first two values. If the value before it is smaller, the pair is in order, and the gnome moves on. If not, the two values swap and the gnome steps back one position, so it now looks at the value that was just moved and the one before it. It keeps swapping and stepping back until that value meets a smaller one, or reaches the front of the array.
+### Programming Languages
 
-At that point the value is in its place, and everything up to the furthest position the gnome had reached is sorted. Instead of walking forward over those values again, the gnome jumps straight to the next position it hasn't visited, which it remembered in `j`. When the gnome steps past the last index, the whole array is sorted.
+The Pseudo Code tab describes the steps of Gnome Sort without the syntax of any particular language. The other tabs turn those same steps into working code in Java, C++, Python, JavaScript and Rust, so you can switch between them to compare.
+
+<Tabs syncKey="language">
+<TabItem label="Pseudo Code">
 
 ```text title="Gnome Sort (pseudo code)"
 sort(array):
@@ -53,3 +64,149 @@ Whenever the gnome jumps forward with `i = j++`, the values it has visited, `arr
 :::note
 The test `array[i - 1] < array[i]` is **strict**. Two equal neighbours fail it, so the gnome swaps them and walks back past them, which reverses the order of equal values and wastes work. The textbook condition is `array[i - 1] <= array[i]`. The warning in the Java section shows the cost.
 :::
+
+</TabItem>
+<TabItem label="Java">
+
+```java title="GnomeSort.java"
+public class GnomeSort {
+
+    public static int[] sort(int[] array) {
+        int n = array.length;
+        int i = 1;
+        int j = 2;
+        while (i < n) {
+            if (array[i - 1] < array[i]) {
+                i = j++; // in order: jump to the next unvisited position
+            } else {
+                int temp = array[i - 1];
+                array[i - 1] = array[i];
+                array[i] = temp;
+                i = i - 1; // step back with the value
+                if (i == 0) {
+                    i = j++; // reached the front: jump forward
+                }
+            }
+        }
+        return array;
+    }
+}
+```
+
+</TabItem>
+<TabItem label="C++">
+
+```cpp title="gnome_sort.cpp"
+#include <utility>
+#include <vector>
+
+void gnomeSort(std::vector<int>& array) {
+    int n = array.size();
+    int i = 1;
+    int j = 2;
+    while (i < n) {
+        if (array[i - 1] < array[i]) {
+            i = j++; // in order: jump to the next unvisited position
+        } else {
+            std::swap(array[i - 1], array[i]);
+            i = i - 1; // step back with the value
+            if (i == 0) {
+                i = j++; // reached the front: jump forward
+            }
+        }
+    }
+}
+```
+
+</TabItem>
+<TabItem label="Python">
+
+```python title="gnome_sort.py"
+def gnome_sort(array):
+    n = len(array)
+    i, j = 1, 2
+    while i < n:
+        if array[i - 1] < array[i]:
+            i, j = j, j + 1  # in order: jump to the next unvisited position
+        else:
+            array[i - 1], array[i] = array[i], array[i - 1]
+            i = i - 1  # step back with the value
+            if i == 0:
+                i, j = j, j + 1  # reached the front: jump forward
+    return array
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+```js title="gnomeSort.js"
+function gnomeSort(array) {
+  const n = array.length;
+  let i = 1;
+  let j = 2;
+  while (i < n) {
+    if (array[i - 1] < array[i]) {
+      i = j++; // in order: jump to the next unvisited position
+    } else {
+      [array[i - 1], array[i]] = [array[i], array[i - 1]];
+      i = i - 1; // step back with the value
+      if (i === 0) {
+        i = j++; // reached the front: jump forward
+      }
+    }
+  }
+  return array;
+}
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+```rust title="gnome_sort.rs"
+fn gnome_sort(array: &mut [i32]) {
+    let n = array.len();
+    let mut i = 1;
+    let mut j = 2;
+    while i < n {
+        if array[i - 1] < array[i] {
+            i = j; // in order: jump to the next unvisited position
+            j += 1;
+        } else {
+            array.swap(i - 1, i);
+            i -= 1; // step back with the value
+            if i == 0 {
+                i = j; // reached the front: jump forward
+                j += 1;
+            }
+        }
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### GitHub Repo
+
+The complete Java implementation and its unit tests are in the [algorithm-examples](https://github.com/javanibble/algorithm-examples) repository on GitHub.
+
+<CardGrid>
+	<LinkCard
+		title="GnomeSort.java"
+		description="The complete GnomeSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/main/java/com/javanibble/sort/GnomeSort.java"
+	/>
+	<LinkCard
+		title="GnomeSortTest.java"
+		description="The unit tests for the GnomeSort class on GitHub."
+		href="https://github.com/javanibble/algorithm-examples/blob/main/sort/src/test/java/com/javanibble/sort/GnomeSortTest.java"
+	/>
+</CardGrid>
+
+## Summary
+
+- Gnome Sort is a **single-loop sort**: the gnome compares a pair of neighbours, steps forward when they are in order, and swaps and steps back when they aren't.
+- This implementation remembers the furthest position in `j`, so after walking a value back it **jumps** forward instead of walking, which makes it equivalent to insertion sort with swaps.
+- Each time the gnome jumps forward, every value it has visited is sorted, so when it walks off the end, the whole array is.
+- It runs in O(n) on sorted distinct input and O(n²) otherwise, needs O(1) extra space, and is **in place**; with this code's strict comparison it is **not stable**, and equal values are quadratic.
+- It is a nice exercise in writing a sort with a single loop. For real use, [Insertion Sort](/astro-starlight-guide/sort-algorithms/insertion-sort/) does the same work with fewer writes, and `Arrays.sort()` is faster still.

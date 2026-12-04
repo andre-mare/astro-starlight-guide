@@ -1,40 +1,35 @@
 ---
-title: Welcome to Starlight
-description: Get started building your docs site with Starlight.
+title: Algorithm Guide
+description: Sort and string algorithms explained step by step, with their complexity, pseudo code and interactive visualisations.
 template: splash # Remove or comment out this line to display the site sidebar on this page.
 hero:
-  tagline: Congrats on setting up a new Starlight project!
+  tagline: Sort and string algorithms explained step by step, with their complexity, pseudo code and interactive visualisations.
   image:
-    file: ../../assets/houston.webp
+    file: ../../assets/logo/java-nibble-logo.png
+    alt: Java Nibble logo
   actions:
-    - text: Example Guide
-      link: /astro-starlight-guide/guides/example/
+    - text: Sort Algorithms
+      link: /astro-starlight-guide/algorithms/sort-algorithms/
       icon: right-arrow
-    - text: Read the Starlight docs
-      link: https://starlight.astro.build
-      icon: external
+    - text: String Algorithms
+      link: /astro-starlight-guide/algorithms/string-algorithms/
+      icon: right-arrow
       variant: minimal
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-## Next steps
+## Algorithms
 
-<CardGrid stagger>
-	<Card title="Update content" icon="pencil">
-		Edit `src/content/docs/index.mdx` to see this page change.
-	</Card>
-	<Card title="Change page layout" icon="document">
-		Delete `template: splash` in `src/content/docs/index.mdx` to display a
-		sidebar on this page.
-	</Card>
-	<Card title="Add new content" icon="add-document">
-		Add Markdown or MDX files to `src/content/docs` to create new pages.
-	</Card>
-	<Card title="Configure your site" icon="setting">
-		Edit your `sidebar` and other config in `astro.config.mjs`.
-	</Card>
-	<Card title="Read the docs" icon="open-book">
-		Learn more in [the Starlight Docs](https://starlight.astro.build/).
-	</Card>
+<CardGrid>
+	<LinkCard
+		title="Sort Algorithms"
+		description="45 sorting algorithms in five tiers, from the essentials every developer should know to the ones that exist only as jokes."
+		href="/astro-starlight-guide/algorithms/sort-algorithms/"
+	/>
+	<LinkCard
+		title="String Algorithms"
+		description="18 string algorithms: pattern matching, suffix structures, palindromes and rotations, and classic string problems."
+		href="/astro-starlight-guide/algorithms/string-algorithms/"
+	/>
 </CardGrid>
