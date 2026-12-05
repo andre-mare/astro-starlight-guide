@@ -29,10 +29,15 @@ Do not change `quick-sort-viz.js` or any other algorithm's widget.
 
 **Layout**
 
-- **Header:** the title, the preset buttons **shuffled / reversed / nearly sorted**, a one-line subtitle, the **Show Code / Hide Code** button, the **size** slider (5–40, default 20) and the shuffle button.
+From top to bottom:
+
+- **Header:** only the title and a one-line subtitle. No buttons or controls here, so nothing at the top looks like tabs.
 - **Stage:** the algorithm name in capitals at the top left and `comparisons N · swaps M` at the top right (rename the counters if they don't fit, see below). Below that, the bars with their values underneath, a monospace status line centred under the bars, and the legend.
 - **Control bar:** play/pause, back, forward, the step slider with an `i / total` counter, a speed menu (0.5x, 1x, 2x, 4x) and fullscreen.
-- **Code panel:** hidden by default and opened by **Show Code**. It shows the algorithm's pseudo code with line numbers and highlights the line or lines each step runs. Its header shows the live variables.
+- **Settings row:** **start** with the presets **shuffled / reversed / nearly sorted** as a radio group (`role="radiogroup"`, arrow keys move the choice), and **size** with its slider (5–40, default 20), value and shuffle button.
+- **Code panel:** always shown as a bar whose header holds the **Show Code / Hide Code** button, so the code opens directly below the button. Opening it scrolls the panel into view (`block: 'nearest'`) outside fullscreen. When open, it shows the algorithm's pseudo code with line numbers and highlights the line or lines each step runs, and its header shows the live variables.
+
+**Narrow widths** (container query on the widget, `max-width: 520px`): the step slider moves to its own row with a **step** label and the counter, so it lines up with the **size** row. Play, back, forward, speed and fullscreen stay on one row, and each setting takes a full row. When bars are narrower than 18px, the values under them use a smaller font.
 
 **Behaviour**
 

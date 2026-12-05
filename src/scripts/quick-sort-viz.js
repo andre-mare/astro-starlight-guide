@@ -164,16 +164,18 @@
 :host(:fullscreen) .qs{height:100%;display:flex;flex-direction:column}
 :host(:fullscreen) .stage{flex:1;display:flex;flex-direction:column}
 :host(:fullscreen) .bars{flex:1;height:auto}
-.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start;justify-content:space-between}
-.titlerow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.qs{container-type:inline-size}
 .title{font-weight:600;font-size:16px;margin:0}
 .pills{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px}
-.pills button{border:0;background:transparent;color:var(--ink2);border-radius:6px;padding:2px 9px;font-size:13px;min-height:26px;cursor:pointer;font-family:inherit}
-.pills button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.pills button{white-space:nowrap;border:0;background:transparent;color:var(--ink2);border-radius:6px;padding:2px 9px;font-size:13px;min-height:26px;cursor:pointer;font-family:inherit}
+.pills button[aria-checked=true]{background:var(--accent);color:var(--on-accent)}
 .sub{margin:4px 0 0;font-size:13px;color:var(--ink2)}
-.size{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2)}
-.size input{width:120px;accent-color:var(--accent)}
+.settings{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.setting{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2)}
+.size{flex:1 1 220px}
+.size input{flex:1 1 auto;accent-color:var(--accent);min-height:30px}
 .size output{font-variant-numeric:tabular-nums;min-width:2ch;text-align:right;color:var(--ink)}
+.label{min-width:2.6em}
 .icon{display:inline-flex;align-items:center;justify-content:center;background:var(--btn);color:var(--ink);border:1px solid var(--line);border-radius:8px;width:38px;height:38px;padding:0;cursor:pointer}
 .icon:hover{border-color:var(--accent)}
 .icon:disabled{opacity:.4;cursor:default}
@@ -188,6 +190,7 @@
   transition:transform .4s cubic-bezier(.4,.1,.2,1)}
 .col{width:100%;border-radius:4px 4px 1px 1px;background:var(--bar);transition:background-color .2s,box-shadow .2s,opacity .2s}
 .val{height:22px;margin-top:6px;margin-bottom:8px;font:700 11px/22px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink2);font-variant-numeric:tabular-nums;transition:color .2s}
+.bars.tight .val{font-size:8.5px}
 .bar.out .col{opacity:.35}.bar.out .val{opacity:.5}
 .bar.pivot .col{background:var(--pivot);box-shadow:0 0 14px var(--pivot)}.bar.pivot .val{color:var(--pivot)}
 .bar.cmp .col{background:var(--cmp);box-shadow:0 0 14px var(--cmp)}.bar.cmp .val{color:var(--cmp)}
@@ -198,18 +201,21 @@
 .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;color:var(--ink2);margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .transport{margin-top:14px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;flex-wrap:wrap}
+.steprow{display:contents}
+.steprow .label{display:none;font-size:13px;color:var(--ink2)}
 .scrub{flex:1 1 160px;accent-color:var(--accent);min-height:30px}
 .count{font:13px ui-monospace,Menlo,monospace;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
 select{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:8px;height:38px;padding:0 8px;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .codebtn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border:1.5px solid var(--accent);border-radius:8px;background:color-mix(in srgb,var(--accent) 14%,var(--btn));color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 1px 6px color-mix(in srgb,var(--accent) 30%,transparent);transition:background-color .15s,box-shadow .15s}
 .codebtn:hover{background:color-mix(in srgb,var(--accent) 26%,var(--btn));box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 45%,transparent)}
 .codebtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .codebtn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.code{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--stage);overflow:hidden}
-.code[hidden]{display:none}
-.codehead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.code{margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--stage);overflow:hidden}
+.codehead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 12px;font-size:13px;color:var(--ink2)}
+.code.open .codehead{border-bottom:1px solid var(--line)}
+.codetitle{flex:1 1 auto}
+.code:not(.open) .vars,.code:not(.open) .lines{display:none}
 .vars{font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink)}
 .vars b{color:var(--pivot);font-weight:700}
 .lines{padding:8px 0;overflow-x:auto;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -219,6 +225,18 @@ select{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border
 :host(:fullscreen) .code{max-height:40vh;overflow:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.bar,.col,.ptr{transition:none}}
+@container (max-width:520px){
+  .stage{padding:12px 10px 12px}
+  .transport{gap:8px}
+  .speed{margin-left:auto}
+  .steprow{display:flex;order:9;flex-basis:100%;align-items:center;gap:10px}
+  .pills{flex:1 1 auto}
+  .pills button{flex:1 1 auto;padding:2px 6px}
+  .steprow .label{display:inline}
+  .setting{flex-basis:100%}
+  .codetitle{display:none}
+  .vars{flex-basis:100%}
+}
 `;
 
   const ICONS = {
@@ -262,9 +280,20 @@ select{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border
     const themeOpt = opts.theme || 'auto';
     const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // ---------- header
+    // ---------- settings
     const pillBtns = Object.entries(PRESETS).map(([k, label]) =>
-      h('button', { type: 'button', 'aria-pressed': String(k === preset), text: label, onclick: () => { preset = k; load(); } }));
+      h('button', { type: 'button', role: 'radio', 'aria-checked': String(k === preset), tabindex: k === preset ? '0' : '-1', text: label, onclick: () => { preset = k; load(); } }));
+    const pills = h('div', { class: 'pills', role: 'radiogroup', 'aria-label': 'Starting order' }, ...pillBtns);
+    pills.addEventListener('keydown', (e) => {
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const keys = Object.keys(PRESETS);
+      const step = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
+      preset = keys[(keys.indexOf(preset) + step + keys.length) % keys.length];
+      load();
+      pillBtns[keys.indexOf(preset)].focus();
+    });
     const sizeIn = h('input', { type: 'range', min: MIN_SIZE, max: MAX_SIZE, value: size, 'aria-label': 'Number of bars' });
     const sizeOut = h('output', { text: String(size) });
     const shuffleBtn = h('button', { type: 'button', class: 'icon plain', 'aria-label': 'New values', title: 'New values', html: svg('shuffle'), onclick: () => load() });
@@ -285,7 +314,7 @@ select{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border
     const nextBtn = iconBtn('next', 'Next step', () => { pause(); go(i + 1); });
     const scrub = h('input', { type: 'range', class: 'scrub', min: 0, value: 0, 'aria-label': 'Step' });
     const count = h('span', { class: 'count' });
-    const speedSel = h('select', { 'aria-label': 'Speed' }, ...[0.5, 1, 2, 4].map((s) => h('option', { value: s, text: `${s}x`, selected: s === speed })));
+    const speedSel = h('select', { class: 'speed', 'aria-label': 'Speed' }, ...[0.5, 1, 2, 4].map((s) => h('option', { value: s, text: `${s}x`, selected: s === speed })));
     const fullBtn = iconBtn('expand', 'Full screen', () => {
       if (document.fullscreenElement === host) document.exitFullscreen();
       else if (host.requestFullscreen) host.requestFullscreen();
@@ -302,25 +331,35 @@ select{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border
         d.dataset.key = key;
         return d;
       }));
-    const codePanel = h('div', { class: 'code', hidden: !showCode },
-      h('div', { class: 'codehead' }, h('span', { text: 'QuickSort (pseudo code)' }), vars), lines);
+    lines.id = 'qs-lines';
+    codeBtn.setAttribute('aria-controls', lines.id);
+    codeBtn.setAttribute('aria-expanded', String(showCode));
+    const codePanel = h('div', { class: showCode ? 'code open' : 'code' },
+      h('div', { class: 'codehead' }, codeBtn, h('span', { class: 'codetitle', text: 'QuickSort (pseudo code)' }), vars), lines);
     codeBtn.addEventListener('click', () => {
       showCode = !showCode;
-      codePanel.hidden = !showCode;
+      codePanel.classList.toggle('open', showCode);
       codeBtn.setAttribute('aria-pressed', String(showCode));
+      codeBtn.setAttribute('aria-expanded', String(showCode));
       setCodeLabel();
+      // On small screens the opened code can fall below the fold: bring it into view.
+      if (showCode && document.fullscreenElement !== host) {
+        requestAnimationFrame(() => codePanel.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }));
+      }
     });
 
     root.append(
       h('div', { class: 'head' },
-        h('div', null,
-          h('div', { class: 'titlerow' }, h('p', { class: 'title', text: opts.title || 'Quick Sort' }), h('div', { class: 'pills', role: 'group', 'aria-label': 'Starting order' }, ...pillBtns)),
-          h('p', { class: 'sub', text: 'Pick a pivot, move smaller values to its left and larger values to its right, then sort both sides the same way.' })),
-        h('div', { class: 'tools' }, codeBtn, h('div', { class: 'size' }, h('span', { text: 'size' }), sizeIn, sizeOut, shuffleBtn))),
+        h('p', { class: 'title', text: opts.title || 'Quick Sort' }),
+        h('p', { class: 'sub', text: 'Pick a pivot, move smaller values to its left and larger values to its right, then sort both sides the same way.' })),
       h('div', { class: 'stage' },
         h('div', { class: 'stagehead' }, h('span', { class: 'name', text: (opts.title || 'Quick Sort').toUpperCase() }), counters),
         bars, caption, legend),
-      h('div', { class: 'transport' }, playBtn, prevBtn, nextBtn, scrub, count, speedSel, fullBtn),
+      h('div', { class: 'transport' }, playBtn, prevBtn, nextBtn,
+        h('div', { class: 'steprow' }, h('span', { class: 'label', 'aria-hidden': 'true', text: 'step' }), scrub, count), speedSel, fullBtn),
+      h('div', { class: 'settings', role: 'group', 'aria-label': 'Settings' },
+        h('div', { class: 'setting' }, h('span', { class: 'label', text: 'start' }), pills),
+        h('label', { class: 'setting size' }, h('span', { class: 'label', text: 'size' }), sizeIn, sizeOut, shuffleBtn)),
       codePanel,
       h('p', { class: 'sr', text: 'Keyboard: Space plays or pauses, arrow keys step, Home and End jump.' }));
 
@@ -363,6 +402,7 @@ select{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border
       const height = bars.clientHeight || 250;
       const slot = width / n;
       const gap = Math.min(8, slot * 0.3);
+      bars.classList.toggle('tight', slot < 18);
       const colMax = height - 36 - 6;
       s.arr.forEach((item, pos) => {
         const el = barEls.get(item.id);
@@ -435,7 +475,11 @@ select{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border
       values = arr ? arr.slice() : generate(preset, size);
       steps = trace(values);
       i = 0;
-      pillBtns.forEach((b, k) => b.setAttribute('aria-pressed', String(Object.keys(PRESETS)[k] === preset)));
+      pillBtns.forEach((b, k) => {
+        const on = Object.keys(PRESETS)[k] === preset;
+        b.setAttribute('aria-checked', String(on));
+        b.tabIndex = on ? 0 : -1;
+      });
       buildBars();
       render();
     }
@@ -445,6 +489,7 @@ select{font:inherit;font-size:14px;color:var(--ink);background:var(--btn);border
     scrub.addEventListener('input', () => { pause(); go(+scrub.value); });
     root.addEventListener('keydown', (e) => {
       if (e.target.matches('select, input[type=range]') && e.key !== ' ') return;
+      if (e.target.matches('button') && (e.key === ' ' || e.key === 'Enter')) return;
       const k = e.key;
       if (k === ' ') { playing ? pause() : play(); }
       else if (k === 'ArrowRight') { pause(); go(i + 1); }
