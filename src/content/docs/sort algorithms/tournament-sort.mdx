@@ -4,14 +4,30 @@ description: "Sorting with a winner tree, used in external sorting."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import TournamentSortVisualizer from '../../../components/TournamentSortVisualizer.astro';
 
 Tournament Sort is a **comparison sort** that works like a knockout tournament. All values enter a bracket; in every match the smaller value goes through to the next round, and the winner of the final is the smallest value. That champion goes to the output, its place in the bracket is emptied, and only the matches it played are replayed to find the next champion.
 
+Replaying only the champion's path is what makes it fast. The bracket is a tree with log₂ n rounds, so finding each next value takes about log₂ n matches instead of a full new tournament, and the whole sort takes O(n log n) time. It is closely related to heap sort, but keeps the tree separate from the input, which costs O(n) extra memory. Tournament trees are also used in external sorting, to merge many sorted files that are too large to fit in memory.
+
+## Visualisation
+
+The tree above the bars is the tournament bracket: press play or step through to watch the values play matches (blue), the champion (orange) written (red) to the result, and only its matches replayed to find the next winner.
+
+<TournamentSortVisualizer />
+
 ## The Mechanics
 
-Tournament Sort first sets up the bracket. The number of leaf slots is rounded up to a power of two, the values go into the first slots, and the rest stay empty. Then the matches are played bottom-up: every internal node compares the winners of its two children and keeps the smaller one. A value facing an empty slot goes through without a match. After the last round, the root holds the smallest value.
+The Tournament Sort algorithm can be defined as follows:
 
-Then the sorting begins. The champion at the root is written to the next position of the output, and its leaf is emptied. Only the nodes on the path from that leaf to the root depended on it, so only those matches are replayed, from the bottom up, and the root now holds the next smallest value. This repeats until every value has been written out, smallest first.
+- Round the number of leaf slots up to a power of two.
+- Put the values into the first leaves. The rest stay empty.
+- Play the matches bottom-up: every internal node keeps the smaller of its two children's winners.
+- A value facing an empty slot goes through without a match.
+- The root now holds the smallest value, the champion.
+- Write the champion to the next position of the output, and empty its leaf.
+- Replay only the matches on the path from that leaf to the root.
+- The root now holds the next smallest value. Repeat until every value has been written.
 
 ## Performance Characteristics
 

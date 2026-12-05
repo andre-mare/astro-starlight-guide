@@ -4,14 +4,30 @@ description: "The version in TheAlgorithms/Java is essentially counting sort und
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import DarkSortVisualizer from '../../../components/DarkSortVisualizer.astro';
 
 Dark Sort is a **non-comparison sort** for non-negative integers, and in this implementation it is simply **counting sort** under another name. It counts how often each value occurs, in an array with one slot per value from 0 to the maximum, and then rewrites the input from those counts: every 0, then every 1, and so on.
 
+Because the counts are read in increasing order, the values are written back in increasing order, without a single comparison. That takes O(n + k) time, where _k_ is the largest value. It is very fast when the values are small, and wasteful when they are large, because every slot up to the maximum has to be created and visited. Unlike the counting sort on this site, it doesn't move the original values; it writes new ones from the counts, so it only works for plain integers, and stability doesn't apply.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch each value (orange) counted in the temp boxes below the bars, then the boxes read (blue) from 0 upwards to write (red) every value back in order.
+
+<DarkSortVisualizer />
+
 ## The Mechanics
 
-Dark Sort starts by finding the largest value and creating a count array with one slot for every value from 0 up to it, all set to 0. Then it walks the input once and adds one to the slot of each value. After that pass, slot `v` says exactly how many times `v` occurs in the input.
+The Dark Sort algorithm can be defined as follows:
 
-To rebuild the array, it walks the slots from 0 upwards and writes each value into the input array as many times as its slot says, starting at index 0. Empty slots are skipped. Because the slots are visited in increasing order, the values are written in increasing order, and the array is sorted.
+- Find the largest value.
+- Create a count array with one slot for every value from 0 up to it, all set to 0.
+- Walk the input once and add one to the slot of each value.
+- Slot `v` now says how many times `v` occurs.
+- Walk the slots from 0 upwards.
+- Write each value into the array as many times as its slot says, starting at index 0.
+- Skip empty slots.
+- The slots are visited in increasing order, so the array is sorted.
 
 ## Performance Characteristics
 

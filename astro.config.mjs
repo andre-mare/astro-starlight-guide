@@ -13,7 +13,7 @@ export default defineConfig({
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/javanibble/algorithm-examples' }],
 			sidebar: [
 				{
-					label: 'Guides',
+					label: 'Index',
 					items: [
 						// Each item here is one entry in the navigation menu.
 						{ label: 'Sort Algorithms', slug: 'algorithms/sort-algorithms' },

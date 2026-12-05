@@ -4,14 +4,30 @@ description: "Distribution sorting for uniformly spread data."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import BucketSortVisualizer from '../../../components/BucketSortVisualizer.astro';
 
 Bucket Sort is a **distribution sort**. It divides the range of the values into equal-width **buckets**, drops every value into the bucket for its part of the range, sorts each bucket on its own, and then joins the buckets back together in order.
 
+It works because the buckets themselves are already in order: every value in one bucket is smaller than or equal to every value in the next. Only the few values inside each bucket still need sorting. When the values are spread evenly over their range, each bucket holds only a handful of values, and the whole sort runs in close to linear time. When they bunch together, most values land in the same bucket and the sort is only as fast as the sort used inside that bucket. Bucket Sort is a good fit for evenly spread numbers, such as random floating-point values between 0 and 1.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch each value (orange) dropped into the bucket for its part of the range below the bars, then every bucket sorted and copied back (red) in order.
+
+<BucketSortVisualizer />
+
 ## The Mechanics
 
-Bucket Sort starts by finding the smallest and largest value, which together set the range, and creating a number of empty buckets. Each value is then mapped to a bucket by where it lies in the range: a value close to the minimum goes into the first bucket, a value close to the maximum into the last. Because the buckets cover consecutive slices of the range, every value in one bucket is smaller than or equal to every value in the buckets after it.
+The Bucket Sort algorithm can be defined as follows:
 
-Next, the buckets are visited from first to last. Each bucket is sorted on its own, and its values are copied back into the array, one after the other. Since the buckets are already in order relative to each other, sorting the inside of each bucket is all that's needed, and when the last bucket has been copied, the whole array is sorted.
+- Find the smallest and the largest value. Together they set the range.
+- Create a number of empty buckets. Each covers an equal slice of the range.
+- Put each value into the bucket for its part of the range. Values near the minimum go into the first bucket, values near the maximum into the last.
+- Every value in one bucket is now smaller than or equal to every value in the buckets after it.
+- Visit the buckets from first to last.
+- Sort each bucket on its own.
+- Copy its values back into the array, one after the other.
+- When the last bucket has been copied, the array is sorted.
 
 ## Performance Characteristics
 

@@ -4,14 +4,30 @@ description: "A parallel sorting network used on GPUs and in hardware."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import BitonicSortVisualizer from '../../../components/BitonicSortVisualizer.astro';
 
 Bitonic Sort is a **divide-and-conquer** comparison sort designed for **parallel hardware**. It builds **bitonic sequences**, which first rise and then fall, and merges them with a fixed pattern of compare-and-swap steps. The pattern of comparisons never depends on the values, which is what makes it easy to run in parallel.
 
+The key idea is that a bitonic sequence is easy to split. One round of compare-and-swaps between its two halves leaves every value in one half smaller than every value in the other, and both halves bitonic again, so the same round can be repeated on each half until everything is sorted. On a single processor this does more work than merge sort, O(n log² n) instead of O(n log n). But every compare-and-swap in a round is independent of the others, so a GPU or a hardware sorting network can do them all at once. The classic version needs a length that is a power of two, so this implementation pads the array.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch values a fixed distance apart compared (blue) and swapped (red) as the array is built into bitonic sequences and merged, with any padding values shown in orange.
+
+<BitonicSortVisualizer />
+
 ## The Mechanics
 
-Bitonic Sort splits the range in half, sorts the first half in ascending order and the second half in descending order, the same way, recursively. Together, the two halves now form a bitonic sequence: up, then down. A single value counts as sorted, so the recursion stops there.
+The Bitonic Sort algorithm can be defined as follows:
 
-Then the bitonic sequence is merged. Each value in the first half is compared with the value exactly half the length further on, and the pair is swapped if it is in the wrong order for the requested direction. After that, every value in one half is smaller than every value in the other, and both halves are bitonic again, so the same merge repeats on each half, until the halves are single values and the whole range is sorted.
+- If the range holds one value, stop. It is already sorted.
+- Sort the first half in ascending order, the same way.
+- Sort the second half in descending order, the same way.
+- The two halves now form a bitonic sequence: up, then down.
+- Merge the sequence: compare each value in the first half with the value half the length further on.
+- Swap the pair if it is in the wrong order for the requested direction.
+- Every value in one half is now smaller than every value in the other, and both halves are bitonic again.
+- Merge each half the same way, until the halves are single values.
 
 ## Performance Characteristics
 

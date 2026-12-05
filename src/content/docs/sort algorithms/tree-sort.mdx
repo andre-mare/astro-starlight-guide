@@ -4,14 +4,30 @@ description: "Sorting by inserting into a binary search tree."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import TreeSortVisualizer from '../../../components/TreeSortVisualizer.astro';
 
 Tree Sort is a **comparison sort** built on a data structure. It inserts every value into a **binary search tree** (BST), and then reads the tree back with an **in-order traversal**, which visits the values in sorted order.
 
+A binary search tree keeps every smaller value to the left of a node and every larger value to the right, so the order is built into the shape of the tree. Inserting a value takes as many steps as the tree is deep. On random data, the tree stays roughly balanced, about log₂ n levels deep, and the sort takes O(n log n). On data that is already sorted, every value goes to the right of the last one, the tree turns into a long chain, and the sort slows to O(n²). A self-balancing tree, such as a red-black tree, avoids that, at the cost of more complex code.
+
+## Visualisation
+
+The tree above the bars is a binary search tree: press play or step through to watch each value (orange) inserted by comparing (blue) it with the nodes on its way down, then the tree read in order into the sorted list.
+
+<TreeSortVisualizer />
+
 ## The Mechanics
 
-Tree Sort starts with an empty tree and inserts the values one by one, in their original order. Each value starts at the root and walks down: at every node, it goes left if it is smaller than the node and right if it is larger. When the walk reaches an empty spot, the value becomes a new node there. Two equal values are told apart by their position in the input, so the later one always goes to the right of the earlier one.
+The Tree Sort algorithm can be defined as follows:
 
-When every value is in the tree, an in-order traversal reads it back: for each node, first everything in its left subtree, then the node, then everything in its right subtree. Because smaller values are always on the left, this visits all values from smallest to largest, and the sorted list is copied back into the array.
+- Start with an empty binary search tree.
+- Insert the values one by one, in their original order.
+- Each value starts at the root and walks down: left if it is smaller than the node, right otherwise.
+- When the walk reaches an empty spot, the value becomes a new node there.
+- An equal value always goes to the right of the earlier one.
+- Read the tree back with an in-order traversal: the left subtree, then the node, then the right subtree.
+- Smaller values are always on the left, so the values come out from smallest to largest.
+- Copy them back into the array.
 
 ## Performance Characteristics
 

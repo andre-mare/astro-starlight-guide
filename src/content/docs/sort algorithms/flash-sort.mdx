@@ -4,14 +4,31 @@ description: "Distribution sorting by classifying elements into buckets."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import FlashSortVisualizer from '../../../components/FlashSortVisualizer.astro';
 
 Flash Sort is a **distribution sort** that works almost entirely in place. It estimates where each value belongs from where it lies between the minimum and the maximum, moves every value into its **class**, a block of the array for one slice of that range, and then finishes with a quick insertion sort, because by then every value is already close to its place.
 
+The idea is to guess each value's final position with simple arithmetic instead of comparisons. A value halfway between the minimum and the maximum probably belongs near the middle of the array. When the values are spread evenly, the guesses are good, every class holds only a few values, and the whole sort runs in about O(n) time. When the values cluster, one class gets most of them, and the final insertion sort does most of the work in O(n²). Flash Sort needs only a small count array, about 0.43 _n_ slots, and is not stable.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch the values counted into classes (the boxes below show where each class ends), each flash (orange) moved (red) to its class in a cycle, and an insertion sort finish the values inside each class.
+
+<FlashSortVisualizer />
+
 ## The Mechanics
 
-Flash Sort starts by finding the smallest and largest value and choosing the number of classes. A **class** is an equal slice of the range between them: values near the minimum fall into the first class, values near the maximum into the last. In one pass it computes each value's class and counts how many values fall into each class. Turning the counts into running totals gives, for every class, the position just after the last slot it will occupy.
+The Flash Sort algorithm can be defined as follows:
 
-The permutation then walks the array. It picks up a value that is not yet in its class, the flash, and drops it into the last free slot of its class, which lowers that class's free position by one. The value that was in that slot becomes the new flash, and the process repeats until a value lands back in the slot where the cycle started. When every value has been moved, the classes are in order from left to right. A final insertion sort sorts the values inside each class, and the array is sorted.
+- Find the smallest and the largest value.
+- Choose the number of classes. A **class** is an equal slice of the range between them.
+- In one pass, compute each value's class and count how many values fall into each class.
+- Turn the counts into running totals. Each class now knows the position just after its last slot.
+- Pick up a value that is not yet in its class, the **flash**.
+- Drop it into the last free slot of its class, and lower that class's free position by one.
+- The value that was in that slot becomes the new flash. Repeat until a value lands in the slot where the cycle started.
+- When every value has been moved, the classes are in order from left to right.
+- Finish with an insertion sort, which sorts the values inside each class.
 
 ## Performance Characteristics
 

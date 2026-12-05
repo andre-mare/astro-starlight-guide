@@ -4,14 +4,29 @@ description: "A simple teaching variant of insertion sort."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import GnomeSortVisualizer from '../../../components/GnomeSortVisualizer.astro';
 
 Gnome Sort is a simple **comparison sort**, usually explained with a garden gnome sorting a row of flower pots. The gnome looks at the pot in front of it and the one before it. If they are in order, it steps forward; if not, it swaps them and steps back. When it walks off the end of the row, the pots are sorted.
 
+Stepping back after a swap carries each value left until it meets a smaller one, so in effect Gnome Sort is insertion sort done with swaps instead of shifts. Everything behind the gnome's furthest position is always sorted. This version remembers that position, so after placing a value it jumps straight back to where it was instead of walking over the sorted values again. It needs only one loop, is stable, and is fast on nearly sorted data, but it is O(n²) on random data.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch neighbouring values compared (blue) and swapped (red), stepping back after each swap and forward otherwise, until the end of the array is reached.
+
+<GnomeSortVisualizer />
+
 ## The Mechanics
 
-The gnome starts at index 1, looking at the first two values. If the value before it is smaller, the pair is in order, and the gnome moves on. If not, the two values swap and the gnome steps back one position, so it now looks at the value that was just moved and the one before it. It keeps swapping and stepping back until that value meets a smaller one, or reaches the front of the array.
+The Gnome Sort algorithm can be defined as follows:
 
-At that point the value is in its place, and everything up to the furthest position the gnome had reached is sorted. Instead of walking forward over those values again, the gnome jumps straight to the next position it hasn't visited, which it remembered in `j`. When the gnome steps past the last index, the whole array is sorted.
+- Start at index 1, looking at the first two values.
+- If the value before is smaller, the pair is in order. Move forward.
+- If not, swap the two values and step back one position.
+- Keep swapping and stepping back until the value meets a smaller one, or reaches the front.
+- The value is now in its place, and everything up to the furthest position reached is sorted.
+- Jump straight to the next position not yet visited, remembered in `j`.
+- When the gnome steps past the last index, the array is sorted.
 
 ## Performance Characteristics
 

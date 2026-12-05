@@ -106,7 +106,7 @@
           comps++;
           const x = arr[L].v;
           const moves = x < pv;
-          snap(Object.assign({ kind: 'compare', keys: moves ? ['cmpL', 'incL'] : ['cmpL'], L, R, a: L,
+          snap(Object.assign({ kind: 'compare', keys: ['cmpL'], L, R, a: L,
             caption: moves ? `left: ${x} < ${pv}, move on` : `left: ${x} ≥ ${pv}, stop` }, base));
           if (!moves) break;
           L++;
@@ -115,7 +115,7 @@
           comps++;
           const x = arr[R].v;
           const moves = pv < x;
-          snap(Object.assign({ kind: 'compare', keys: moves ? ['cmpR', 'decR'] : ['cmpR'], L, R, a: R,
+          snap(Object.assign({ kind: 'compare', keys: ['cmpR'], L, R, a: R,
             caption: moves ? `right: ${x} > ${pv}, move on` : `right: ${x} ≤ ${pv}, stop` }, base));
           if (!moves) break;
           R--;
@@ -150,7 +150,7 @@
     return steps;
   }
 
-  // Colours from javanibble.com: accent teal, theme navy and the callout colours.
+  // Styles for the shadow root. State colours: pivot orange, comparing blue, swapping red, sorted green.
   const CSS = `
 :host{display:block;margin:1.5rem 0}
 :host(:fullscreen){background:var(--host-bg,#0c1a21);padding:24px;box-sizing:border-box}

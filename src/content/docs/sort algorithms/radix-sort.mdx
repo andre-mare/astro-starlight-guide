@@ -4,14 +4,30 @@ description: "Digit-by-digit sorting built on counting sort."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import RadixSortVisualizer from '../../../components/RadixSortVisualizer.astro';
 
 Radix Sort is a **non-comparison sort** for integers. Instead of comparing whole values, it sorts them one **digit** at a time, starting with the ones digit, then the tens, then the hundreds, until it has used every digit of the largest value.
 
+It works because every digit pass is **stable**: values with the same digit keep the order the earlier passes gave them. After the tens pass, values with the same tens digit are still sorted by their ones digit, and so on, so after the last pass they are sorted by every digit at once. Each pass is a counting sort over only ten digits, so the whole sort takes O(d · (n + b)) time, where _d_ is the number of digits and _b_ the base, 10 here. For many integers with only a few digits, that beats any comparison sort.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch the values counted by one digit at a time in the boxes below the bars and written (red) to the output in that digit’s order, from the last digit to the first.
+
+<RadixSortVisualizer />
+
 ## The Mechanics
 
-Radix Sort starts with the ones digit. It counts how many values end in 0, in 1, and so on up to 9, and turns those counts into running totals, so each digit knows where its group ends in the output. It then walks the values from the back to the front and places each one at the end of its digit's group. After this pass, the values are grouped by their ones digit, and within a group they keep their earlier order.
+The Radix Sort algorithm can be defined as follows:
 
-The next pass does the same with the tens digit, then the hundreds digit, and so on, until every digit of the largest value has had a pass. Shorter values simply have a digit of 0 in the higher positions. Because each pass is stable, values with the same tens digit stay sorted by their ones digit, values with the same hundreds digit stay sorted by their last two digits, and after the last pass the whole array is in order.
+- Start with the ones digit.
+- Count how many values have each digit, 0 to 9.
+- Turn the counts into running totals, so each digit knows where its group ends.
+- Walk the values from the back to the front, and place each one at the end of its digit's group.
+- The values are now grouped by this digit, and keep their earlier order within a group.
+- Repeat with the tens digit, then the hundreds, until every digit of the largest value has had a pass.
+- Shorter values count as having a 0 in the higher digits.
+- Each pass is stable, so after the last pass the array is sorted.
 
 ## Performance Characteristics
 

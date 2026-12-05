@@ -4,14 +4,30 @@ description: "Makes the minimum possible number of writes."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import CycleSortVisualizer from '../../../components/CycleSortVisualizer.astro';
 
 Cycle Sort is a **comparison sort** that makes the **minimum possible number of writes** to the array. Instead of moving values a step at a time, it works out the final position of a value by counting how many values are smaller, and writes it straight there. The value that was in that spot is then placed the same way, and so on, until the chain of moves comes back to where it started.
 
+The name comes from the fact that any shuffled array splits into **cycles**: value A sits in B's place, B sits in C's place, and so on, until a value sits in A's place. Cycle Sort follows each cycle once, writing every value directly into its final position, so each value is written at most once. The counting is expensive, O(n²) comparisons on any input, so it is not a fast sort. It is useful when writing is far more costly than reading, for example on flash memory that wears out with every write.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch the item at each cycle start (orange) compared (blue) with the rest to count its position, then written (red) there, so every value is written at most once.
+
+<CycleSortVisualizer />
+
 ## The Mechanics
 
-Cycle Sort goes through the positions from left to right; the current one is `cycleStart`. It picks up the value there, the **item**, and counts how many values after `cycleStart` are smaller. That count, added to `cycleStart`, is the item's final position. If it is `cycleStart` itself, the value is already in place and nothing happens. Otherwise the item is written to its position, and the value that was there is picked up as the new item.
+The Cycle Sort algorithm can be defined as follows:
 
-The new item's position is found the same way, it is written there, and the value it displaces is picked up next. This continues around the cycle, until an item belongs at `cycleStart`: it is written there, and the cycle is closed. Everything before the next `cycleStart` is now final, and the same happens for the next position, until the whole array is sorted.
+- Go through the positions from left to right. The current one is `cycleStart`.
+- Pick up the value there, the **item**.
+- Count how many values after `cycleStart` are smaller. That count plus `cycleStart` is the item's final position.
+- If the position is `cycleStart` itself, the value is already in place. Move on.
+- Otherwise, write the item to its position, and pick up the value that was there as the new item.
+- Find the new item's position the same way, write it, and pick up the value it displaces.
+- Continue around the cycle until an item belongs at `cycleStart`. Write it there to close the cycle.
+- Move on to the next position, until the whole array is sorted.
 
 ## Performance Characteristics
 

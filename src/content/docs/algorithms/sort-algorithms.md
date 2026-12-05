@@ -1,5 +1,5 @@
 ---
-title: Sort Algorithms
+title: Sort Algorithm Index
 description: Every sorting algorithm covered by the guide, grouped into five tiers, from the essentials every developer should know to the ones that exist only as jokes.
 ---
 

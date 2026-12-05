@@ -4,14 +4,31 @@ description: "A hybrid radix sort used in Boost.Sort."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import SpreadSortVisualizer from '../../../components/SpreadSortVisualizer.astro';
 
 Spread Sort is a **hybrid distribution sort**. It spreads the values of a range over a number of **buckets**, each covering an equal slice between the smallest and largest value, and then sorts every bucket the same way, recursively. Small buckets are finished with insertion sort.
 
+It combines the strengths of two kinds of sort. Distribution, like bucket sort, splits the values into ordered groups with simple arithmetic instead of comparisons, which is very fast on evenly spread data. A comparison sort finishes the groups that are too small to be worth splitting. Because every bucket is split again if it is large, clustered data doesn't ruin it the way it can ruin a single round of bucket sort. Steven Ross developed Spread Sort, and it is part of the Boost C++ libraries, where it is often faster than `std::sort` on large inputs.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch each value (orange) spread into the bucket for its part of the range below the bars, the buckets written back (red), and each bucket sorted the same way.
+
+<SpreadSortVisualizer />
+
 ## The Mechanics
 
-Spread Sort looks at the segment it has to sort. If the segment is small, insertion sort finishes it. If all its values are equal, there is nothing to do. Otherwise it finds the smallest and largest value and creates a number of buckets, about one for every `threshold` values. Each value goes into the bucket for its part of the range: values near the minimum into the first bucket, values near the maximum into the last.
+The Spread Sort algorithm can be defined as follows:
 
-Then the buckets are handled in order. Each bucket is sorted by the same steps, recursively: it is either small enough for insertion sort, or it is spread again over its own buckets. The sorted bucket is copied back into the segment, right after the previous one. Because every bucket covers a higher part of the range than the one before it, the segment is sorted when the last bucket has been copied back.
+- Look at the segment to sort.
+- If it is small, finish it with insertion sort, and stop.
+- If all its values are equal, stop.
+- Find the smallest and the largest value.
+- Create about one bucket for every `threshold` values.
+- Put each value into the bucket for its part of the range.
+- Handle the buckets in order. Sort each one the same way: insertion sort or another round of buckets.
+- Copy each sorted bucket back into the segment, right after the previous one.
+- Every bucket covers a higher part of the range than the one before, so the segment is sorted.
 
 ## Performance Characteristics
 

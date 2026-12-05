@@ -4,14 +4,30 @@ description: "Similar to counting sort, for small key ranges."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import PigeonholeSortVisualizer from '../../../components/PigeonholeSortVisualizer.astro';
 
 Pigeonhole Sort is a **non-comparison sort** for integers. It sets up one **pigeonhole** for every possible value, drops each value into the hole with its own number, and then reads the holes in order. It never compares two values with each other.
 
+Because each hole holds only copies of one value, and the holes are numbered in order, reading the holes from the first to the last gives the values in sorted order. That takes O(n + k) time, where _k_ is the number of holes. It is fast when the range of values is about as large as the number of values, and wasteful when the range is much larger, because most holes stay empty but still have to be created and read. This implementation accepts only non-negative integers and keeps equal values in the order they arrived, so it is stable.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch each value (orange) dropped into its pigeonhole below the bars, then the holes emptied in order (red) back into the array.
+
+<PigeonholeSortVisualizer />
+
 ## The Mechanics
 
-Pigeonhole Sort starts by finding the largest value and creating one empty hole for every value from 0 up to it. It then walks through the array and drops each value into the hole with its own number; several copies of the same value simply share a hole, in the order they were found.
+The Pigeonhole Sort algorithm can be defined as follows:
 
-Then the holes are read from hole 0 upwards. Every value in a hole is copied back into the array at the next free position, and empty holes are skipped. Because hole `v` holds only the value `v`, and the holes are read in increasing order, the values come back in sorted order.
+- Find the largest value.
+- Create one empty hole for every value from 0 up to it.
+- Walk the array and drop each value into the hole with its own number.
+- Copies of the same value share a hole, in the order they were found.
+- Read the holes from hole 0 upwards.
+- Copy every value in a hole back into the array at the next free position.
+- Skip empty holes.
+- Hole `v` holds only the value `v`, so the values come back in sorted order.
 
 ## Performance Characteristics
 

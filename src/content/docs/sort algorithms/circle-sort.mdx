@@ -4,14 +4,29 @@ description: "Recursively swaps elements in a circle pattern."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import CircleSortVisualizer from '../../../components/CircleSortVisualizer.astro';
 
 Circle Sort is a recursive **comparison sort** that compares values in **circles**. It takes a range, compares its first value with its last, the second with the second-to-last, and so on towards the middle, swapping any pair that is out of order, like folding the range in half. Then it does the same for both halves, recursively. Whole passes repeat until one pass makes no swap.
 
+Comparing values from opposite ends lets small values jump far to the left and large values far to the right in a single swap, much like the large gaps in comb sort or shell sort. One pass doesn't guarantee a sorted array, but it brings it much closer, and random data usually needs only about log n passes. A pass without a single swap proves the array is sorted. Circle Sort sorts in place, but it is not stable and is mostly of interest as a neat recursive idea.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch values at opposite ends of each range compared (blue) and swapped (red) as the ranges are halved, pass after pass, until a pass makes no swaps.
+
+<CircleSortVisualizer />
+
 ## The Mechanics
 
-Circle Sort looks at the whole array. It compares the first value with the last, the second with the second-to-last, and so on, moving both ends towards the middle, and swaps each pair whose left value is larger. If the range has an odd length, the pointers meet on the middle value, which is compared with its right neighbour. Then the range is split in half, and both halves are handled the same way, recursively, until the ranges hold a single value.
+The Circle Sort algorithm can be defined as follows:
 
-That is one pass. Each pass moves large values to the right and small values to the left over long distances, but it doesn't guarantee a sorted array. So the pass is repeated, and every pass reports whether it swapped anything. When a whole pass makes no swap, every compared pair is in order, and the array is sorted.
+- Take the whole array as the range.
+- Compare the first value with the last. Swap them if the left one is larger.
+- Move both ends one step towards the middle, and repeat.
+- If the range has an odd length, compare the middle value with its right neighbour.
+- Split the range in half, and handle both halves the same way, until the ranges hold one value.
+- That is one pass. Remember whether it swapped anything.
+- Repeat the passes until one pass makes no swap. The array is sorted.
 
 ## Performance Characteristics
 

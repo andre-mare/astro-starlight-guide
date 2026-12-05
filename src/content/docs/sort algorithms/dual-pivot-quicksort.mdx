@@ -4,14 +4,31 @@ description: "The sort behind Java's Arrays.sort() for primitive types."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import DualPivotQuickSortVisualizer from '../../../components/DualPivotQuickSortVisualizer.astro';
 
 Dual-Pivot QuickSort is a **divide-and-conquer** sorting algorithm. Where classic QuickSort splits the array around one pivot, this version picks **two** pivots and splits the array into three parts: values below the smaller pivot, values between the two pivots, and values above the larger pivot. Each part is then sorted the same way, recursively.
 
+Splitting into three parts instead of two makes the recursion shallower, and in practice the dual-pivot partition also uses the processor's memory cache well. Vladimir Yaroslavskiy's version of this idea has been the sort behind Java's `Arrays.sort()` for primitive arrays since Java 7. Like classic QuickSort, it runs in O(n log n) on average and needs only a little extra memory, but it can degrade to O(n²) when the pivots keep landing on the smallest or largest values, and it is not stable.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch two pivots (orange) split each range into three parts, with compared values in blue, swaps in red and values in their final place in green.
+
+<DualPivotQuickSortVisualizer />
+
 ## The Mechanics
 
-Dual-Pivot QuickSort starts by looking at the first and last values of the range. If the first is larger, they swap, so the first value becomes the smaller pivot and the last value the larger pivot. Then a pointer walks from left to right through the values between them. A value smaller than the first pivot is swapped into the left part. A value at least as large as the second pivot is swapped with a value from the right end, so it joins the right part; the value that comes back is checked again. Anything else stays in the middle. When the pointer meets the right part, the two pivots are swapped into the gaps between the three parts.
+The Dual-Pivot QuickSort algorithm can be defined as follows:
 
-Both pivots are now in their final positions. The same steps run on the left part, the middle part and the right part, and those split again, until every part holds one value or none, and the array is sorted.
+- If the range has fewer than two values, stop. It is already sorted.
+- Compare the first and last values. If the first is larger, swap them.
+- The first value is now the smaller pivot, and the last value the larger pivot.
+- Walk a pointer from left to right through the values between them.
+- A value smaller than the first pivot is swapped into the left part.
+- A value at least as large as the second pivot is swapped with a value from the right end. The value that comes back is checked again.
+- Any other value stays in the middle part.
+- When the pointer meets the right part, swap both pivots into the gaps between the three parts. They are now in their final places.
+- Sort the left part, the middle part and the right part the same way.
 
 ## Performance Characteristics
 

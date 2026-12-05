@@ -4,14 +4,30 @@ description: "The sort behind Java's Arrays.sort(Object[]) and Python's built-in
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import TimSortVisualizer from '../../../components/TimSortVisualizer.astro';
 
 TimSort is a **hybrid sort**. It cuts the array into short **runs**, sorts each run with insertion sort, and then merges the runs together with merge sort until one sorted run is left.
 
+It combines the strengths of its two parts. Insertion sort is the fastest way to sort a few dozen values, and merge sort is the best way to combine sorted runs into one, with a guaranteed O(n log n) and equal values kept in order. Tim Peters designed the full TimSort for Python in 2002; it also detects runs that are already in order and merges them cleverly, which makes it very fast on real-world data. Python and Java's `Arrays.sort()` for objects use it. This implementation is the simplified version: fixed runs of 32 values, merged in pairs.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch short runs sorted by insertion with a key (orange), then neighbouring runs merged through the aux row below, with written values in red.
+
+<TimSortVisualizer />
+
 ## The Mechanics
 
-TimSort starts by cutting the array into runs of 32 values; the last run may be shorter. Each run is sorted on its own with insertion sort: every value is taken out in turn and slid left past the larger values before it, until it reaches its place. After this first phase, the array is a row of short sorted runs.
+The TimSort algorithm can be defined as follows:
 
-Then the merging starts. In the first pass, the runs are merged in pairs: the first with the second, the third with the fourth, and so on. Each merge looks at the front value of both runs and keeps taking the smaller one, exactly as in merge sort. If a run is left without a partner at the end, it waits for the next pass. Every pass doubles the length of the sorted runs, until one run covers the whole array.
+- Cut the array into runs of 32 values. The last run may be shorter.
+- Sort each run with insertion sort.
+- The array is now a row of short sorted runs.
+- Merge the runs in pairs: the first with the second, the third with the fourth, and so on.
+- Each merge keeps taking the smaller front value of the two runs, as in merge sort.
+- A run without a partner waits for the next pass.
+- Every pass doubles the length of the runs.
+- Repeat until one run covers the whole array.
 
 ## Performance Characteristics
 

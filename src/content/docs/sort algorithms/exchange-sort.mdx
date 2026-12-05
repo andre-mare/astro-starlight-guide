@@ -4,14 +4,29 @@ description: "A simple compare-and-swap sort, often confused with bubble sort."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import ExchangeSortVisualizer from '../../../components/ExchangeSortVisualizer.astro';
 
 Exchange Sort is one of the simplest **comparison sorts**. It takes the first position and compares it with every later position, swapping whenever the later value is smaller. After that, the first position holds the smallest value. Then it does the same for the second position, the third, and so on.
 
+It looks a lot like selection sort, since each round fills one position with the smallest remaining value. The difference is that selection sort only remembers where the smallest value is and swaps once per round, while Exchange Sort swaps every time it finds something smaller. It always compares every pair of values, so it takes O(n²) time even on sorted input, and the extra swaps make it slower than selection sort in practice. It is mainly useful as an easy first example of sorting.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch position i (orange) compared (blue) with every later value and swapped (red) whenever that value is smaller.
+
+<ExchangeSortVisualizer />
+
 ## The Mechanics
 
-Exchange Sort starts with position 0. It compares the value there with the value at position 1, then position 2, and so on to the end of the array. Every time it finds a smaller value, the two swap, so position 0 always holds the smallest value seen so far. When the inner loop reaches the end, position 0 holds the smallest value of the whole array.
+The Exchange Sort algorithm can be defined as follows:
 
-The outer loop then moves on to position 1 and repeats the same comparisons with every position after it. Each round fills one more position with the smallest of the remaining values, and when the second-to-last position is done, the last value must be the largest, so the array is sorted.
+- Start with position 0.
+- Compare the value there with the value at every later position, one after the other.
+- Each time a later value is smaller, swap the two.
+- Position 0 now holds the smallest value of the whole array.
+- Move on to position 1, and compare it with every position after it.
+- Each round fills one more position with the smallest remaining value.
+- When the second-to-last position is done, the last value is the largest. The array is sorted.
 
 ## Performance Characteristics
 

@@ -4,14 +4,30 @@ description: "Dijkstra's 3-way partition, and a common interview problem."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import DutchNationalFlagSortVisualizer from '../../../components/DutchNationalFlagSortVisualizer.astro';
 
 Dutch National Flag Sort is a **three-way partition**. Given a middle value, it rearranges an array in a single pass into three parts: values **less than** the middle value on the left, values **equal** to it in the middle, and values **greater than** it on the right, like the three bands of the Dutch flag.
 
+The problem was posed by Edsger Dijkstra. Its solution keeps the array in four regions: less, equal, still unknown, and greater. Each step looks at one unknown value and swaps it into its region, so the unknown region shrinks by one every step, and the pass ends after at most _n_ steps. When the array holds only three different values, such as 0, 1 and 2, the three parts are the sorted array, in O(n) time and with no extra memory. The same partition makes QuickSort fast on input with many equal values.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch each value checked (blue) and swapped (red) into the low, middle or high part, with the values not yet checked shown faded.
+
+<DutchNationalFlagSortVisualizer />
+
 ## The Mechanics
 
-The pass starts with every value unknown. It looks at the first unknown value. If it is less than the middle value, it is swapped to the end of the "less" part, and both that part and the scan move one step right. If it is greater, it is swapped with the last unknown value, at the start of the "greater" part, which grows one step to the left; the value that comes back is new, so it is checked next without moving on. If it is equal, it is already in the right place, and the scan simply moves on.
+The Dutch National Flag Sort algorithm can be defined as follows:
 
-Each step settles one value, so the unknown region shrinks until the scan meets the "greater" part. At that point every value is in one of the three parts, and the pass is done. With only three different values, the three parts together are the sorted array.
+- Start with every value unknown. The "less" part is empty at the front, and the "greater" part is empty at the back.
+- Look at the first unknown value.
+- If it is less than the middle value, swap it to the end of the "less" part. Move the "less" part and the scan one step right.
+- If it is greater, swap it with the last unknown value. The "greater" part grows one step left. Check the value that came back next.
+- If it is equal, leave it where it is, and move the scan on.
+- Each step settles one value, so the unknown region shrinks.
+- When the scan meets the "greater" part, every value is in one of the three parts. The pass is done.
+- With only three different values, the three parts together are the sorted array.
 
 ## Performance Characteristics
 

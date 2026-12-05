@@ -4,14 +4,29 @@ description: "A famous puzzle, and the subject of Bill Gates' only research pape
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import PancakeSortVisualizer from '../../../components/PancakeSortVisualizer.astro';
 
 Pancake Sort is a **comparison sort** with an unusual rule: the only way to change the order is a **flip**, which reverses the top of the stack. Picture a stack of pancakes of different sizes and a spatula. You can slide the spatula under any pancake and flip everything above it over in one go, but you can't pull a pancake out of the middle.
 
+Even with only flips, sorting is easy: two flips are enough to move the largest pancake to the bottom, one to bring it to the top and one to send it down. After that, the bottom pancake never has to move again, so the same two flips sort the rest of the stack, one pancake at a time. That takes at most about 2 _n_ flips. The interesting question is the fewest flips needed, which is a famous puzzle; Bill Gates co-wrote a research paper on it. As a practical sort it is O(n²) and not stable.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch the largest value (orange) in the unsorted part found, flipped (red) to the front, then flipped down into its final place.
+
+<PancakeSortVisualizer />
+
 ## The Mechanics
 
-Pancake Sort starts with the whole stack unsorted. It looks through the unsorted part for the largest pancake. If that pancake is already at the bottom of the unsorted part, it is in place. Otherwise, the spatula goes under it and the top of the stack is flipped, which brings the largest pancake to the top. Then the spatula goes under the last unsorted pancake and the whole unsorted part is flipped, which carries the largest pancake from the top to the bottom.
+The Pancake Sort algorithm can be defined as follows:
 
-The bottom of the unsorted part now holds its largest pancake, so the unsorted part shrinks by one, and the same steps repeat on the smaller stack. When only one pancake is left unsorted, it is the smallest, it is on top, and the whole stack is sorted.
+- Start with the whole stack unsorted.
+- Find the largest pancake in the unsorted part.
+- If it is already at the bottom of the unsorted part, it is in place. Skip the flips.
+- Otherwise, flip the stack from the top down to the largest pancake. It is now on top.
+- Flip the whole unsorted part. The largest pancake moves from the top to the bottom.
+- The unsorted part is now one pancake shorter.
+- Repeat until only one pancake is left unsorted. It is the smallest, and the stack is sorted.
 
 ## Performance Characteristics
 

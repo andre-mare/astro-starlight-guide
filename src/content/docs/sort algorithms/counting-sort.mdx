@@ -4,14 +4,30 @@ description: "The main non-comparison sort, with linear time."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import CountingSortVisualizer from '../../../components/CountingSortVisualizer.astro';
 
 Counting Sort is a **non-comparison sort** for integers. It never compares two values with each other. Instead, it counts how often each value occurs, and uses those counts to work out where every value belongs in the sorted output.
 
+Once you know how many values are smaller than or equal to a value, you know exactly where it goes in the output, so every value can be written straight into its final position. The sort runs in O(n + k) time, where _k_ is the size of the range from the smallest to the largest value. That is faster than any comparison sort when the range is small, but the count array needs one slot for every value in the range, so it wastes time and memory when the range is much larger than the number of values. Counting Sort is stable, and radix sort uses it to sort one digit at a time.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch each value (orange) counted in its box below the bars, the counts added up, and every value then written (red) straight into its place in the result.
+
+<CountingSortVisualizer />
+
 ## The Mechanics
 
-Counting Sort starts by finding the smallest and largest value, and creates a count array with one slot for every value in between. One pass over the input adds one to the slot of each value, so afterwards each slot says how often its value occurs. Then the slots are added up from left to right: each slot gets the sum of itself and every slot before it. Now a slot says how many values are less than or equal to its value, which is the position just past the last copy of that value in the sorted output.
+The Counting Sort algorithm can be defined as follows:
 
-The last pass walks the input from the back to the front. For each value, it looks up its slot, places the value at the slot's count minus one, and lowers the count by one, so the next copy of the same value lands just to its left. When the pass reaches the front, every value has been placed and the output is sorted.
+- Find the smallest and the largest value.
+- Create a count array with one slot for every value in between.
+- Walk the input once and add one to the slot of each value.
+- Add up the slots from left to right: each slot gets the sum of itself and every slot before it.
+- A slot now says how many values are less than or equal to its value.
+- Walk the input from the back to the front.
+- For each value, place it at its slot's count minus one, and lower the count by one.
+- The next copy of the same value lands just to its left, so equal values keep their order.
 
 ## Performance Characteristics
 

@@ -4,14 +4,29 @@ description: "Applies sorting techniques to a linked list; more an exercise than
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import LinkedListSortVisualizer from '../../../components/LinkedListSortVisualizer.astro';
 
 Linked List Sort isn't one algorithm but a question: **how do you sort a linked list?** A linked list has no index. Each node holds a value and a pointer to the next node, so getting to the tenth value means walking past the first nine. Sorts that jump around an array by index, such as QuickSort or heap sort, become slow on a list, and the techniques that work well are the ones that only ever walk forward.
 
+Merge sort is the natural fit. Splitting a list and merging two sorted lists both work by walking forward, and merging can relink the nodes instead of copying values into a buffer. Insertion sort also suits a list, because inserting a node only changes two pointers. A practical alternative is to copy the values into an array, sort the array with any algorithm, and write the values back. That is what this implementation does: it sorts the values and leaves the nodes and their links where they are.
+
+## Visualisation
+
+The nodes above the bars are the linked list: press play or step through to watch its values copied into array a below, merge sorted there (blue for compared, red for written), and written back into the nodes.
+
+<LinkedListSortVisualizer />
+
 ## The Mechanics
 
-The repository code starts by building a linked list from an input array: one node per value, each linked to the next. To sort it, it walks the list once to count the nodes, creates an array of that size, and walks the list again to copy the values into the array. Insertion sort does both at once: it inserts each value into its place in the array as it walks the list.
+The Linked List Sort algorithm can be defined as follows:
 
-The array is then sorted with the chosen technique: merge sort, insertion sort or heap sort, exactly as on any array. Finally the list is walked a last time, and the sorted values are written back into the nodes, in order. The nodes and their links stay where they were; only the values inside them change, so the list now reads in sorted order from the head.
+- Build a linked list from the input array: one node per value, each linked to the next.
+- Walk the list once to count the nodes.
+- Create an array of that size.
+- Walk the list again and copy the values into the array. Insertion sort inserts each value into its place as it goes.
+- Sort the array with the chosen technique: merge sort, insertion sort or heap sort.
+- Walk the list a last time and write the sorted values back into the nodes, in order.
+- The nodes and their links stay where they were. Only the values inside them change.
 
 ## Performance Characteristics
 

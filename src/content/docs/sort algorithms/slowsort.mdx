@@ -4,16 +4,30 @@ description: "Built on purpose to be as slow as possible (\"multiply and surrend
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import SlowsortVisualizer from '../../../components/SlowsortVisualizer.astro';
 
 Slowsort is a **recursive comparison sort** designed on purpose to be as slow as possible while still making progress at every step. Andrei Broder and Jorge Stolfi described it in their humorous paper *Pessimal Algorithms and Simplexity Analysis*, as an example of the **"multiply and surrender"** paradigm: split a problem into subproblems that are no easier, and keep doing so for as long as possible.
 
+Its goal is only to find the largest value and move it to the end, then repeat for the rest. Finding a maximum is easy, but Slowsort does it by fully sorting both halves of the range first, then comparing their two largest values. Sorting the halves sorts their halves, and so on, so the same work is repeated an enormous number of times. The running time grows faster than any polynomial in _n_. Slowsort is a joke, not a tool, but it does sort correctly.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch each half sorted recursively, the two maximums compared (blue) and the larger swapped (red) to the end, and the rest sorted again.
+
+<SlowsortVisualizer />
+
 ## The Mechanics
 
-Slowsort sorts a range from `i` to `j`, both inclusive. A range of one value, or an empty range, is already sorted. Otherwise it finds the middle `m`, and sorts the left half `i..m` and the right half `m+1..j` recursively.
+The Slowsort algorithm can be defined as follows:
 
-Both halves are now sorted, so the largest value of the left half is at `m` and the largest of the right half is at `j`. The larger of those two is the largest value of the whole range. If the value at `m` is larger, it swaps with the value at `j`. The maximum is now at `j`, in its final place, so Slowsort finishes by sorting `i..j-1`.
-
-Each call places one maximum at the end of its range and leaves a range that is one shorter, so the ranges keep shrinking until they hold a single value. This "multiply and surrender" approach does the same job as repeatedly picking the largest value, but it sorts both halves again and again just to find each one, which is why it is so slow.
+- Sort a range from `i` to `j`, both inclusive.
+- If the range holds one value or none, stop. It is already sorted.
+- Find the middle `m`.
+- Sort the left half `i..m` the same way.
+- Sort the right half `m+1..j` the same way.
+- The largest value of the left half is now at `m`, and of the right half at `j`.
+- If the value at `m` is larger, swap it with the value at `j`. The maximum is now at `j`, in its final place.
+- Sort `i..j-1` the same way.
 
 ## Performance Characteristics
 

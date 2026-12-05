@@ -4,14 +4,30 @@ description: "A historically important improvement on insertion sort, using gap 
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import ShellSortVisualizer from '../../../components/ShellSortVisualizer.astro';
 
 Shell Sort is a **comparison sort** that improves on insertion sort. Insertion sort moves values only one position at a time, so a small value near the end needs many steps to reach the front. Shell Sort first sorts values that are far apart, which lets them jump long distances early, and then sorts with smaller and smaller distances, ending with a plain insertion sort.
 
+The early passes with large gaps do the rough work cheaply, so by the time the gap is 1, every value is already close to its place, and the final insertion sort, which is fast on nearly sorted data, has little left to do. How fast Shell Sort is depends on the gap sequence. Donald Shell's original halving gaps are O(n²) in the worst case; this implementation uses Knuth's gaps 1, 4, 13, 40 and so on, which are much better. It sorts in place with no extra memory and is a good choice for medium-sized arrays, but it is not stable.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch an insertion sort on values a gap apart, with temp in orange and larger values shifting (red), as the gap shrinks until it reaches 1.
+
+<ShellSortVisualizer />
+
 ## The Mechanics
 
-Shell Sort starts by choosing a gap. For ten values the gap is 4, so the first pass looks at the values at indices 0, 4 and 8 as one group, at 1, 5 and 9 as another, and so on. Each value, in turn, is taken out and compared with the value `gap` positions to its left. While that value is larger, it moves `gap` positions to the right, and the comparison repeats further left. When a smaller or equal value is found, or the start of the array is reached, the value is put down in the gap.
+The Shell Sort algorithm can be defined as follows:
 
-When the pass is done, every group is sorted. The gap is then divided by three and the pass runs again with the smaller gap, until it runs with a gap of 1, which is a plain insertion sort. By then the values are close to their final positions, so this last pass does little work, and when it ends the array is sorted.
+- Choose the starting gap from Knuth's sequence 1, 4, 13, 40, and so on. For ten values the gap is 4.
+- The values `gap` positions apart form groups. For a gap of 4: indices 0, 4 and 8; then 1, 5 and 9; and so on.
+- Take each value out in turn, and compare it with the value `gap` positions to its left.
+- While that value is larger, move it `gap` positions right, and compare further left.
+- When a smaller or equal value is found, or the start is reached, put the value down.
+- Every group is now sorted.
+- Divide the gap by three and run the pass again.
+- The last pass, with a gap of 1, is a plain insertion sort. The array is sorted.
 
 ## Performance Characteristics
 

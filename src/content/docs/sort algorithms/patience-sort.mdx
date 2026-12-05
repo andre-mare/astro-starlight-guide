@@ -4,14 +4,31 @@ description: "Important for its link to the longest increasing subsequence probl
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import PatienceSortVisualizer from '../../../components/PatienceSortVisualizer.astro';
 
 Patience Sort is a **comparison sort** inspired by the card game patience (also called solitaire). It deals the values one by one onto **piles**, following a simple rule, and then merges the piles back together, always taking the smallest card on offer.
 
+The rule is that a card may only go on a pile whose top card is at least as large, so every pile is sorted, with its smallest card on top. Dealing therefore turns the input into a set of sorted piles, and merging sorted piles is easy: keep taking the smallest top card. It runs in O(n log n) time and does especially well when the input forms few piles. The number of piles also has a neat meaning: it equals the length of the longest increasing subsequence of the input, which is the problem patience sorting is best known for.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch each value dealt (orange) onto the piles below the bars, then the smallest top card taken (red) again and again to build the sorted array.
+
+<PatienceSortVisualizer />
+
 ## The Mechanics
 
-Patience Sort starts with no piles. It takes the values one at a time and looks at the top card of every pile, from left to right. The value is put on the first pile whose top card is not smaller than it. If there is no such pile, the value starts a new pile on the right. Because the top cards are always in increasing order from left to right, the right pile can be found with a binary search instead of checking every pile.
+The Patience Sort algorithm can be defined as follows:
 
-When all values have been dealt, every pile's top card is its smallest card. The top cards go into a priority queue. The queue hands out the smallest of them, which is the smallest value overall; it is written to the array, and the next card of the same pile takes its place in the queue. This repeats until every pile is empty, and the values come out in sorted order.
+- Start with no piles.
+- Take the values one at a time.
+- Put each value on the first pile, from left to right, whose top card is not smaller than it.
+- If there is no such pile, start a new pile on the right.
+- The top cards are always in increasing order, so a binary search finds the right pile.
+- When all values are dealt, put the top card of every pile into a priority queue.
+- Take the smallest card from the queue and write it to the array.
+- Put the next card of the same pile into the queue.
+- Repeat until every pile is empty. The values come out in sorted order.
 
 ## Performance Characteristics
 

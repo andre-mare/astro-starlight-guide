@@ -4,14 +4,30 @@ description: "Merge sort that adapts to existing runs in the data."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import AdaptiveMergeSortVisualizer from '../../../components/AdaptiveMergeSortVisualizer.astro';
 
 Adaptive Merge Sort is a **merge sort that takes advantage of order that is already in the data**. A plain merge sort does the same work for every input: it splits the array down to single values and merges everything back up, even when the array is already sorted. An adaptive merge sort notices when parts of the array are already in order and skips the work for them.
 
+The check that makes this possible is cheap. Before two sorted halves are merged, it compares the last value of the left half with the first value of the right half. If they are already in order, the halves need no merging at all. On sorted or nearly sorted data most merges are skipped, so the sort finishes in close to linear time, and on random data it costs only one extra comparison per merge. It keeps everything else that makes merge sort attractive: it is stable and never slower than O(n log n).
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch each range split in half, the halves sorted, and the merge through the aux row below skipped whenever the two halves are already in order, with compared values in blue and written values in red.
+
+<AdaptiveMergeSortVisualizer />
+
 ## The Mechanics
 
-Adaptive Merge Sort splits the range in the middle, sorts the left half and the right half the same way, recursively, and then looks at the two values where the halves meet. If the last value of the left half is not larger than the first value of the right half, every value on the left is at most every value on the right, and since both halves are sorted, the whole range is already sorted. Nothing more needs to happen.
+The Adaptive Merge Sort algorithm can be defined as follows:
 
-Otherwise the two halves are merged: they are copied into the auxiliary array, and the smaller front value is written back each time, until both halves are used up. As the recursion unwinds, larger and larger ranges become sorted, and the last merge, or skipped merge, sorts the whole array.
+- If the range has fewer than two values, stop. It is already sorted.
+- Split the range in the middle.
+- Sort the left half the same way.
+- Sort the right half the same way.
+- Compare the last value of the left half with the first value of the right half.
+- If the left value is not larger, the whole range is already sorted. Skip the merge.
+- Otherwise, copy both halves into the auxiliary array.
+- Merge them back: keep writing the smaller of the two front values, until both halves are used up.
 
 ## Performance Characteristics
 

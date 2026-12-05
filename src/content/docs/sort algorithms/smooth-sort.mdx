@@ -4,16 +4,32 @@ description: "Dijkstra's adaptive variant of heap sort."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import SmoothSortVisualizer from '../../../components/SmoothSortVisualizer.astro';
 
 Smooth Sort is a **comparison sort** and an **adaptive** variant of heap sort, invented by Edsger Dijkstra in 1981. Like heap sort, it builds a heap and then repeatedly removes the largest value. Unlike heap sort, it uses a **forest** of special heaps, which makes it run in O(n) time on data that is already sorted, while still guaranteeing O(n log n) in the worst case.
 
+Heap sort always does the same work, because building a single big heap scrambles any order the input already had. Smooth Sort instead uses a row of heaps whose sizes are **Leonardo numbers** (1, 1, 3, 5, 9, 15, …), with their roots in increasing order from left to right. On sorted input, each new value is already the largest and simply becomes a new root, so almost nothing needs to move. It sorts in place with O(1) extra memory, but it is complex to implement and not stable, so it is rarely used in practice.
+
+## Visualisation
+
+The trees above the bars are the Leonardo heaps, each node above its own bar: press play or step through to watch the forest grow from left to right, then shrink as the largest root is moved (orange) into its final place.
+
+<SmoothSortVisualizer />
+
 ## The Mechanics
 
-Smooth Sort keeps the part of the array it has seen as a **forest** of heaps, side by side from left to right. Each heap is a **Leonardo tree**: a tree of order 0 or 1 is a single value, and a tree of order `k` is a root with a tree of order `k - 1` and a tree of order `k - 2` beneath it, stored just before the root. Every tree is a max-heap, so its largest value is its root, at its right end.
+The Smooth Sort algorithm can be defined as follows:
 
-Smooth Sort works in two phases. In the first, it grows the forest from left to right, one value at a time. If the two rightmost trees have consecutive orders, the new value becomes the root of a tree that combines them; otherwise it starts a new tree of size 1. Before that happens, the tree that was just finished is fixed: `sift` moves its largest value up to its root, and when the tree will not be merged again, `trinkle` also moves its root to the left past any larger roots, so that the roots stay in increasing order.
-
-In the second phase, the forest shrinks from right to left. The rightmost root is the largest value in the heap, and it is already at the last position of the heap region, so it is simply left there, and the heap shrinks by one. If that root had children, its two subtrees become separate trees, and `trinkle` puts their roots back in order. When the last tree is gone, the array is sorted.
+- Keep the part of the array seen so far as a **forest** of max-heaps, side by side from left to right.
+- Each heap is a **Leonardo tree**. A tree of order 0 or 1 is a single value. A tree of order `k` is a root with trees of order `k - 1` and `k - 2` stored just before it.
+- Phase one: grow the forest from left to right, one value at a time.
+- If the two rightmost trees have consecutive orders, the new value becomes the root that combines them. Otherwise it starts a new tree of size 1.
+- Before that, fix the tree that was just finished: `sift` moves its largest value up to its root.
+- When that tree will not be merged again, `trinkle` also moves its root left past any larger roots, so the roots stay in increasing order.
+- Phase two: shrink the forest from right to left.
+- The rightmost root is the largest value, already at the end of the heap region. Leave it there and shrink the heap by one.
+- If that root had children, its two subtrees become separate trees. `trinkle` puts their roots back in order.
+- When the last tree is gone, the array is sorted.
 
 ## Performance Characteristics
 

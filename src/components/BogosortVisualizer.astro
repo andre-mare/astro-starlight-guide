@@ -1,0 +1,29 @@
+---
+// Step-by-step Bogosort visualisation. The widget itself lives in src/scripts/bogosort-viz.js
+// so the same file can be embedded on other sites (for example the javanibble Jekyll site).
+interface Props {
+	size?: number;
+	preset?: 'shuffled' | 'reversed' | 'nearly';
+	speed?: 0.5 | 1 | 2 | 4;
+	autoplay?: boolean;
+	title?: string;
+	code?: boolean;
+}
+const { size = 4, preset = 'shuffled', speed = 1, autoplay = false, title = 'Bogosort', code = false } = Astro.props;
+---
+
+<div
+	class="not-content"
+	data-bogosort
+	data-size={size}
+	data-preset={preset}
+	data-speed={speed}
+	data-autoplay={String(autoplay)}
+	data-title={title}
+	data-code={String(code)}
+>
+</div>
+
+<script>
+	import '../scripts/bogosort-viz.js';
+</script>

@@ -4,14 +4,31 @@ description: "Introspective sort, the algorithm behind C++ std::sort."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import IntrosortVisualizer from '../../../components/IntrosortVisualizer.astro';
 
 Introsort, short for **introspective sort**, is a **hybrid sort**. It starts as QuickSort, keeps an eye on how deep the recursion goes, and switches to heap sort when QuickSort is running into its worst case. Small ranges are finished with insertion sort.
 
+Each of the three sorts covers a weakness of the others. QuickSort is the fastest in the usual case, but bad pivots can make it O(n²). Heap sort is slower in practice but guaranteed O(n log n), so it takes over once the recursion is deeper than about 2 log₂ n levels, a sign that the pivots are going wrong. Insertion sort has the least overhead on tiny ranges. Together they give QuickSort's speed with a guaranteed O(n log n), which is why Introsort is the algorithm behind `std::sort` in most C++ standard libraries.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch quicksort partition each range around a pivot (orange), switch to heap sort if it recurses too deep, and finish small ranges with insertion sort.
+
+<IntrosortVisualizer />
+
 ## The Mechanics
 
-Introsort looks at a range and first checks its size. A small range is sorted with insertion sort. A larger range is partitioned as in QuickSort: a random value becomes the pivot and is moved to the end, every value not larger than the pivot is swapped to the front, and the pivot is swapped into the slot right after them, its final place. Before partitioning, Introsort checks the depth budget. If the budget is used up, it doesn't partition at all, but sorts the whole range with heap sort.
+The Introsort algorithm can be defined as follows:
 
-After a partition, the right part is sorted the same way, with a budget that is one smaller, and then the loop goes back to the start with the left part. Every range ends either in insertion sort or in heap sort, and every pivot is already in its final place, so the whole array ends up sorted.
+- Set a depth budget of 2 ⌊log₂ n⌋.
+- If the range is small, sort it with insertion sort, and stop.
+- If the depth budget is used up, sort the whole range with heap sort, and stop.
+- Otherwise, partition the range as in QuickSort.
+- Pick a random value as the pivot and move it to the end.
+- Swap every value that is not larger than the pivot to the front.
+- Swap the pivot into the slot right after them. It is now in its final place.
+- Sort the right part the same way, with a budget that is one smaller.
+- Go back to the start with the left part.
 
 ## Performance Characteristics
 

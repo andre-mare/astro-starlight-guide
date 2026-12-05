@@ -6,15 +6,30 @@ description: "Learn how QuickSort works: its time and space complexity, the algo
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
 import QuickSortVisualizer from '../../../components/QuickSortVisualizer.astro';
 
-QuickSort is a **divide-and-conquer** sorting algorithm. It picks one element as the **pivot**, rearranges the array so that smaller values end up on the left and larger values on the right, and then sorts both parts the same way, recursively.
-
-## The Mechanics
-
-QuickSort starts by picking the middle value of the array as the pivot. It then places a pointer at each end of the array. The left pointer moves right until it finds a value that is not smaller than the pivot, and the right pointer moves left until it finds a value that is not larger than the pivot. Both values are on the wrong side, so they swap places, and the pointers carry on.
+QuickSort is a **divide-and-conquer** sorting algorithm. It starts by picking the middle value of the array as the **pivot**. It then places a pointer at each end of the array. The left pointer moves right until it finds a value that is not smaller than the pivot, and the right pointer moves left until it finds a value that is not larger than the pivot. Both values are on the wrong side, so they swap places, and the pointers carry on.
 
 When the pointers cross, the array is split in two: every value on the left is smaller than or equal to the pivot, and every value on the right is larger than or equal to it. QuickSort then repeats the same steps on each part. Each part gets smaller every time, and a part with one value is already sorted, so in the end the whole array is in order.
 
+## Visualisation
+
+Each bar is one value: press play or step through to watch the middle value of each range become the pivot (orange), values compared with it (blue) and swapped (red) to the correct side, and each value turn green once it reaches its final place.
+
 <QuickSortVisualizer />
+
+## The Mechanics
+
+The QuickSort algorithm can be defined as follows:
+
+- If the range has fewer than two values, stop. It is already sorted.
+- Pick the middle value of the range as the **pivot**.
+- Place a **left** pointer at the start of the range and a **right** pointer at the end.
+- Move the left pointer right while its value is smaller than the pivot.
+- Move the right pointer left while its value is larger than the pivot.
+- If the pointers haven't crossed, swap their two values. Then move each pointer one step inward.
+- Repeat the last three steps until the pointers cross.
+- The left pointer now marks the **split** point. Values before it are ≤ the pivot. Values from it onward are ≥ the pivot.
+- Sort the left part, from the start to just before the split, the same way.
+- Sort the right part, from the split to the end, the same way.
 
 ## Performance Characteristics
 

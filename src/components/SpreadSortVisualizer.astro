@@ -1,0 +1,29 @@
+---
+// Step-by-step Spread Sort visualisation. The widget itself lives in src/scripts/spread-sort-viz.js
+// so the same file can be embedded on other sites (for example the javanibble Jekyll site).
+interface Props {
+	size?: number;
+	preset?: 'shuffled' | 'reversed' | 'nearly';
+	speed?: 0.5 | 1 | 2 | 4;
+	autoplay?: boolean;
+	title?: string;
+	code?: boolean;
+}
+const { size = 20, preset = 'shuffled', speed = 1, autoplay = false, title = 'Spread Sort', code = false } = Astro.props;
+---
+
+<div
+	class="not-content"
+	data-spread-sort
+	data-size={size}
+	data-preset={preset}
+	data-speed={speed}
+	data-autoplay={String(autoplay)}
+	data-title={title}
+	data-code={String(code)}
+>
+</div>
+
+<script>
+	import '../scripts/spread-sort-viz.js';
+</script>

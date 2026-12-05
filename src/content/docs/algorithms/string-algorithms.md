@@ -1,5 +1,5 @@
 ---
-title: String Algorithms
+title: String Algorithm Index
 description: Every string algorithm covered by the guide, grouped into pattern matching, suffix structures, palindromes and rotations, and string problems, with a short note on why each one matters.
 ---
 

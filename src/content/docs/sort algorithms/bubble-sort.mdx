@@ -4,14 +4,29 @@ description: "The classic first sorting algorithm. Variant: recursive."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import BubbleSortVisualizer from '../../../components/BubbleSortVisualizer.astro';
 
 Bubble Sort is a simple **comparison sort**. It walks through the array again and again, compares each pair of neighbours, and swaps them when they are in the wrong order. After each walk, the largest value that is not yet in place has "bubbled up" to the end of the array.
 
+Each walk settles one more value at the end, so the sorted part grows from the right until the whole array is in order. A walk that makes no swaps at all proves that every pair of neighbours is already in order, so the sort can stop early. That makes it fast on data that is already sorted. On anything else it does O(n²) comparisons and swaps, because a value can only move one position per swap. Bubble Sort is easy to understand and stable, which makes it a common first sorting algorithm, but it is too slow for real use.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch neighbouring values compared (blue) and swapped (red), so the largest value bubbles to the end of each pass and turns green.
+
+<BubbleSortVisualizer />
+
 ## The Mechanics
 
-Bubble Sort starts at the beginning of the array and compares the first two values. If the left one is larger, they swap places. Then it moves one step to the right and compares the next pair, and so on until the end of the array. The largest value is picked up by every comparison along the way, so at the end of this first pass it sits in the last position, where it belongs.
+The Bubble Sort algorithm can be defined as follows:
 
-The next pass does the same, but stops one position earlier, because the last value is already in place. Each pass settles one more value at the end, so the sorted part grows from the right while the unsorted part shrinks. If a pass gets all the way through without a single swap, every pair of neighbours is already in order, and the array is sorted.
+- Start at the beginning of the array.
+- Compare the first two values. If the left one is larger, swap them.
+- Move one step right and compare the next pair. Repeat until the end of the unsorted part.
+- The largest value is carried along, so after the pass it sits at the end, in its final place.
+- Start the next pass, but stop one position earlier.
+- Each pass settles one more value at the end.
+- If a pass makes no swaps, every pair of neighbours is in order. The array is sorted.
 
 ## Performance Characteristics
 

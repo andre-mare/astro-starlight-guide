@@ -4,16 +4,30 @@ description: "A famously inefficient recursive sort."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import StoogeSortVisualizer from '../../../components/StoogeSortVisualizer.astro';
 
 Stooge Sort is a **recursive comparison sort** that is correct, simple, and remarkably slow. It compares the first and last value of a range and swaps them if they are out of order. Then, if the range holds more than two values, it sorts the **first two thirds**, the **last two thirds**, and the **first two thirds again**. The name comes from the Three Stooges, the slapstick comedy act, and the algorithm is a well-known exercise in *Introduction to Algorithms* by Cormen, Leiserson, Rivest and Stein.
 
+The overlapping thirds are what make it correct: the second call is sure to carry the largest values to the end, and the third call sorts whatever is left. But each call on a range makes three calls on ranges two thirds as long, so the work grows as about n^2.71, worse than even bubble sort's O(n²). Stooge Sort is a classic exercise in proving an algorithm correct and working out its running time, not a practical sort.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch the first and last values compared (blue) and swapped (red), then the first two thirds, the last two thirds and the first two thirds sorted again.
+
+<StoogeSortVisualizer />
+
 ## The Mechanics
 
-Stooge Sort sorts a range from `start` (inclusive) to `end` (exclusive). It first compares the first and last values of the range, and swaps them if the last one is smaller. A range of one or two values is now sorted.
+The Stooge Sort algorithm can be defined as follows:
 
-For a longer range, it works out `third`, a third of the length rounded down, and makes three recursive calls: on the range without its last third, on the range without its first third, and on the range without its last third again.
-
-After the first call, the first two thirds are sorted, so the largest values of that part are in its last third. The second call sorts the last two thirds, which contain those values and the original last third, so the largest third of all values now sits at the end, in order. Those values are final. The third call sorts the first two thirds once more, which puts the rest in order, and the whole range is sorted. The overlap between the calls is what makes this work: the middle third is shared, so no large value can be left behind.
+- Sort a range from `start` (inclusive) to `end` (exclusive).
+- Compare the first and last values. Swap them if the last one is smaller.
+- If the range holds one or two values, stop. It is sorted.
+- Work out `third`, a third of the length rounded down.
+- Sort the range without its last third.
+- Sort the range without its first third. The largest third of all values is now at the end, in order.
+- Sort the range without its last third again. The rest is now in order.
+- The middle third is shared between the calls, so no large value is left behind.
 
 ## Performance Characteristics
 

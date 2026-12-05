@@ -4,14 +4,30 @@ description: "Places each element by counting smaller values, and only works on 
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import SwapSortVisualizer from '../../../components/SwapSortVisualizer.astro';
 
 Swap Sort is a **comparison sort** that places a value by **counting**. For the value at the current position, it counts how many values after it are smaller: that count says exactly how far to the right the value belongs. The value is swapped straight to that spot, and the value that comes back is counted next. Only when the current value is already in its place does the position move on.
 
+Counting gives each value's final position without any searching, so every swap puts one value in its final place for good. That keeps the number of swaps below _n_, the same idea as cycle sort. The counting is the expensive part: each count scans the rest of the array, so the sort takes O(n²) comparisons on any input. It also needs every value to be unique, because equal values would count to the same position.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch the smaller values (blue) counted for the current value (orange), which is then swapped (red) straight to the position that count gives.
+
+<SwapSortVisualizer />
+
 ## The Mechanics
 
-Swap Sort starts at index 0. It counts the values after index 0 that are smaller than the value there. If the count is 0, nothing smaller comes after it, so the value is already in its final place, and the index moves on. Otherwise the value belongs exactly that many places further right, so it is swapped there, and the value that came back to index 0 is counted next.
+The Swap Sort algorithm can be defined as follows:
 
-If the target slot already holds a value equal to the one being placed, the target moves right past it, and past any further equal values, before swapping. Every swap puts one value into its final position, and every move of the index confirms another, so when the index reaches the last position, the whole array is sorted.
+- Start at index 0.
+- Count the values after the current index that are smaller than the value there.
+- If the count is 0, the value is in its final place. Move the index on.
+- Otherwise, the value belongs that many places further right.
+- If the target slot holds an equal value, move the target right past it, and past any further equal values.
+- Swap the value into the target slot. It is now in its final place.
+- Count the value that came back to the current index next.
+- When the index reaches the last position, the array is sorted.
 
 ## Performance Characteristics
 

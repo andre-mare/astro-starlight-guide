@@ -4,14 +4,28 @@ description: "Brick sort, a parallel-friendly sort."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import OddEvenSortVisualizer from '../../../components/OddEvenSortVisualizer.astro';
 
 Odd-Even Sort, also called **brick sort** or **odd-even transposition sort**, is a **comparison sort** related to bubble sort. Like bubble sort, it only compares and swaps neighbours. The difference is the order: instead of walking along the array, it compares **all** neighbour pairs that start at an odd index in one phase, and all pairs that start at an even index in the next.
 
+Within one phase, no two pairs share a value, so all the comparisons in a phase are independent of each other. That is the point of the algorithm: on parallel hardware, with one processor per pair, a whole phase takes a single step, and the array is sorted after at most _n_ phases. On a single processor it does the same O(n²) work as bubble sort. It is stable, sorts in place, and stops as soon as a whole round makes no swaps.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch the pairs at odd and then even positions compared (blue) and swapped (red), pass after pass, until no pair is out of order.
+
+<OddEvenSortVisualizer />
+
 ## The Mechanics
 
-Odd-Even Sort runs in rounds. A round starts with the odd phase: the value at index 1 is compared with index 2, index 3 with index 4, and so on, and every pair whose left value is greater is swapped. Then the even phase does the same with the pairs starting at index 0, 2, 4, and so on. Between them, the two phases compare every pair of neighbours once.
+The Odd-Even Sort algorithm can be defined as follows:
 
-The rounds repeat. A large value can move one place right in every phase, and a small value one place left, so values drift towards their places a step at a time, from both directions at once. When a whole round makes no swaps, every pair of neighbours is in order, and the array is sorted.
+- Run the sort in rounds.
+- Odd phase: compare the pairs starting at index 1, 3, 5, and so on. Swap every pair whose left value is greater.
+- Even phase: do the same with the pairs starting at index 0, 2, 4, and so on.
+- Together, the two phases compare every pair of neighbours once.
+- A large value can move one place right in every phase, and a small value one place left.
+- Repeat the rounds until a whole round makes no swaps. The array is sorted.
 
 ## Performance Characteristics
 

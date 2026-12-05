@@ -4,14 +4,30 @@ description: "Heap sort written with Java's PriorityQueue."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import PriorityQueueSortVisualizer from '../../../components/PriorityQueueSortVisualizer.astro';
 
 Priority Queue Sort is a **comparison sort** that lets a data structure do the work. It puts every value into a **priority queue**, a queue that always hands out its smallest value first, and then takes the values back out one by one. They come out in sorted order.
 
+All the sorting happens inside the queue. Java's `PriorityQueue` is a binary heap, so every insert and every removal takes O(log n) steps, and the whole sort takes O(n log n). In effect it is heap sort, using a ready-made heap instead of building one inside the array. That makes it very short to write, but it needs O(n) extra memory for the queue and is not stable. It shows how choosing the right data structure can turn sorting into a few lines of code.
+
+## Visualisation
+
+The tree above the bars is the priority queue, a min-heap: press play or step through to watch each value offered and moved (orange) into place, then the smallest value polled and written (red) back into the array.
+
+<PriorityQueueSortVisualizer />
+
 ## The Mechanics
 
-Priority Queue Sort starts with an empty priority queue and offers it every value of the array. Inside the queue, each new value is put at the end of the heap and then moves up: as long as it is smaller than its parent, the two trade places. When all values are in, the smallest one is at the root.
+The Priority Queue Sort algorithm can be defined as follows:
 
-Then the values are taken out again. Each `poll` removes the root, the smallest value left, and writes it to the next position of the array. The last value of the heap moves to the empty root and moves down, trading places with its smaller child, until the heap is in order again. When the queue is empty, every value has been written back, smallest first, and the array is sorted.
+- Start with an empty priority queue.
+- Offer it every value of the array.
+- Inside the queue, each new value goes to the end of the heap and moves up while it is smaller than its parent.
+- When all values are in, the smallest one is at the root.
+- `poll` the queue: remove the root, the smallest value left.
+- Write it to the next position of the array.
+- Inside the queue, the last value moves to the root and moves down until the heap is in order again.
+- Repeat until the queue is empty. The array is sorted.
 
 ## Performance Characteristics
 

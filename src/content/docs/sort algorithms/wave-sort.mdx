@@ -4,14 +4,29 @@ description: "An interview problem that produces alternating high and low values
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import WaveSortVisualizer from '../../../components/WaveSortVisualizer.astro';
 
-Wave Sort doesn't put an array in ascending order. It arranges the values so that they **go down and up in turn**, like a wave:
+Wave Sort doesn't put an array in ascending order. It arranges the values so that they **go down and up in turn**, like a wave: `a[0] ≥ a[1] ≤ a[2] ≥ a[3] ≤ …`
+
+Every value at an even index is a **peak**, at least as large as its neighbours, and every value at an odd index is a **valley**. Sorting the array and swapping neighbouring pairs would produce such a wave, but that costs O(n log n). Wave Sort does it in a single pass in O(n), by fixing each even index against its two neighbours. There are usually many valid waves for the same values, and it settles for the first one it finds. Wave Sort is best known as a coding interview question.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch each value at an even index (orange) compared (blue) with its neighbours and swapped (red) whenever a neighbour is larger, so the even indexes become peaks and the array forms a wave.
+
+<WaveSortVisualizer />
 
 ## The Mechanics
 
-Wave Sort visits the even indexes from left to right. At each one, it first looks left: if the value is smaller than its left neighbour, the two swap. Then it looks right: if the value is smaller than its right neighbour, those two swap. The value at the even index is now at least as large as both neighbours.
+The Wave Sort algorithm can be defined as follows:
 
-A swap on the left can only bring a larger value to the even index, and the neighbour that moves left is still smaller than the value now at the even index, so the even index just before it stays a peak. A swap on the right does not touch any earlier index at all. So after one pass from left to right, every even index is a peak and every odd index is a valley: the array goes down, up, down, up, which is the wave. The array is not sorted; there are usually many waves for the same values, and Wave Sort settles for the first one it finds.
+- Visit the even indexes from left to right.
+- Look left: if the value is smaller than its left neighbour, swap them.
+- Look right: if the value is smaller than its right neighbour, swap them.
+- The value at the even index is now at least as large as both neighbours, a peak.
+- A swap on the left only brings a larger value to the even index, so the peak before it stays a peak.
+- A swap on the right doesn't touch any earlier index.
+- After one pass, every even index is a peak and every odd index a valley. The array is a wave.
 
 ## Performance Characteristics
 

@@ -4,14 +4,30 @@ description: "Gapped insertion sort."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import LibrarySortVisualizer from '../../../components/LibrarySortVisualizer.astro';
 
 Library Sort, also called **gapped insertion sort**, is a **comparison sort** that fixes insertion sort's biggest cost. Insertion sort spends most of its time shifting values to make room. Library Sort leaves **gaps** between the values, like a librarian who keeps some empty space on every shelf, so that most new values can be put straight into a gap.
 
+Because the values on the shelf stay sorted, a binary search finds the right spot quickly, and thanks to the gaps only a few values, if any, need to move. As the shelf fills up, the gaps run out, so every so often all values are spread out again with even gaps. With these regular rebalances, Library Sort runs in O(n log n) time with high probability, while keeping the simple idea of insertion sort. The cost is extra memory for the gaps, about as much again as the input.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch each next value (orange) placed on the shelf below the bars, which keeps gaps between the values so that few have to shift (red) to make room.
+
+<LibrarySortVisualizer />
+
 ## The Mechanics
 
-Library Sort starts with an empty shelf twice the size of the input and puts the first value in the middle. Then it inserts the remaining values in rounds: one value, then two, then four, and so on. For each value, a binary search over the shelf finds the position just after all the values that are smaller or equal. If that slot is a gap, the value goes straight in. If not, the values between that slot and the nearest gap, to the left or the right, whichever is closer, move one slot towards the gap, and the value goes into the freed slot.
+The Library Sort algorithm can be defined as follows:
 
-After each round, the shelf is rebalanced: all values are taken off and put back with equal spacing, so that gaps are spread evenly again before the next, larger round. When every value has been inserted, the occupied slots, read from left to right, are the sorted array.
+- Create an empty shelf twice the size of the input.
+- Put the first value in the middle.
+- Insert the remaining values in rounds: one value, then two, then four, and so on.
+- For each value, use a binary search to find the position just after all smaller or equal values.
+- If that slot is a gap, put the value straight in.
+- If not, shift the values between that slot and the nearest gap one slot towards the gap. Put the value into the freed slot.
+- After each round, rebalance the shelf: spread all values out again with equal gaps.
+- When every value is inserted, read the occupied slots from left to right. They are the sorted array.
 
 ## Performance Characteristics
 

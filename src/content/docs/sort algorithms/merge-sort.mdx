@@ -4,14 +4,30 @@ description: "A stable O(n log n) sort that shows recursion and divide-and-conqu
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import MergeSortVisualizer from '../../../components/MergeSortVisualizer.astro';
 
 Merge Sort is a **divide-and-conquer** sorting algorithm. It splits the array in half, sorts each half the same way, recursively, and then **merges** the two sorted halves into one sorted whole.
 
+The trick is that merging two sorted lists is easy: you only ever need to compare their two front values and take the smaller one. Splitting the array down to single values, which are sorted by definition, and merging them back up in pairs turns that easy step into a full sort. Every level of merging touches each value once, and there are only log₂ n levels, so Merge Sort takes O(n log n) time on every input. It is stable, which is why Java uses a merge sort for object arrays. The cost is a temporary array as large as the input.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch the array split into halves, then each pair of halves merged through tempArray below, with compared values in blue and written values in red.
+
+<MergeSortVisualizer />
+
 ## The Mechanics
 
-Merge Sort starts by splitting the array in the middle into a left half and a right half, and it keeps splitting each half until every part holds one value. A part with one value is already sorted. Then the parts are merged back together in pairs. To merge two sorted halves, it looks at the first value of each half, moves the smaller one into the next free position, and repeats. When one half runs out, the rest of the other half follows in order.
+The Merge Sort algorithm can be defined as follows:
 
-Each merge turns two small sorted parts into one bigger sorted part. The merges work their way back up through the splits: two single values become a sorted pair, two pairs become a sorted group of four, and so on, until the last merge joins the two halves of the whole array and everything is in order.
+- If the range has fewer than two values, stop. It is already sorted.
+- Split the range in the middle into a left half and a right half.
+- Sort the left half the same way.
+- Sort the right half the same way.
+- Merge the two sorted halves: look at the first value of each half.
+- Move the smaller one into the next free position, and repeat.
+- When one half runs out, copy the rest of the other half in order.
+- The merges work back up: single values become pairs, pairs become groups of four, until the whole array is sorted.
 
 ## Performance Characteristics
 

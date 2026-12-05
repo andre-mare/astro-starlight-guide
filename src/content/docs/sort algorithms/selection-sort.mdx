@@ -4,14 +4,29 @@ description: "The other basic O(n²) sort. Variant: recursive."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import SelectionSortVisualizer from '../../../components/SelectionSortVisualizer.astro';
 
 Selection Sort is a simple **comparison sort**. It repeatedly selects the smallest value from the unsorted part of the array and swaps it to the front of that part, so the sorted part on the left grows by one value each round.
 
+Every value that is selected goes straight to its final position and never moves again, so the sort makes at most _n_ - 1 swaps. That is far fewer writes than bubble sort or insertion sort, which helps when moving values is expensive. Finding the smallest value, though, means scanning the whole unsorted part every round, so it takes O(n²) comparisons even when the array is already sorted. It sorts in place but is not stable, because a long-distance swap can carry a value past an equal one.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch the smallest value so far (orange) found by comparing (blue) the unsorted part, then swapped (red) to the front, where it turns green.
+
+<SelectionSortVisualizer />
+
 ## The Mechanics
 
-Selection Sort starts by looking at every value in the array to find the smallest one. It remembers where that value is, and when the scan is complete, it swaps the smallest value with the first value of the array. The smallest value is now at the front, which is exactly where it belongs, and it never moves again.
+The Selection Sort algorithm can be defined as follows:
 
-Then it does the same for the rest of the array: it finds the smallest value from the second position onwards and swaps it into the second position, and so on. Each round adds one more value to the sorted part on the left. When only one value is left in the unsorted part, it must be the largest, so the array is sorted.
+- Scan the whole array for the smallest value, and remember where it is.
+- Swap the smallest value with the first value.
+- The smallest value is now at the front, in its final place.
+- Scan the rest of the array, from the second position, for the smallest value.
+- Swap it into the second position.
+- Each round adds one value to the sorted part on the left.
+- When only one value is left unsorted, it is the largest. The array is sorted.
 
 ## Performance Characteristics
 

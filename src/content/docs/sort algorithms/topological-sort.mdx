@@ -4,14 +4,30 @@ description: "A graph algorithm rather than an array sort, but essential for dep
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import TopologicalSortVisualizer from '../../../components/TopologicalSortVisualizer.astro';
 
 Topological Sort is a **graph algorithm**. It takes a **directed acyclic graph** (DAG), where an edge from `u` to `v` means "`u` must come before `v`", and puts all the vertices in one line so that every edge points forward. It doesn't sort values by size; it sorts tasks by their dependencies.
 
+Think of getting dressed: socks before shoes, shirt before tie. A valid order exists only when the rules contain no loop, which is why the graph must be acyclic; if A must come before B and B before A, nothing can come first. There are often many valid orders, and the sort finds one of them. This implementation uses a depth-first search: a vertex is added to the front of the list only after everything that must come after it, so the order is built from the back. Build tools, package managers and spreadsheets all use topological sorting to decide what to do first.
+
+## Visualisation
+
+The graph shows the vertices in columns, with every edge pointing right: press play or step through to watch the depth-first search mark vertices GRAY (orange) and BLACK (green), check each edge (blue), and add finished vertices to the front of the list, or stop at a red edge that closes a cycle.
+
+<TopologicalSortVisualizer />
+
 ## The Mechanics
 
-Topological Sort goes through the vertices one by one. When it finds a vertex that hasn't been visited, it starts a depth-first search there: it marks the vertex GRAY and follows each of its edges. A WHITE vertex at the other end is visited the same way, deeper and deeper. A BLACK vertex is already finished and is skipped. When all edges of a vertex have been followed, the vertex is finished: it turns BLACK and is added to the front of the result list.
+The Topological Sort algorithm can be defined as follows:
 
-A vertex only finishes after everything it leads to has finished, so it is always added in front of all of them. When the outer loop has tried every vertex, all vertices are BLACK and the list holds a valid order. If the search ever follows an edge to a GRAY vertex, that vertex is still on the current path, so the edge closes a loop, and the sort stops with an error.
+- Mark every vertex WHITE: not visited yet.
+- Go through the vertices one by one. Start a depth-first search at each WHITE vertex.
+- Mark the vertex GRAY: it is on the current path.
+- Follow each of its edges. Visit a WHITE vertex at the other end the same way.
+- Skip a BLACK vertex. It is already finished.
+- If an edge leads to a GRAY vertex, it closes a loop. Stop with an error.
+- When all edges are followed, mark the vertex BLACK and add it to the front of the result list.
+- When every vertex has been tried, the list holds a valid order.
 
 ## Performance Characteristics
 
@@ -28,7 +44,7 @@ Time complexity describes how the number of steps an algorithm takes grows as th
 | Worst   | <Badge text="O(V + E)" variant="success" /> | Dense graphs, where _E_ approaches _V_² |
 
 :::caution[Only for graphs without cycles]
-If the graph has a cycle, no valid order exists. Kahn’s algorithm detects this when it runs out of vertices with no incoming edges.
+If the graph has a cycle, no valid order exists. The depth-first search detects this when an edge leads to a GRAY vertex, one that is still on the current path.
 :::
 
 ### Space Complexity

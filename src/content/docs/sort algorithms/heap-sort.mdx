@@ -4,14 +4,30 @@ description: "An in-place O(n log n) sort that also teaches the heap data struct
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import HeapSortVisualizer from '../../../components/HeapSortVisualizer.astro';
 
 Heap Sort is a **comparison sort** built on a data structure called a **binary heap**. It first rearranges the array into a heap, so that the largest value sits at the front, and then repeatedly moves that largest value to the end of the array and repairs the heap for the values that are left.
 
+A heap is a tree in which every parent is at least as large as its children, so the largest value is always at the root. The heap is stored inside the array itself, with the children of a position found by simple arithmetic, which is why Heap Sort needs no extra memory. Removing the root and repairing the heap takes only O(log n) steps, because the tree is only log n levels deep. That gives Heap Sort a guaranteed O(n log n) on every input, with O(1) extra space. It is not stable, and in practice it is usually a little slower than QuickSort.
+
+## Visualisation
+
+The tree above the bars shows the same array as a max-heap: press play or step through to watch values sift down (orange) as the heap is built, then the largest value swapped (red) to the end, where it turns green and leaves the heap.
+
+<HeapSortVisualizer />
+
 ## The Mechanics
 
-Heap Sort treats the array as a binary tree: the first value is the root, and the value at position `k` has its children at positions `2k` and `2k + 1`. To turn the array into a max-heap, it visits every parent from the last one back to the root, and sifts each one down: if the parent is smaller than its larger child, the two swap, and the value keeps moving down until it is no smaller than its children. When the root has been sifted down, every parent is at least as large as its children, so the largest value is at the root.
+The Heap Sort algorithm can be defined as follows:
 
-Now the sorting starts. The root holds the largest value, so it is swapped with the last value of the heap, which is exactly where the largest value belongs. The heap shrinks by one, so that the sorted value at the end is left alone, and the new root is sifted down to repair the heap. The next largest value then sits at the root, and the same steps repeat until only one value is left in the heap.
+- Treat the array as a binary tree. The value at position `k` has its children at positions `2k` and `2k + 1`.
+- Build a max-heap: visit every parent from the last one back to the root.
+- Sift each parent down: if it is smaller than its larger child, swap them, and keep going down.
+- Every parent is now at least as large as its children, so the largest value is at the root.
+- Swap the root with the last value of the heap. The largest value is now in its final place.
+- Shrink the heap by one, so the sorted value at the end is left alone.
+- Sift the new root down to repair the heap.
+- Repeat until only one value is left in the heap.
 
 ## Performance Characteristics
 

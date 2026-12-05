@@ -4,14 +4,30 @@ description: "Pulls out sorted sublists and merges them."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import StrandSortVisualizer from '../../../components/StrandSortVisualizer.astro';
 
 Strand Sort is a **comparison sort** that pulls sorted **strands** out of a list and merges them. Each pass walks through the values that are left, keeps every value that is not smaller than the last one it kept, and so pulls out one increasing sequence. That strand is merged into the result, and the passes repeat until the list is empty.
 
+Every strand is sorted by construction, and merging two sorted lists is easy, so the result stays sorted after every merge. How fast it runs depends on how much order the input already has. A sorted input is one long strand, done in a single pass in O(n) time. A reversed input gives a strand of one value per pass, which makes it O(n²). Strand Sort is stable and works naturally on linked lists, where removing a value from the middle is cheap.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch a strand of increasing values pulled out (red) into the strand row below, then merged into the result, until no values are left.
+
+<StrandSortVisualizer />
+
 ## The Mechanics
 
-Strand Sort starts with a copy of the array as a list and an empty result. Each pass starts a new strand with the first value left in the list and removes it. Then it walks through the rest of the list: a value that is not smaller than the strand's current end is removed and added to the strand, and a smaller value is skipped and stays for a later pass. At the end of the pass, the strand is an increasing sequence.
+The Strand Sort algorithm can be defined as follows:
 
-The strand is merged into the result: at every step the smaller of the two front values is taken, so the result stays sorted. The passes repeat until the list is empty. Every value has then been in exactly one strand and merged into the result, so the result is the sorted array.
+- Copy the array into a list, and start with an empty result.
+- Start a new strand with the first value left in the list, and remove it from the list.
+- Walk through the rest of the list.
+- A value that is not smaller than the strand's last value is removed and added to the strand.
+- A smaller value is skipped. It stays for a later pass.
+- The strand is now an increasing sequence.
+- Merge the strand into the result, always taking the smaller front value.
+- Repeat until the list is empty. The result is the sorted array.
 
 ## Performance Characteristics
 

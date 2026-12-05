@@ -4,14 +4,30 @@ description: "Insertion sort that uses binary search to find each position."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import BinaryInsertionSortVisualizer from '../../../components/BinaryInsertionSortVisualizer.astro';
 
 Binary Insertion Sort is a **comparison sort** and a variant of insertion sort. Like insertion sort, it takes the values one by one and inserts each into the sorted part on the left. The difference is how it finds the place: instead of comparing backwards one value at a time, it uses a **binary search** on the sorted part.
 
+Because the part on the left is already sorted, the binary search can halve the candidate positions with every comparison, so finding the place for a value takes about log₂ n comparisons instead of up to n. That helps when comparisons are expensive, for example with long strings or complex objects. It doesn't reduce the moves, though: every larger value in the sorted part still shifts one position right to make room, so the sort stays O(n²) overall. Like insertion sort, it is stable, sorts in place, and is a good choice for small arrays.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch each value lifted out as temp (orange), a binary search narrow the search range (blue) to find its place, and the larger values shift right (red) to make room.
+
+<BinaryInsertionSortVisualizer />
+
 ## The Mechanics
 
-Binary Insertion Sort starts with the second value. It takes the value out as `temp` and searches the sorted part to its left. The search looks at the middle value of the range: if `temp` is smaller, its place is in the left half; otherwise it is in the right half. The range halves with every comparison, until it is empty, and then `low` is the index where `temp` belongs.
+The Binary Insertion Sort algorithm can be defined as follows:
 
-Every value from `low` up to the old position of `temp` then moves one place right, and `temp` is written into the free position. The sorted part has grown by one. The same steps repeat for every value up to the end of the array, and when the last value has been inserted, the whole array is sorted.
+- Start with the second value. A single value is already sorted.
+- Take the value out and hold it as `temp`.
+- Search the sorted part to its left with a binary search.
+- Look at the middle value of the search range. If `temp` is smaller, keep the left half. Otherwise, keep the right half.
+- Repeat until the search range is empty. `low` is now the index where `temp` belongs.
+- Move every value from `low` up to the old position of `temp` one place right.
+- Write `temp` into the free position at `low`.
+- Repeat for every value up to the end of the array.
 
 ## Performance Characteristics
 

@@ -1,0 +1,29 @@
+---
+// Step-by-step Dual-Pivot QuickSort visualisation. The widget itself lives in src/scripts/dual-pivot-quicksort-viz.js
+// so the same file can be embedded on other sites (for example the javanibble Jekyll site).
+interface Props {
+	size?: number;
+	preset?: 'shuffled' | 'reversed' | 'nearly';
+	speed?: 0.5 | 1 | 2 | 4;
+	autoplay?: boolean;
+	title?: string;
+	code?: boolean;
+}
+const { size = 20, preset = 'shuffled', speed = 1, autoplay = false, title = 'Dual-Pivot QuickSort', code = false } = Astro.props;
+---
+
+<div
+	class="not-content"
+	data-dual-pivot-quicksort
+	data-size={size}
+	data-preset={preset}
+	data-speed={speed}
+	data-autoplay={String(autoplay)}
+	data-title={title}
+	data-code={String(code)}
+>
+</div>
+
+<script>
+	import '../scripts/dual-pivot-quicksort-viz.js';
+</script>

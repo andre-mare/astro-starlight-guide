@@ -4,14 +4,30 @@ description: "Bubble sort that passes in both directions."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import CocktailShakerSortVisualizer from '../../../components/CocktailShakerSortVisualizer.astro';
 
 Cocktail Shaker Sort is a **comparison sort** and a two-way variant of bubble sort. Bubble sort only walks the array from left to right. Cocktail Shaker Sort alternates: a **forward pass** carries the largest value to the right end, then a **backward pass** carries the smallest value to the left end, like a cocktail shaker going back and forth.
 
+Going both ways fixes bubble sort's weak spot. In bubble sort a small value near the end, a **turtle**, moves only one position to the left per pass, so it can take a pass for every position it needs to travel. The backward pass carries it all the way to the front at once. The unsorted range shrinks from both sides, and a pass without swaps ends the sort early. It is still O(n²) on random data, but it is stable, sorts in place, and usually needs fewer passes than bubble sort.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch neighbours compared (blue) and swapped (red) on passes that alternate between left to right and right to left, so both ends of the array turn green.
+
+<CocktailShakerSortVisualizer />
+
 ## The Mechanics
 
-Cocktail Shaker Sort starts with the whole array as the unsorted range. The forward pass walks from `left` to `right`, compares each pair of neighbours, and swaps them when the right one is smaller. The largest value is carried along to the end of the range. The position of the last swap becomes the new `right`: everything after it was not touched, so it is already in its final place.
+The Cocktail Shaker Sort algorithm can be defined as follows:
 
-The backward pass then walks from `right` down to `left` and does the same in the other direction, carrying the smallest value to the front; the position of its last swap becomes the new `left`. The passes keep alternating, and the unsorted range shrinks from both sides. When a pass makes no swaps, `right` or `left` jumps all the way to the other boundary, the range is empty, and the array is sorted.
+- Start with the whole array as the unsorted range, from `left` to `right`.
+- Forward pass: walk from `left` to `right`, and swap each pair of neighbours where the right one is smaller.
+- The largest value is carried to the end of the range.
+- The position of the last swap becomes the new `right`. Everything after it is in its final place.
+- Backward pass: walk from `right` down to `left`, and swap the same way.
+- The smallest value is carried to the front of the range.
+- The position of the last swap becomes the new `left`.
+- Keep alternating. When a pass makes no swaps, the range is empty and the array is sorted.
 
 ## Performance Characteristics
 

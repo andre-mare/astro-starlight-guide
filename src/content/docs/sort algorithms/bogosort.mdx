@@ -4,14 +4,29 @@ description: "Shuffles until the array is sorted. The best-known joke sort."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import BogosortVisualizer from '../../../components/BogosortVisualizer.astro';
 
 Bogosort is a **comparison sort** that doesn't sort at all: it **guesses**. It checks whether the array is in order, and if it isn't, it shuffles the whole array at random and checks again. Sooner or later one of the shuffles happens to produce the sorted order, and the loop stops. It is also known as **permutation sort**, **stupid sort** or **monkey sort**.
 
+It is correct, in the sense that it can only stop on a sorted array, but it makes no progress from one try to the next: every shuffle starts from scratch. With _n_ different values there are _n_! possible orders and only one of them is sorted, so it needs about _n_! shuffles on average. That is about 3.6 million for 10 values, and there is no upper limit at all. Nobody uses Bogosort to sort. It exists as a joke and as a benchmark for how bad an algorithm can be.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch neighbours compared (blue) to check whether the array is sorted, and the whole array shuffled (red) whenever it is not.
+
+<BogosortVisualizer />
+
 ## The Mechanics
 
-Bogosort repeats two steps. First it checks the array: it compares each pair of neighbours from left to right, and as soon as a pair is out of order, it knows the array isn't sorted. If every pair is in order, the array is sorted and the sort is done.
+The Bogosort algorithm can be defined as follows:
 
-Otherwise it shuffles. For each position from left to right, it picks a random position from that one to the end of the array and swaps the two values. This is the Fisher–Yates shuffle, which gives every one of the _n_! orders the same chance. Then it checks again.
+- Check the array: compare each pair of neighbours from left to right.
+- If every pair is in order, the array is sorted. Stop.
+- As soon as a pair is out of order, the array is not sorted.
+- Shuffle the array with the Fisher–Yates shuffle.
+- For each position from left to right, pick a random position from there to the end, and swap the two values.
+- Every one of the _n_! orders now has the same chance.
+- Go back to the check.
 
 ## Performance Characteristics
 

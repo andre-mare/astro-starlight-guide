@@ -4,14 +4,30 @@ description: "The best choice for small or nearly sorted inputs, and used inside
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import InsertionSortVisualizer from '../../../components/InsertionSortVisualizer.astro';
 
 Insertion Sort is a simple **comparison sort** that builds the sorted result one element at a time. It takes the next value from the unsorted part, and inserts it into its place in the sorted part on the left, the way most people sort a hand of playing cards.
 
+The part on the left is always sorted, so each new value only has to slide left past the values that are larger than it. On nearly sorted data, values barely move, and the sort runs in close to linear time. On random data, a value slides past about half of the sorted part, which makes it O(n²). Insertion Sort is stable, sorts in place and has very little overhead, so it is the fastest choice for small arrays. That is why hybrid sorts such as TimSort and Introsort use it to finish small ranges.
+
+## Visualisation
+
+Each bar is one value: press play or step through to watch each key (orange) compared (blue) with the sorted part to its left, the larger values shift right (red), and the key drop into the gap.
+
+<InsertionSortVisualizer />
+
 ## The Mechanics
 
-Insertion Sort starts with the second value, because a single value on its own is already sorted. It takes that value out of the array and holds it as the key. Then it looks at the sorted values to the left, from right to left: every value larger than the key moves one position to the right. As soon as it finds a value that is not larger, or reaches the start of the array, it stops and puts the key in the gap.
+The Insertion Sort algorithm can be defined as follows:
 
-Now the first two values are sorted, and the next value becomes the key. Each round adds one more value to the sorted part on the left, and the unsorted part on the right gets one shorter. When the last value has been inserted, the whole array is sorted.
+- Start with the second value. A single value is already sorted.
+- Take the value out and hold it as the **key**.
+- Look at the sorted values to its left, from right to left.
+- Move every value that is larger than the key one position right.
+- Stop at a value that is not larger, or at the start of the array.
+- Put the key in the gap.
+- The sorted part has grown by one. Take the next value as the key.
+- When the last value has been inserted, the array is sorted.
 
 ## Performance Characteristics
 

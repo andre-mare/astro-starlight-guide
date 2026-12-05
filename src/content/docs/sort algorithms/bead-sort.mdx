@@ -4,14 +4,30 @@ description: "Gravity sort, interesting as a physical model."
 ---
 
 import { Badge, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
+import BeadSortVisualizer from '../../../components/BeadSortVisualizer.astro';
 
-Bead Sort, also called **gravity sort**, is a **natural sorting algorithm** for positive integers, inspired by an abacus. Each value is a row of beads on vertical poles: the value 4 puts one bead on each of the first four poles. When the beads are allowed to fall, they pile up at the bottom of their poles, and the rows of beads, read from top to bottom, are the values in sorted order.
+Bead Sort, also called **gravity sort**, is a **natural sorting algorithm** for non-negative integers, inspired by an abacus. Each value is a row of beads on vertical poles: the value 4 puts one bead on each of the first four poles. When the beads are allowed to fall, they pile up at the bottom of their poles, and the rows of beads, read from top to bottom, are the values in sorted order.
+
+It works because gravity does the comparing. A pole holds as many beads as there are values that reach it, and after the fall those beads fill the lowest rows, so longer rows always end up below shorter ones. No two values are ever compared. The price is the abacus itself: the grid needs one pole for every unit of the largest value, so the time and memory grow with the size of the values, not only with how many there are. Bead Sort is a lovely picture of sorting, but it is only practical for small integers.
+
+## Visualisation
+
+The bead frame above the bars shows each value as a row of beads: press play or step through to watch the beads (orange) drop onto the poles and fall, then each row read from the top (blue) and written (red) into the array.
+
+<BeadSortVisualizer />
 
 ## The Mechanics
 
-Bead Sort starts with an empty grid of `n` rows and `m` poles, where `m` is the largest value. It goes through the values one by one; a value `v` drops one bead onto each of the poles `0` to `v - 1`. On every pole, the new bead lands on top of the beads already there, so the code keeps a counter per pole with the height of its pile and puts the bead in the row the counter points to.
+The Bead Sort algorithm can be defined as follows:
 
-When every value has dropped its beads, the piles form a staircase: the bottom row has the most beads, and each row above has the same number or fewer, always starting from pole 0. The rows are then read from the top down: the number of beads in a row is one of the values, and since the rows get longer going down, the values come out from smallest to largest.
+- Find the largest value, `m`.
+- Create an empty grid with one row per value and `m` poles.
+- Keep a counter per pole with the height of its pile.
+- For each value `v`, drop one bead onto each of the poles `0` to `v - 1`.
+- Each bead lands on top of the pile on its pole. The pole's counter goes up by one.
+- When all beads have dropped, the piles form a staircase. Lower rows hold more beads.
+- Read the rows from the top down. The number of beads in a row is one value.
+- The rows get longer going down, so the values come out from smallest to largest.
 
 ## Performance Characteristics
 

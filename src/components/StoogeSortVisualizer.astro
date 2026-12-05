@@ -1,0 +1,29 @@
+---
+// Step-by-step Stooge Sort visualisation. The widget itself lives in src/scripts/stooge-sort-viz.js
+// so the same file can be embedded on other sites (for example the javanibble Jekyll site).
+interface Props {
+	size?: number;
+	preset?: 'shuffled' | 'reversed' | 'nearly';
+	speed?: 0.5 | 1 | 2 | 4;
+	autoplay?: boolean;
+	title?: string;
+	code?: boolean;
+}
+const { size = 7, preset = 'shuffled', speed = 1, autoplay = false, title = 'Stooge Sort', code = false } = Astro.props;
+---
+
+<div
+	class="not-content"
+	data-stooge-sort
+	data-size={size}
+	data-preset={preset}
+	data-speed={speed}
+	data-autoplay={String(autoplay)}
+	data-title={title}
+	data-code={String(code)}
+>
+</div>
+
+<script>
+	import '../scripts/stooge-sort-viz.js';
+</script>
